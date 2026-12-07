@@ -19,7 +19,6 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- 상단 헤더 -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -28,7 +27,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">수능등급별 대학분석</h1>
-          <p class="text-[11px] text-slate-500">계열별 가중치 · 영어/한국사 차등 감점 반영 정밀 예측</p>
+          <p class="text-[11px] text-slate-500">의·치·한·수·약·교대 및 전국 주요 4년제 대학 정시 예측</p>
         </div>
       </div>
       <a href="https://jymain.vercel.app/" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
@@ -38,17 +37,14 @@
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-    <!-- 상단 입력 패널 -->
     <section class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5 no-print">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
-          <!-- 인문계 / 자연계 토글 -->
           <div class="inline-flex p-1 rounded-2xl bg-slate-100 border border-slate-200">
             <button type="button" id="track-hum" onclick="setTrack('hum')" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer">인문계</button>
             <button type="button" id="track-nat" onclick="setTrack('nat')" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer">자연계</button>
           </div>
 
-          <!-- 반영 조합 선택 -->
           <select id="formula-select" onchange="recalculateAll()" class="rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-blue-600">
             <option value="weighted">계열 가중 평균 (추천 · 정밀)</option>
             <option value="kst">국·수·탐 평균 (표준)</option>
@@ -57,7 +53,6 @@
           </select>
         </div>
 
-        <!-- 빠른 입력 프리셋 -->
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-xs font-bold text-slate-400 mr-1">빠른 입력:</span>
           <button type="button" onclick="applyPreset([1,1,1,1,2,1])" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-xs font-bold text-slate-700 transition cursor-pointer">최상위(1.2)</button>
@@ -68,13 +63,10 @@
         </div>
       </div>
 
-      <!-- 6개 영역 등급 버튼 그리드 -->
       <div id="grade-inputs-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
     </section>
 
-    <!-- 중간 요약 대시보드 5카드 -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-      <!-- 환산 평균 등급 -->
       <div class="sm:col-span-2 lg:col-span-1 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 shadow-md flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-blue-100">환산 평균 등급</span>
@@ -87,7 +79,6 @@
         <p id="penalty-note" class="text-[11px] text-blue-100 leading-snug">영어 감점 부담이 적습니다. 한국사 감점 없음.</p>
       </div>
 
-      <!-- 지원 전략별 요약 -->
       <div class="rounded-3xl bg-white border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
         <span class="text-xs font-extrabold text-slate-500">지원 전략별</span>
         <div class="space-y-1.5 mt-2 text-xs font-extrabold">
@@ -106,7 +97,6 @@
         </div>
       </div>
 
-      <!-- 가군 가능 -->
       <div class="rounded-3xl bg-white border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
         <div class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
@@ -118,7 +108,6 @@
         </div>
       </div>
 
-      <!-- 나군 가능 -->
       <div class="rounded-3xl bg-white border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
         <div class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -130,7 +119,6 @@
         </div>
       </div>
 
-      <!-- 다군 가능 -->
       <div class="rounded-3xl bg-white border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
         <div class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-amber-500"></span>
@@ -143,13 +131,11 @@
       </div>
     </section>
 
-    <!-- 하단 메인 2열 (좌측 대학 목록 / 우측 정시 포트폴리오) -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- 좌측 대학 검색·필터 및 카드 목록 -->
       <div class="lg:col-span-8 space-y-4 no-print">
         <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3.5">
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <input id="search-input" type="text" oninput="renderUniversities()" placeholder="대학명, 학과, 지역, 특징 검색..." class="sm:col-span-6 rounded-2xl border border-slate-200 px-3.5 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:border-blue-600" />
+            <input id="search-input" type="text" oninput="renderUniversities()" placeholder="대학명, 치대/한의대/수의대/의대/약대/교대, 지역 검색..." class="sm:col-span-6 rounded-2xl border border-slate-200 px-3.5 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:border-blue-600" />
             <select id="region-filter" onchange="renderUniversities()" class="sm:col-span-3 rounded-2xl border border-slate-200 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700">
               <option value="all">전체 지역</option>
               <option value="서울">서울</option>
@@ -166,7 +152,7 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="setGroupFilter('all')" id="grp-all" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold cursor-pointer">전체군</button>
               <button type="button" onclick="setGroupFilter('가군')" id="grp-가군" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer">가군</button>
               <button type="button" onclick="setGroupFilter('나군')" id="grp-나군" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer">나군</button>
@@ -176,11 +162,9 @@
           </div>
         </div>
 
-        <!-- 대학 카드 그리드 -->
         <div id="university-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
-      <!-- 우측 나만의 정시 포트폴리오 -->
       <aside class="lg:col-span-4 rounded-3xl bg-[#0F172A] text-white p-5 sm:p-6 shadow-xl sticky top-20 space-y-4">
         <div class="flex items-center justify-between">
           <div>
@@ -213,8 +197,8 @@
   </main>
 
   <script>
-    // 대학별 정밀 기준 데이터 (engWeight: 영어 등급 격차 부담도 1~3, cutHum: 인문 예상컷, cutNat: 자연 예상컷)
     var UNIVERSITIES = [
+      // 서울 주요 4년제 대학
       { id: 'snu', name: '서울대학교', group: '나군', region: '서울', deptHum: '경제·경영·인문·사회', deptNat: '컴공·전기정보·화학생물', cutHum: 1.15, cutNat: 1.15, engWeight: 1, note: '정시 나군, 탐구 변환표준점수 영향 큼' },
       { id: 'yonsei', name: '연세대학교', group: '가군', region: '서울', deptHum: '경영·경제·언론홍보', deptNat: '컴공·전기전자·화공생명', cutHum: 1.45, cutNat: 1.45, engWeight: 3, note: '정시 가군, 영어 등급간 격차 매우 큼' },
       { id: 'korea', name: '고려대학교', group: '가군', region: '서울', deptHum: '경영·정경·미디어', deptNat: '전기전자·컴퓨터·신소재', cutHum: 1.50, cutNat: 1.48, engWeight: 1, note: '정시 가군, 영어 감점 폭 적어 국·수·탐 중요' },
@@ -225,36 +209,137 @@
       { id: 'khu', name: '경희대학교', group: '가군', region: '서울', deptHum: '경영·회계세무·호텔관광', deptNat: '정보디스플레이·전자공·생물', cutHum: 2.15, cutNat: 2.10, engWeight: 2, note: '가/나군 분할, 영어 2등급까지 감점 완만' },
       { id: 'hufs', name: '한국외국어대학교', group: '가군', region: '서울', deptHum: 'LD·LT·영어·국제통상', deptNat: 'AI융합·데이터·바이오', cutHum: 2.25, cutNat: 2.45, engWeight: 2, note: '어문·상경 강세, 가/나/다군 분산 모집' },
       { id: 'uos', name: '서울시립대학교', group: '가군', region: '서울', deptHum: '세무·도시행정·경영', deptNat: '도시공·전자전기컴퓨터·통계', cutHum: 2.22, cutNat: 2.18, engWeight: 2, note: '가/나군 모집, 등록금 낮고 안정 지원 선호' },
+      { id: 'ewha', name: '이화여자대학교', group: '나군', region: '서울', deptHum: '경영·경제·국제학부', deptNat: '휴먼기계바이오·소프트웨어·화생', cutHum: 2.20, cutNat: 2.15, engWeight: 2, note: '정시 나군 중심, 인문·자연·의약학 라인 보유' },
       { id: 'konkuk', name: '건국대학교', group: '나군', region: '서울', deptHum: '경영·응용통계·미디어', deptNat: '스마트운행체·컴공·화공', cutHum: 2.40, cutNat: 2.32, engWeight: 2, note: '가/나/다군 분할, 자연계 수학 가중치 우수' },
       { id: 'dongguk', name: '동국대학교', group: '가군', region: '서울', deptHum: '경찰행정·경영·광고홍보', deptNat: 'AI소프트웨어·전자전기·화공', cutHum: 2.48, cutNat: 2.42, engWeight: 2, note: '가/나군 중심, 영어 2등급 감점 부담 적음' },
       { id: 'hongik', name: '홍익대학교', group: '다군', region: '서울', deptHum: '경영·법학·자율전공', deptNat: '컴퓨터공·전자전기·건축', cutHum: 2.55, cutNat: 2.48, engWeight: 2, note: '다군 주요 선택지, 다군 특성상 추합 활발' },
+      { id: 'sookmyung', name: '숙명여자대학교', group: '나군', region: '서울', deptHum: '경영·미디어·정책', deptNat: '소프트웨어·화공생명·식품영양', cutHum: 2.75, cutNat: 2.70, engWeight: 2, note: '나군·다군 모집, 인문·상경·IT 계열 강세' },
       { id: 'kookmin', name: '국민대학교', group: '가군', region: '서울', deptHum: '경영·언론정보·행정', deptNat: '자동차공·소프트웨어·AI', cutHum: 2.85, cutNat: 2.75, engWeight: 2, note: '가/나/다군 모집, 자동차·SW 특성화 강점' },
       { id: 'soongsil', name: '숭실대학교', group: '다군', region: '서울', deptHum: '금융·경영·정치외교', deptNat: '컴퓨터학부·AI융합·전자정보', cutHum: 2.90, cutNat: 2.80, engWeight: 2, note: 'IT·컴퓨터 계열 선호도 높음, 다군 활용도 높음' },
       { id: 'sejong', name: '세종대학교', group: '나군', region: '서울', deptHum: '호텔관광·경영·미디어', deptNat: '소프트웨어·지능기전·데이터', cutHum: 2.95, cutNat: 2.85, engWeight: 2, note: '나군 중심, SW·AI 관련 학과 입결 견고' },
-      { id: 'dankook', name: '단국대학교(죽전)', group: '다군', region: '경기·인천', deptHum: '경영·법학·커뮤니케이션', deptNat: '소프트웨어·전자전기·파이버', cutHum: 3.15, cutNat: 3.05, engWeight: 2, note: '다군 대표 수도권 대학, 분당·용인권 접근성 우수' },
-      { id: 'inha', name: '인하대학교', group: '가군', region: '경기·인천', deptHum: '아태물류·경영·국제통상', deptNat: '기계·항공우주·전기전자', cutHum: 3.10, cutNat: 2.88, engWeight: 2, note: '공과대학 전통 강세, 가/나/다군 분할' },
-      { id: 'ajou', name: '아주대학교', group: '나군', region: '경기·인천', deptHum: '금융공·경영·심리', deptNat: '국방디지털·소프트웨어·전자공', cutHum: 3.12, cutNat: 2.85, engWeight: 2, note: '자연계·SW·의약학 강세, 나/다군 모집' },
       { id: 'kwangwoon', name: '광운대학교', group: '가군', region: '서울', deptHum: '미디어·경영·행정', deptNat: '전자공·로봇·소프트웨어', cutHum: 3.30, cutNat: 3.10, engWeight: 2, note: '전자·로봇·컴퓨터 공학 중심 인서울 대학' },
       { id: 'mju', name: '명지대학교(인문/자연)', group: '나군', region: '서울', deptHum: '경영·디지털미디어·행정', deptNat: '반도체·컴퓨터공·화공', cutHum: 3.45, cutNat: 3.40, engWeight: 2, note: '인문캠퍼스 서울 위치, 가/나/다군 모집' },
       { id: 'smu', name: '상명대학교(서울)', group: '나군', region: '서울', deptHum: '경영·경제금융·교육', deptNat: '컴퓨터과학·휴먼지능정보', cutHum: 3.50, cutNat: 3.48, engWeight: 2, note: '나/다군 중심, 인서울 중위권 안정 카드' },
-      { id: 'catholic', name: '가톨릭대학교', group: '나군', region: '경기·인천', deptHum: '경영·심리·사회복지', deptNat: '약학·의생명과학·AI', cutHum: 3.42, cutNat: 3.35, engWeight: 2, note: '가/나/다군 모집, 성심교정(부천) 위치' },
-      { id: 'gachon', name: '가천대학교', group: '가군', region: '경기·인천', deptHum: '경영·미디어·경찰안보', deptNat: '반도체·AI소프트웨어·바이오', cutHum: 3.55, cutNat: 3.38, engWeight: 2, note: '우수 영역 가중 반영 전형 선택 시 유리' },
-      { id: 'inu', name: '인천대학교', group: '가군', region: '경기·인천', deptHum: '동북아국제통상·무역·행정', deptNat: '임베디드시스템·기계·바이오', cutHum: 3.58, cutNat: 3.45, engWeight: 2, note: '국립대 메리트, 송도캠퍼스 위치' },
-      { id: 'kyonggi', name: '경기대학교', group: '나군', region: '경기·인천', deptHum: '관광개발·경찰행정·경영', deptNat: '컴퓨터공·전자공·건축', cutHum: 3.85, cutNat: 3.80, engWeight: 1, note: '수원/서울 캠퍼스, 우수 영역 반영 유리' },
-      { id: 'knu', name: '경북대학교', group: '가군', region: '영남·호남·강원', deptHum: '경영·행정·사범계열', deptNat: '모바일공·전자공·컴퓨터학부', cutHum: 3.15, cutNat: 2.95, engWeight: 2, note: '영남권 대표 거점국립대, 전자·IT 강세' },
-      { id: 'pnu', name: '부산대학교', group: '가군', region: '영남·호남·강원', deptHum: '경영·경제·무역·사범', deptNat: '기계공·전기전자·화공생명', cutHum: 3.12, cutNat: 2.92, engWeight: 2, note: '부울경 최고 거점국립대, 가/나군 모집' },
-      { id: 'cnu', name: '충남대학교', group: '가군', region: '지방거점·충청', deptHum: '행정·경영·언론정보', deptNat: '컴퓨터융합·전기공·응용화학', cutHum: 3.35, cutNat: 3.20, engWeight: 2, note: '대전권 거점국립대, 공공기관 지역인재 유리' },
-      { id: 'jnu', name: '전남대학교', group: '가군', region: '영남·호남·강원', deptHum: '경영·행정·미디어커뮤니케이션', deptNat: '전기공·신소재·AI융합', cutHum: 3.65, cutNat: 3.50, engWeight: 2, note: '호남권 대표 거점국립대, 등록금·장학 혜택 우수' },
-      { id: 'cbnu', name: '충북대학교', group: '가군', region: '지방거점·충청', deptHum: '경영·행정·심리', deptNat: '소프트웨어·반도체·화학공', cutHum: 3.80, cutNat: 3.68, engWeight: 2, note: '충청권 거점국립대, 가/나군 모집' },
-      { id: 'kangwon', name: '강원대학교(춘천)', group: '가군', region: '영남·호남·강원', deptHum: '경영·행정·관광경영', deptNat: '컴퓨터공·전기전자·바이오', cutHum: 4.10, cutNat: 3.98, engWeight: 1, note: '수도권 접근성 양호한 거점국립대' },
+      { id: 'sungshin', name: '성신여자대학교', group: '나군', region: '서울', deptHum: '경영·심리·미디어커뮤니케이션', deptNat: 'AI융합·서비스디자인·바이오', cutHum: 3.38, cutNat: 3.32, engWeight: 2, note: '서울 성북 위치, 가/나/다군 모집' },
+      { id: 'swu', name: '서울여자대학교', group: '나군', region: '서울', deptHum: '경영·디지털미디어·자율전공', deptNat: '정보보호·소프트웨어융합·식품', cutHum: 3.65, cutNat: 3.55, engWeight: 2, note: '정보보호·SW 등 융합 전공 운영' },
       { id: 'hansung', name: '한성대학교', group: '다군', region: '서울', deptHum: '크리에이티브인문·사회과학', deptNat: 'IT공과대학·AI응용', cutHum: 4.15, cutNat: 4.10, engWeight: 1, note: '인서울 트랙제 운영, 다군 활용도 높음' },
       { id: 'seokyeong', name: '서경대학교', group: '다군', region: '서울', deptHum: '글로벌비즈니스·공공인재', deptNat: '소프트웨어·나노화학생명', cutHum: 4.25, cutNat: 4.20, engWeight: 1, note: '가/나/다군 모집, 인서울 중하위권 전략 카드' },
       { id: 'sahmyook', name: '삼육대학교', group: '나군', region: '서울', deptHum: '경영·상담심리·영어', deptNat: '간호·물리치료·컴퓨터공학', cutHum: 4.20, cutNat: 4.05, engWeight: 1, note: '보건·간호 계열 선호도 높음' },
+
+      // 경기·인천 주요 대학
+      { id: 'inha', name: '인하대학교', group: '가군', region: '경기·인천', deptHum: '아태물류·경영·국제통상', deptNat: '기계·항공우주·전기전자', cutHum: 3.10, cutNat: 2.88, engWeight: 2, note: '공과대학 전통 강세, 가/나/다군 분할' },
+      { id: 'ajou', name: '아주대학교', group: '나군', region: '경기·인천', deptHum: '금융공·경영·심리', deptNat: '국방디지털·소프트웨어·전자공', cutHum: 3.12, cutNat: 2.85, engWeight: 2, note: '자연계·SW 강세, 나/다군 모집' },
+      { id: 'dankook', name: '단국대학교(죽전)', group: '다군', region: '경기·인천', deptHum: '경영·법학·커뮤니케이션', deptNat: '소프트웨어·전자전기·파이버', cutHum: 3.15, cutNat: 3.05, engWeight: 2, note: '다군 대표 수도권 대학, 분당·용인권 접근성 우수' },
+      { id: 'catholic', name: '가톨릭대학교', group: '나군', region: '경기·인천', deptHum: '경영·심리·사회복지', deptNat: '의생명과학·AI·데이터', cutHum: 3.42, cutNat: 3.35, engWeight: 2, note: '가/나/다군 모집, 성심교정(부천) 위치' },
+      { id: 'gachon', name: '가천대학교', group: '가군', region: '경기·인천', deptHum: '경영·미디어·경찰안보', deptNat: '반도체·AI소프트웨어·바이오', cutHum: 3.55, cutNat: 3.38, engWeight: 2, note: '우수 영역 가중 반영 전형 선택 시 유리' },
+      { id: 'inu', name: '인천대학교', group: '가군', region: '경기·인천', deptHum: '동북아국제통상·무역·행정', deptNat: '임베디드시스템·기계·바이오', cutHum: 3.58, cutNat: 3.45, engWeight: 2, note: '국립대 메리트, 송도캠퍼스 위치' },
+      { id: 'kau', name: '한국항공대학교', group: '나군', region: '경기·인천', deptHum: '항공경영·물류', deptNat: '항공운항·항공우주및기계·소프트웨어', cutHum: 3.35, cutNat: 2.75, engWeight: 2, note: '고양시 덕양구 위치, 항공·우주·AI 특화' },
+      { id: 'kyonggi', name: '경기대학교', group: '나군', region: '경기·인천', deptHum: '관광개발·경찰행정·경영', deptNat: '컴퓨터공·전자공·건축', cutHum: 3.85, cutNat: 3.80, engWeight: 1, note: '수원/서울 캠퍼스, 우수 영역 반영 유리' },
       { id: 'suwon', name: '수원대학교', group: '다군', region: '경기·인천', deptHum: '경영·법행정·호텔관광', deptNat: '데이터과학·컴퓨터SW·화공', cutHum: 4.65, cutNat: 4.60, engWeight: 1, note: '경기권 통학 가능 대학, 다군 안정 지원' },
       { id: 'kangnam', name: '강남대학교', group: '다군', region: '경기·인천', deptHum: '사회복지·경영·부동산', deptNat: '소프트웨어·데이터사이언스', cutHum: 4.80, cutNat: 4.75, engWeight: 1, note: '용인 기흥 위치, 복지·경영·SW 중심' },
+
+      // 의과대학 (의예과)
+      { id: 'med_snu', name: '서울대학교 의예과', group: '나군', region: '서울', deptHum: '의예과(정시)', deptNat: '의예과(정시)', cutHum: 1.02, cutNat: 1.02, engWeight: 1, note: '최상위 의예과, 전 영역 초고난도 경쟁' },
+      { id: 'med_yonsei', name: '연세대학교 의예과', group: '가군', region: '서울', deptHum: '의예과(정시)', deptNat: '의예과(정시)', cutHum: 1.08, cutNat: 1.08, engWeight: 3, note: '수도권 최상위 의대, 영어 등급 관리 중요' },
+      { id: 'med_korea', name: '고려대학교 의과대학', group: '가군', region: '서울', deptHum: '의과대학(정시)', deptNat: '의과대학(정시)', cutHum: 1.10, cutNat: 1.10, engWeight: 1, note: '정시 가군 의대, 국·수·탐 고득점 필수' },
+      { id: 'med_skku', name: '성균관대학교 의예과', group: '가군', region: '서울', deptHum: '의예과(정시)', deptNat: '의예과(정시)', cutHum: 1.12, cutNat: 1.12, engWeight: 2, note: '삼성서울병원 연계 의대, 수학·탐구 비중 높음' },
+      { id: 'med_catholic', name: '가톨릭대학교 의예과', group: '나군', region: '서울', deptHum: '의예과(정시)', deptNat: '의예과(정시)', cutHum: 1.15, cutNat: 1.15, engWeight: 2, note: '성모병원 네트워크 의대, 나군 주요 선택지' },
+      { id: 'med_ulsan', name: '울산대학교 의예과', group: '가군', region: '영남·호남·강원', deptHum: '의예과(정시)', deptNat: '의예과(정시)', cutHum: 1.14, cutNat: 1.14, engWeight: 2, note: '서울아산병원 임상실습 연계 의대' },
+      { id: 'med_hanyang', name: '한양대학교 의예과', group: '가군', region: '서울', deptHum: '의예과(정시)', deptNat: '의예과(정시)', cutHum: 1.16, cutNat: 1.16, engWeight: 1, note: '서울 성동 위치 의과대학' },
+      { id: 'med_cau', name: '중앙대학교 의학부', group: '다군', region: '서울', deptHum: '의학부(정시)', deptNat: '의학부(정시)', cutHum: 1.18, cutNat: 1.18, engWeight: 2, note: '다군 모집 의학부' },
+      { id: 'med_khu', name: '경희대학교 의예과', group: '가군', region: '서울', deptHum: '의예과(정시)', deptNat: '의예과(정시)', cutHum: 1.20, cutNat: 1.20, engWeight: 2, note: '서울 동대문 위치 의예과' },
+      { id: 'med_ajou', name: '아주대학교 의학과', group: '나군', region: '경기·인천', deptHum: '의학과(정시)', deptNat: '의학과(정시)', cutHum: 1.22, cutNat: 1.22, engWeight: 2, note: '수원 아주대병원 연계 의학과' },
+      { id: 'med_inha', name: '인하대학교 의예과', group: '가군', region: '경기·인천', deptHum: '의예과(정시)', deptNat: '의예과(정시)', cutHum: 1.26, cutNat: 1.26, engWeight: 2, note: '인천 지역 의예과' },
+      { id: 'med_knu', name: '경북대학교 의예과', group: '나군', region: '영남·호남·강원', deptHum: '의예과(정시)', deptNat: '의예과(정시)', cutHum: 1.28, cutNat: 1.28, engWeight: 2, note: '영남권 대표 국립 의대, 지역인재 전형 확인' },
+      { id: 'med_pnu', name: '부산대학교 의예과', group: '나군', region: '영남·호남·강원', deptHum: '의예과(정시)', deptNat: '의예과(정시)', cutHum: 1.30, cutNat: 1.30, engWeight: 2, note: '부울경 거점 국립 의대' },
+      { id: 'med_jnu', name: '전남대학교 의예과', group: '나군', region: '영남·호남·강원', deptHum: '의예과(정시)', deptNat: '의예과(정시)', cutHum: 1.35, cutNat: 1.35, engWeight: 2, note: '호남권 거점 국립 의대' },
+      { id: 'med_cnu', name: '충남대학교 의예과', group: '나군', region: '지방거점·충청', deptHum: '의예과(정시)', deptNat: '의예과(정시)', cutHum: 1.33, cutNat: 1.33, engWeight: 2, note: '대전·충청권 거점 국립 의대' },
+      { id: 'med_cbnu', name: '충북대학교 의예과', group: '가군', region: '지방거점·충청', deptHum: '의예과(정시)', deptNat: '의예과(정시)', cutHum: 1.38, cutNat: 1.38, engWeight: 2, note: '충북권 거점 국립 의대' },
+      { id: 'med_jbnu', name: '전북대학교 의예과', group: '나군', region: '영남·호남·강원', deptHum: '의예과(정시)', deptNat: '의예과(정시)', cutHum: 1.38, cutNat: 1.38, engWeight: 2, note: '전북권 거점 국립 의대' },
+      { id: 'med_kangwon', name: '강원대학교 의예과', group: '나군', region: '영남·호남·강원', deptHum: '의예과(정시)', deptNat: '의예과(정시)', cutHum: 1.42, cutNat: 1.42, engWeight: 1, note: '강원권 거점 국립 의대' },
+
+      // 치과대학 (치의예과)
+      { id: 'dent_snu', name: '서울대학교 치의학대학원(치의예)', group: '나군', region: '서울', deptHum: '치의예과(정시)', deptNat: '치의예과(정시)', cutHum: 1.18, cutNat: 1.18, engWeight: 1, note: '최상위권 치의학 계열' },
+      { id: 'dent_yonsei', name: '연세대학교 치의예과', group: '가군', region: '서울', deptHum: '치의예과(정시)', deptNat: '치의예과(정시)', cutHum: 1.24, cutNat: 1.24, engWeight: 3, note: '서울 서대문 위치, 영어 등급 관리 중요' },
+      { id: 'dent_khu', name: '경희대학교 치의예과', group: '가군', region: '서울', deptHum: '치의예과(정시)', deptNat: '치의예과(정시)', cutHum: 1.32, cutNat: 1.32, engWeight: 2, note: '서울 동대문 위치 치의예과' },
+      { id: 'dent_pnu', name: '부산대학교 치의학전문대학원(치의예)', group: '나군', region: '영남·호남·강원', deptHum: '치의예과(정시)', deptNat: '치의예과(정시)', cutHum: 1.44, cutNat: 1.44, engWeight: 2, note: '영남권 국립 치의학 계열' },
+      { id: 'dent_knu', name: '경북대학교 치의예과', group: '나군', region: '영남·호남·강원', deptHum: '치의예과(정시)', deptNat: '치의예과(정시)', cutHum: 1.46, cutNat: 1.46, engWeight: 2, note: '대구·경북권 국립 치의예과' },
+      { id: 'dent_jnu', name: '전남대학교 치의학전문대학원(치의예)', group: '나군', region: '영남·호남·강원', deptHum: '치의예과(정시)', deptNat: '치의예과(정시)', cutHum: 1.50, cutNat: 1.50, engWeight: 2, note: '광주·전남권 국립 치의학 계열' },
+      { id: 'dent_jbnu', name: '전북대학교 치의예과', group: '나군', region: '영남·호남·강원', deptHum: '치의예과(정시)', deptNat: '치의예과(정시)', cutHum: 1.52, cutNat: 1.52, engWeight: 2, note: '전북권 국립 치의예과' },
+      { id: 'dent_wonkwang', name: '원광대학교 치의예과', group: '가군', region: '영남·호남·강원', deptHum: '치의예과(정시)', deptNat: '치의예과(정시)', cutHum: 1.55, cutNat: 1.55, engWeight: 2, note: '익산 위치 사립 치의예과' },
+      { id: 'dent_chosun', name: '조선대학교 치의예과', group: '가군', region: '영남·호남·강원', deptHum: '치의예과(정시)', deptNat: '치의예과(정시)', cutHum: 1.58, cutNat: 1.58, engWeight: 2, note: '광주 위치 치의예과' },
+      { id: 'dent_gwnu', name: '강릉원주대학교 치의예과', group: '나군', region: '영남·호남·강원', deptHum: '치의예과(정시)', deptNat: '치의예과(정시)', cutHum: 1.62, cutNat: 1.62, engWeight: 1, note: '강원권 국립 치의예과' },
+
+      // 한의과대학 (한의예과)
+      { id: 'ori_khu', name: '경희대학교 한의예과', group: '가군', region: '서울', deptHum: '한의예과(인문·자연)', deptNat: '한의예과(인문·자연)', cutHum: 1.58, cutNat: 1.55, engWeight: 2, note: '대표 한의과대학, 인문/자연 구분 선발 확인' },
+      { id: 'ori_gachon', name: '가천대학교 한의예과', group: '가군', region: '경기·인천', deptHum: '한의예과(정시)', deptNat: '한의예과(정시)', cutHum: 1.72, cutNat: 1.68, engWeight: 2, note: '성남 위치 한의예과' },
+      { id: 'ori_dongguk', name: '동국대학교 한의예과(WISE)', group: '나군', region: '영남·호남·강원', deptHum: '한의예과(정시)', deptNat: '한의예과(정시)', cutHum: 1.85, cutNat: 1.80, engWeight: 2, note: '경주 캠퍼스 위치 한의예과' },
+      { id: 'ori_daejeon', name: '대전대학교 한의예과', group: '가군', region: '지방거점·충청', deptHum: '한의예과(정시)', deptNat: '한의예과(정시)', cutHum: 1.92, cutNat: 1.88, engWeight: 2, note: '대전 위치 한의예과' },
+      { id: 'ori_wonkwang', name: '원광대학교 한의예과', group: '가군', region: '영남·호남·강원', deptHum: '한의예과(인문·자연)', deptNat: '한의예과(인문·자연)', cutHum: 1.95, cutNat: 1.90, engWeight: 2, note: '익산 위치 한의예과' },
+      { id: 'ori_daegu', name: '대구한의대학교 한의예과', group: '가군', region: '영남·호남·강원', deptHum: '한의예과(정시)', deptNat: '한의예과(정시)', cutHum: 2.02, cutNat: 1.98, engWeight: 1, note: '대구·경북권 한의예과' },
+      { id: 'ori_dongui', name: '동의대학교 한의예과', group: '가군', region: '영남·호남·강원', deptHum: '한의예과(정시)', deptNat: '한의예과(정시)', cutHum: 2.05, cutNat: 2.00, engWeight: 1, note: '부산 위치 한의예과' },
+      { id: 'ori_sangji', name: '상지대학교 한의예과', group: '가군', region: '영남·호남·강원', deptHum: '한의예과(정시)', deptNat: '한의예과(정시)', cutHum: 2.10, cutNat: 2.05, engWeight: 1, note: '원주 위치 한의예과' },
+      { id: 'ori_semyeong', name: '세명대학교 한의예과', group: '나군', region: '지방거점·충청', deptHum: '한의예과(정시)', deptNat: '한의예과(정시)', cutHum: 2.15, cutNat: 2.10, engWeight: 1, note: '충북 제천 위치 한의예과' },
+      { id: 'ori_woosuk', name: '우석대학교 한의예과', group: '가군', region: '영남·호남·강원', deptHum: '한의예과(정시)', deptNat: '한의예과(정시)', cutHum: 2.18, cutNat: 2.12, engWeight: 1, note: '전북 완주 위치 한의예과' },
+
+      // 수의과대학 (수의예과)
+      { id: 'vet_snu', name: '서울대학교 수의예과', group: '나군', region: '서울', deptHum: '수의예과(정시)', deptNat: '수의예과(정시)', cutHum: 1.38, cutNat: 1.38, engWeight: 1, note: '최상위 수의예과, 정시 나군' },
+      { id: 'vet_konkuk', name: '건국대학교 수의예과', group: '가군', region: '서울', deptHum: '수의예과(정시)', deptNat: '수의예과(정시)', cutHum: 1.56, cutNat: 1.54, engWeight: 2, note: '서울 광진 위치, 수도권 주요 수의예과' },
+      { id: 'vet_knu', name: '경북대학교 수의예과', group: '가군', region: '영남·호남·강원', deptHum: '수의예과(정시)', deptNat: '수의예과(정시)', cutHum: 1.72, cutNat: 1.70, engWeight: 2, note: '대구·경북권 국립 수의예과' },
+      { id: 'vet_cnu', name: '충남대학교 수의예과', group: '가군', region: '지방거점·충청', deptHum: '수의예과(정시)', deptNat: '수의예과(정시)', cutHum: 1.75, cutNat: 1.73, engWeight: 2, note: '대전권 국립 수의예과' },
+      { id: 'vet_cbnu', name: '충북대학교 수의예과', group: '나군', region: '지방거점·충청', deptHum: '수의예과(정시)', deptNat: '수의예과(정시)', cutHum: 1.82, cutNat: 1.80, engWeight: 2, note: '청주권 국립 수의예과' },
+      { id: 'vet_jbnu', name: '전북대학교 수의예과', group: '가군', region: '영남·호남·강원', deptHum: '수의예과(정시)', deptNat: '수의예과(정시)', cutHum: 1.85, cutNat: 1.83, engWeight: 2, note: '익산 캠퍼스 국립 수의예과' },
+      { id: 'vet_jnu', name: '전남대학교 수의예과', group: '가군', region: '영남·호남·강원', deptHum: '수의예과(정시)', deptNat: '수의예과(정시)', cutHum: 1.86, cutNat: 1.84, engWeight: 2, note: '광주권 국립 수의예과' },
+      { id: 'vet_kangwon', name: '강원대학교 수의예과', group: '가군', region: '영남·호남·강원', deptHum: '수의예과(정시)', deptNat: '수의예과(정시)', cutHum: 1.92, cutNat: 1.90, engWeight: 1, note: '춘천권 국립 수의예과' },
+      { id: 'vet_gnu', name: '경상국립대학교 수의예과', group: '가군', region: '영남·호남·강원', deptHum: '수의예과(정시)', deptNat: '수의예과(정시)', cutHum: 1.90, cutNat: 1.88, engWeight: 1, note: '진주권 국립 수의예과' },
+      { id: 'vet_jejunu', name: '제주대학교 수의예과', group: '가군', region: '영남·호남·강원', deptHum: '수의예과(정시)', deptNat: '수의예과(정시)', cutHum: 2.02, cutNat: 2.00, engWeight: 1, note: '제주권 국립 수의예과' },
+
+      // 약학대학 (약학과·제약학과)
+      { id: 'pharm_snu', name: '서울대학교 약학계열', group: '나군', region: '서울', deptHum: '약학계열(정시)', deptNat: '약학계열(정시)', cutHum: 1.22, cutNat: 1.22, engWeight: 1, note: '최상위권 약학계열, 정시 나군' },
+      { id: 'pharm_yonsei', name: '연세대학교 약학과', group: '나군', region: '경기·인천', deptHum: '약학과(정시)', deptNat: '약학과(정시)', cutHum: 1.32, cutNat: 1.30, engWeight: 3, note: '국제캠퍼스(송도) 위치, 영어 등급 영향 큼' },
+      { id: 'pharm_skku', name: '성균관대학교 약학부', group: '나군', region: '경기·인천', deptHum: '약학부(정시)', deptNat: '약학부(정시)', cutHum: 1.36, cutNat: 1.34, engWeight: 2, note: '자연과학캠퍼스(수원) 위치, 상위권 약대' },
+      { id: 'pharm_cau', name: '중앙대학교 약학부', group: '다군', region: '서울', deptHum: '약학부(정시)', deptNat: '약학부(정시)', cutHum: 1.48, cutNat: 1.45, engWeight: 2, note: '다군 주요 약대, 충원율 및 경쟁률 주목' },
+      { id: 'pharm_khu', name: '경희대학교 약학과', group: '가군', region: '서울', deptHum: '약학과(정시)', deptNat: '약학과(정시)', cutHum: 1.52, cutNat: 1.50, engWeight: 2, note: '인서울 주요 약대, 가/나군 모집' },
+      { id: 'pharm_ewha', name: '이화여자대학교 약학전공', group: '나군', region: '서울', deptHum: '약학전공(정시)', deptNat: '약학전공(정시)', cutHum: 1.50, cutNat: 1.48, engWeight: 2, note: '서울 서대문 위치 약학전공' },
+      { id: 'pharm_duksung', name: '덕성대학교 약학과', group: '가군', region: '서울', deptHum: '약학과(정시)', deptNat: '약학과(정시)', cutHum: 1.75, cutNat: 1.72, engWeight: 2, note: '서울 도봉 위치 약학대학' },
+      { id: 'pharm_dongduk', name: '동덕대학교 약학과', group: '나군', region: '서울', deptHum: '약학과(정시)', deptNat: '약학과(정시)', cutHum: 1.78, cutNat: 1.75, engWeight: 2, note: '서울 성북 위치 약학대학' },
+      { id: 'pharm_knu', name: '경북대학교 약학대학', group: '가군', region: '영남·호남·강원', deptHum: '약학대학(정시)', deptNat: '약학대학(정시)', cutHum: 1.65, cutNat: 1.62, engWeight: 2, note: '영남권 거점 국립 약대' },
+      { id: 'pharm_pnu', name: '부산대학교 약학대학', group: '가군', region: '영남·호남·강원', deptHum: '약학대학(정시)', deptNat: '약학대학(정시)', cutHum: 1.66, cutNat: 1.64, engWeight: 2, note: '부울경 거점 국립 약대' },
+      { id: 'pharm_cnu', name: '충남대학교 약학대학', group: '가군', region: '지방거점·충청', deptHum: '약학대학(정시)', deptNat: '약학대학(정시)', cutHum: 1.72, cutNat: 1.70, engWeight: 2, note: '대전·충청권 거점 국립 약대' },
+
+      // 교육대학교 (초등교육과)
+      { id: 'edu_seoul', name: '서울교육대학교', group: '가군', region: '서울', deptHum: '초등교육과', deptNat: '초등교육과', cutHum: 2.15, cutNat: 2.25, engWeight: 2, note: '서울 소재 교대, 면접 반영 비율 확인 필요' },
+      { id: 'edu_gyeongin', name: '경인교육대학교', group: '가군', region: '경기·인천', deptHum: '초등교육과', deptNat: '초등교육과', cutHum: 2.55, cutNat: 2.65, engWeight: 2, note: '인천·경기 캠퍼스, 수도권 교대 주요 선택지' },
+      { id: 'edu_busan', name: '부산교육대학교', group: '가군', region: '영남·호남·강원', deptHum: '초등교육과', deptNat: '초등교육과', cutHum: 2.85, cutNat: 2.95, engWeight: 2, note: '부산권 교대, 정시 가군 모집' },
+      { id: 'edu_daegu', name: '대구교육대학교', group: '가군', region: '영남·호남·강원', deptHum: '초등교육과', deptNat: '초등교육과', cutHum: 2.95, cutNat: 3.05, engWeight: 2, note: '대구·경북권 교대' },
+      { id: 'edu_gongju', name: '공주교육대학교', group: '가군', region: '지방거점·충청', deptHum: '초등교육과', deptNat: '초등교육과', cutHum: 2.95, cutNat: 3.05, engWeight: 2, note: '충남 공주 위치 교대' },
+      { id: 'edu_cheongju', name: '청주교육대학교', group: '가군', region: '지방거점·충청', deptHum: '초등교육과', deptNat: '초등교육과', cutHum: 3.05, cutNat: 3.15, engWeight: 1, note: '충북 청주 위치 교대' },
+      { id: 'edu_chuncheon', name: '춘천교육대학교', group: '가군', region: '영남·호남·강원', deptHum: '초등교육과', deptNat: '초등교육과', cutHum: 3.10, cutNat: 3.20, engWeight: 1, note: '강원권 교대, 정시 가군 모집' },
+      { id: 'edu_gwangju', name: '광주교육대학교', group: '가군', region: '영남·호남·강원', deptHum: '초등교육과', deptNat: '초등교육과', cutHum: 3.15, cutNat: 3.25, engWeight: 1, note: '광주·전남권 교대' },
+      { id: 'edu_chinju', name: '진주교육대학교', group: '가군', region: '영남·호남·강원', deptHum: '초등교육과', deptNat: '초등교육과', cutHum: 3.20, cutNat: 3.30, engWeight: 1, note: '경남 진주 위치 교대' },
+      { id: 'edu_jeonju', name: '전주교육대학교', group: '가군', region: '영남·호남·강원', deptHum: '초등교육과', deptNat: '초등교육과', cutHum: 3.25, cutNat: 3.35, engWeight: 1, note: '전북 전주 위치 교대' },
+
+      // 지방 거점국립대 및 주요 지방 사립대
+      { id: 'pnu', name: '부산대학교', group: '가군', region: '영남·호남·강원', deptHum: '경영·경제·무역·사범', deptNat: '기계공·전기전자·화공생명', cutHum: 3.12, cutNat: 2.92, engWeight: 2, note: '부울경 최고 거점국립대, 가/나군 모집' },
+      { id: 'knu', name: '경북대학교', group: '가군', region: '영남·호남·강원', deptHum: '경영·행정·사범계열', deptNat: '모바일공·전자공·컴퓨터학부', cutHum: 3.15, cutNat: 2.95, engWeight: 2, note: '영남권 대표 거점국립대, 전자·IT 강세' },
+      { id: 'cnu', name: '충남대학교', group: '가군', region: '지방거점·충청', deptHum: '행정·경영·언론정보', deptNat: '컴퓨터융합·전기공·응용화학', cutHum: 3.35, cutNat: 3.20, engWeight: 2, note: '대전권 거점국립대, 공공기관 지역인재 유리' },
+      { id: 'jnu', name: '전남대학교', group: '가군', region: '영남·호남·강원', deptHum: '경영·행정·미디어커뮤니케이션', deptNat: '전기공·신소재·AI융합', cutHum: 3.65, cutNat: 3.50, engWeight: 2, note: '호남권 대표 거점국립대, 등록금·장학 혜택 우수' },
+      { id: 'jbnu', name: '전북대학교', group: '가군', region: '영남·호남·강원', deptHum: '경영·행정·회계', deptNat: '기계설계·전자공·컴퓨터인공지능', cutHum: 3.75, cutNat: 3.60, engWeight: 2, note: '전북권 거점국립대, 공학·상경계열 선호도 높음' },
+      { id: 'cbnu', name: '충북대학교', group: '가군', region: '지방거점·충청', deptHum: '경영·행정·심리', deptNat: '소프트웨어·반도체·화학공', cutHum: 3.80, cutNat: 3.68, engWeight: 2, note: '충청권 거점국립대, 가/나군 모집' },
+      { id: 'pknu', name: '국립부경대학교', group: '가군', region: '영남·호남·강원', deptHum: '경영·국제통상·행정', deptNat: '기계공·전기공·IT융합응용', cutHum: 3.95, cutNat: 3.80, engWeight: 1, note: '부산권 주요 국립대' },
+      { id: 'kangwon', name: '강원대학교(춘천)', group: '가군', region: '영남·호남·강원', deptHum: '경영·행정·관광경영', deptNat: '컴퓨터공·전기전자·바이오', cutHum: 4.10, cutNat: 3.98, engWeight: 1, note: '수도권 접근성 양호한 거점국립대' },
+      { id: 'gnu', name: '경상국립대학교', group: '가군', region: '영남·호남·강원', deptHum: '경영·행정·경제', deptNat: '항공우주·기계공·반도체', cutHum: 4.05, cutNat: 3.90, engWeight: 1, note: '경남권 거점국립대, 항공·기계 특화' },
+      { id: 'jejunu', name: '제주대학교', group: '가군', region: '영남·호남·강원', deptHum: '경영·관광경영·행정', deptNat: '컴퓨터공·전자공·생명공학', cutHum: 4.35, cutNat: 4.25, engWeight: 1, note: '제주권 거점국립대' },
+      { id: 'yu', name: '영남대학교', group: '나군', region: '영남·호남·강원', deptHum: '경영·경찰행정·국제통상', deptNat: '기계공·컴퓨터공·화학생명', cutHum: 4.25, cutNat: 4.15, engWeight: 1, note: '대구·경북 주요 사립대, 가/나/다군 모집' },
+      { id: 'kmu', name: '계명대학교', group: '나군', region: '영남·호남·강원', deptHum: '경영·경찰행정·심리', deptNat: '전자공·컴퓨터공·의생명', cutHum: 4.35, cutNat: 4.25, engWeight: 1, note: '대구권 주요 사립대' },
+      { id: 'donga', name: '동아대학교', group: '나군', region: '영남·호남·강원', deptHum: '경영·국제무역·경찰행정', deptNat: '기계공·전자공·컴퓨터AI', cutHum: 4.40, cutNat: 4.30, engWeight: 1, note: '부산권 주요 사립대' },
       { id: 'dankook_c', name: '단국대학교(천안)', group: '나군', region: '지방거점·충청', deptHum: '공공정책·외국어·경영', deptNat: '의생명·에너지공·신소재', cutHum: 4.45, cutNat: 4.30, engWeight: 1, note: '천안권 주요 사립대, 1호선 통학 가능' },
+      { id: 'soonchunhyang', name: '순천향대학교', group: '다군', region: '지방거점·충청', deptHum: '경찰행정·미디어·경영', deptNat: '의료생명·컴퓨터SW·빅데이터', cutHum: 4.75, cutNat: 4.55, engWeight: 1, note: '의료·보건 및 AI융합 특성화 대학' },
+      { id: 'sunmoon', name: '선문대학교', group: '다군', region: '지방거점·충청', deptHum: '글로벌비즈니스·경찰행정', deptNat: '스마트자동차·AI소프트웨어', cutHum: 4.95, cutNat: 4.85, engWeight: 1, note: '충남 아산 위치 사립대' },
       { id: 'hoseo', name: '호서대학교', group: '다군', region: '지방거점·충청', deptHum: '경영·경찰행정·유아교육', deptNat: '반도체·AI융합·게임SW', cutHum: 5.20, cutNat: 5.10, engWeight: 1, note: '아산·천안 캠퍼스, 다군 안정권 선택지' },
-      { id: 'soonchunhyang', name: '순천향대학교', group: '다군', region: '지방거점·충청', deptHum: '경찰행정·미디어·경영', deptNat: '의료생명·컴퓨터SW·빅데이터', cutHum: 4.75, cutNat: 4.55, engWeight: 1, note: '의료·보건 및 AI융합 특성화 대학' }
+      { id: 'changwon', name: '국립창원대학교', group: '가군', region: '영남·호남·강원', deptHum: '국제무역·행정·경영', deptNat: '기계공·스마트제조·전자공', cutHum: 4.55, cutNat: 4.40, engWeight: 1, note: '창원 국가산단 연계 국립대' },
+      { id: 'kumoh', name: '국립금오공과대학교', group: '가군', region: '영남·호남·강원', deptHum: '경영학부(소수)', deptNat: '기계공·전자공·컴퓨터공', cutHum: 4.65, cutNat: 4.15, engWeight: 1, note: '구미 위치 이공계 특성화 국립대' },
+      { id: 'ut', name: '국립한국교통대학교', group: '가군', region: '지방거점·충청', deptHum: '행정·경영', deptNat: '항공기계·철도·전자공', cutHum: 4.70, cutNat: 4.45, engWeight: 1, note: '충주·의왕 캠퍼스 국립대' }
     ];
 
     var SUBJECTS = [
@@ -267,7 +352,7 @@
     ];
 
     var state = {
-      track: 'hum', // 'hum' | 'nat'
+      track: 'hum',
       grades: { kor: 2, math: 2, eng: 2, tam1: 2, tam2: 2, hist: 1 },
       groupFilter: 'all',
       portfolioTab: 'group',
@@ -335,22 +420,14 @@
       var tamAvg = (g.tam1 + g.tam2) / 2;
       var formula = document.getElementById('formula-select').value;
 
-      if (formula === 'kst') {
-        return (g.kor + g.math + tamAvg) / 3;
-      }
-      if (formula === 'kset') {
-        return (g.kor + g.math + g.eng + tamAvg) / 4;
-      }
+      if (formula === 'kst') return (g.kor + g.math + tamAvg) / 3;
+      if (formula === 'kset') return (g.kor + g.math + g.eng + tamAvg) / 4;
       if (formula === 'top2') {
         var arr = [g.kor, g.math, tamAvg].sort(function(a, b) { return a - b; });
-        return (arr[0] * 0.55 + arr[1] * 0.45);
+        return arr[0] * 0.55 + arr[1] * 0.45;
       }
-      // weighted (계열 가중 정밀 평균)
-      if (state.track === 'hum') {
-        return g.kor * 0.36 + g.math * 0.30 + tamAvg * 0.34;
-      } else {
-        return g.kor * 0.27 + g.math * 0.40 + tamAvg * 0.33;
-      }
+      if (state.track === 'hum') return g.kor * 0.36 + g.math * 0.30 + tamAvg * 0.34;
+      return g.kor * 0.27 + g.math * 0.40 + tamAvg * 0.33;
     }
 
     function getHistoryPenalty() {
@@ -373,7 +450,7 @@
       var cut = state.track === 'hum' ? u.cutHum : u.cutNat;
       var engPen = getEnglishPenalty(u.engWeight);
       var effectiveGrade = baseAvg + engPen + histPen;
-      var diff = cut - effectiveGrade; // 양수면 여유(안정), 음수면 부족(소신/상향)
+      var diff = cut - effectiveGrade;
 
       var strategy = null;
       if (diff >= 0.20) strategy = '안정';
@@ -381,12 +458,7 @@
       else if (diff >= -0.60) strategy = '소신·상향';
       else strategy = '도전';
 
-      return {
-        cut: cut,
-        effectiveGrade: effectiveGrade,
-        diff: diff,
-        strategy: strategy
-      };
+      return { cut: cut, effectiveGrade: effectiveGrade, diff: diff, strategy: strategy };
     }
 
     function recalculateAll() {
