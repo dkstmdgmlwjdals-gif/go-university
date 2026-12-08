@@ -27,7 +27,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">정시(수능 선택과목·등급·표준점수·백분위·가중치) 대학 추천기</h1>
-          <p class="text-[11px] text-slate-500">언매·화작 / 미적·기하·확통 환산 반영 · 전국 4년제·2년제 통합 검색 · AI 유불리 정렬</p>
+          <p class="text-[11px] text-slate-500">언매·화작 / 미적·기하·확통 가중치·환산 반영 · 전국 4년제·2년제 통합 검색 · AI 유불리 정렬</p>
         </div>
       </div>
 
@@ -56,7 +56,7 @@
           <span class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-black">수능 선택과목·등급·표준점수·백분위·가중치 입력</span>
           <span id="suneung-avg-pill" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold">환산 가중 평균: 0.00등급 · 환산 표점합 0.0 · 평균 백분위 0.0</span>
         </div>
-        <span class="text-[11px] text-slate-500">언매/화작 · 미적/기하/확통 선택 시 표준점수·가산점 환산 자동 반영</span>
+        <span class="text-[11px] text-slate-500">언매/화작 · 미적/기하/확통 선택 시 가중치·표준점수·가산점 자동 반영</span>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -66,7 +66,7 @@
             <span class="text-xs font-extrabold text-slate-800">국어 수능</span>
             <span id="disp-kor-top" class="text-xs font-black text-blue-700 tabular-nums">0.00등급</span>
           </div>
-          <select id="sel-kor" onchange="onScoreChange()" class="w-full rounded-xl bg-white border border-blue-200 px-2 py-1 text-xs font-bold text-slate-800">
+          <select id="sel-kor" onchange="onElectiveChange('kor')" class="w-full rounded-xl bg-white border border-blue-200 px-2 py-1 text-xs font-bold text-slate-800">
             <option value="언매" selected>선택: 언어와 매체 (언매)</option>
             <option value="화작">선택: 화법과 작문 (화작)</option>
           </select>
@@ -86,10 +86,10 @@
             </div>
             <div>
               <label class="block text-[10px] font-bold text-indigo-600 mb-0.5">가중치</label>
-              <input id="wgt-kor" type="number" step="0.1" min="0.1" max="3.0" value="1.0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-indigo-50/60 border border-indigo-200 py-1 text-xs font-extrabold text-indigo-900 tabular-nums" />
+              <input id="wgt-kor" type="number" step="0.1" min="0.1" max="3.0" value="1.1" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-indigo-50/60 border border-indigo-200 py-1 text-xs font-extrabold text-indigo-900 tabular-nums" />
             </div>
           </div>
-          <p id="conv-kor-note" class="text-[10px] font-bold text-blue-700 text-right">언매 환산 보정 +2.5점</p>
+          <p id="conv-kor-note" class="text-[10px] font-bold text-blue-700 text-right">언매 가중치 1.1 · 보정 +2.5점</p>
         </div>
 
         <!-- 수학 수능 (미적 / 기하 / 확통) -->
@@ -98,7 +98,7 @@
             <span class="text-xs font-extrabold text-slate-800">수학 수능</span>
             <span id="disp-math-top" class="text-xs font-black text-blue-700 tabular-nums">0.00등급</span>
           </div>
-          <select id="sel-math" onchange="onScoreChange()" class="w-full rounded-xl bg-white border border-blue-200 px-2 py-1 text-xs font-bold text-slate-800">
+          <select id="sel-math" onchange="onElectiveChange('math')" class="w-full rounded-xl bg-white border border-blue-200 px-2 py-1 text-xs font-bold text-slate-800">
             <option value="미적" selected>선택: 미적분 (미적)</option>
             <option value="기하">선택: 기하</option>
             <option value="확통">선택: 확률과 통계 (확통)</option>
@@ -119,10 +119,10 @@
             </div>
             <div>
               <label class="block text-[10px] font-bold text-indigo-600 mb-0.5">가중치</label>
-              <input id="wgt-math" type="number" step="0.1" min="0.1" max="3.0" value="1.0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-indigo-50/60 border border-indigo-200 py-1 text-xs font-extrabold text-indigo-900 tabular-nums" />
+              <input id="wgt-math" type="number" step="0.1" min="0.1" max="3.0" value="1.2" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-indigo-50/60 border border-indigo-200 py-1 text-xs font-extrabold text-indigo-900 tabular-nums" />
             </div>
           </div>
-          <p id="conv-math-note" class="text-[10px] font-bold text-blue-700 text-right">미적 환산 보정 +3.5점</p>
+          <p id="conv-math-note" class="text-[10px] font-bold text-blue-700 text-right">미적 가중치 1.2 · 보정 +3.5점</p>
         </div>
 
         <!-- 영어 수능 -->
@@ -158,7 +158,7 @@
             <span class="text-xs font-extrabold text-slate-800">사탐 수능</span>
             <span id="disp-satam-top" class="text-xs font-black text-emerald-700 tabular-nums">0.00등급</span>
           </div>
-          <select id="sel-satam" onchange="onScoreChange()" class="w-full rounded-xl bg-white border border-emerald-200 px-2 py-1 text-xs font-bold text-slate-800">
+          <select id="sel-satam" onchange="onElectiveChange('satam')" class="w-full rounded-xl bg-white border border-emerald-200 px-2 py-1 text-xs font-bold text-slate-800">
             <option value="생윤" selected>사탐선택: 생윤</option>
             <option value="윤사">사탐선택: 윤사</option>
             <option value="한지">사탐선택: 한지</option>
@@ -194,13 +194,13 @@
             <span class="text-xs font-extrabold text-slate-800">과탐 수능</span>
             <span id="disp-gwam-top" class="text-xs font-black text-emerald-700 tabular-nums">0.00등급</span>
           </div>
-          <select id="sel-gwam" onchange="onScoreChange()" class="w-full rounded-xl bg-white border border-emerald-200 px-2 py-1 text-xs font-bold text-slate-800">
+          <select id="sel-gwam" onchange="onElectiveChange('gwam')" class="w-full rounded-xl bg-white border border-emerald-200 px-2 py-1 text-xs font-bold text-slate-800">
             <option value="생물1" selected>과탐선택: 생물1</option>
             <option value="물리1">과탐선택: 물리1</option>
             <option value="화학1">과탐선택: 화학1</option>
             <option value="지구1">과탐선택: 지구1</option>
-            <option value="생물2">과탐선택: 생물2</option>
-            <option value="화학2">과탐선택: 화학2</option>
+            <option value="생물2">과탐선택: 생물2 (Ⅱ가중)</option>
+            <option value="화학2">과탐선택: 화학2 (Ⅱ가중)</option>
           </select>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="stepScore('gwam', -0.1)" class="px-2 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-0.1</button>
@@ -221,7 +221,7 @@
               <input id="wgt-gwam" type="number" step="0.1" min="0.1" max="3.0" value="1.0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-indigo-50/60 border border-indigo-200 py-1 text-xs font-extrabold text-indigo-900 tabular-nums" />
             </div>
           </div>
-          <p class="text-[10px] font-bold text-emerald-700 text-right">자연계 과탐 가산점 연동</p>
+          <p id="conv-gwam-note" class="text-[10px] font-bold text-emerald-700 text-right">자연계 과탐 가산점 연동</p>
         </div>
       </div>
     </section>
@@ -946,6 +946,32 @@
     var portfolioIds = [];
     var activeModalUnivId = null;
 
+    // 선택과목 변경 시 해당 과목의 가중치 입력칸을 자동으로 동기화
+    function onElectiveChange(subjKey) {
+      if (subjKey === 'kor') {
+        var korSubj = document.getElementById('sel-kor').value;
+        var wgtKorEl = document.getElementById('wgt-kor');
+        if (wgtKorEl) {
+          wgtKorEl.value = (korSubj === '언매' ? 1.1 : 1.0).toFixed(1);
+        }
+      } else if (subjKey === 'math') {
+        var mathSubj = document.getElementById('sel-math').value;
+        var wgtMathEl = document.getElementById('wgt-math');
+        if (wgtMathEl) {
+          var nextMathWgt = mathSubj === '미적' ? 1.2 : (mathSubj === '기하' ? 1.1 : 1.0);
+          wgtMathEl.value = nextMathWgt.toFixed(1);
+        }
+      } else if (subjKey === 'gwam') {
+        var gwamSubj = document.getElementById('sel-gwam').value;
+        var wgtGwamEl = document.getElementById('wgt-gwam');
+        if (wgtGwamEl) {
+          var isLevel2 = /2$/.test(gwamSubj);
+          wgtGwamEl.value = (isLevel2 ? 1.1 : 1.0).toFixed(1);
+        }
+      }
+      onScoreChange();
+    }
+
     function triggerDeptSearch() {
       var rawQ = (document.getElementById('search-input').value || '').trim();
       renderAll();
@@ -1058,15 +1084,21 @@
 
       var korNoteEl = document.getElementById('conv-kor-note');
       var mathNoteEl = document.getElementById('conv-math-note');
+      var gwamNoteEl = document.getElementById('conv-gwam-note');
       if (korNoteEl) {
         korNoteEl.textContent = convStdKor > 0
-          ? (s.korSubj + ' 환산표점 ' + convStdKor.toFixed(1) + ' (' + (korElectiveBonus > 0 ? '+' + korElectiveBonus : '기본') + ')')
-          : (s.korSubj + ' 환산 보정 ' + (korElectiveBonus > 0 ? '+' + korElectiveBonus + '점' : '기본(0점)'));
+          ? (s.korSubj + ' 가중치 ' + s.wgtKor.toFixed(1) + ' · 환산표점 ' + convStdKor.toFixed(1))
+          : (s.korSubj + ' 가중치 ' + s.wgtKor.toFixed(1) + ' · 보정 ' + (korElectiveBonus > 0 ? '+' + korElectiveBonus + '점' : '기본'));
       }
       if (mathNoteEl) {
         mathNoteEl.textContent = convStdMath > 0
-          ? (s.mathSubj + ' 환산표점 ' + convStdMath.toFixed(1) + ' (' + (mathElectiveBonus > 0 ? '+' + mathElectiveBonus : '기본') + ')')
-          : (s.mathSubj + ' 환산 보정 ' + (mathElectiveBonus > 0 ? '+' + mathElectiveBonus + '점' : '기본(0점)'));
+          ? (s.mathSubj + ' 가중치 ' + s.wgtMath.toFixed(1) + ' · 환산표점 ' + convStdMath.toFixed(1))
+          : (s.mathSubj + ' 가중치 ' + s.wgtMath.toFixed(1) + ' · 보정 ' + (mathElectiveBonus > 0 ? '+' + mathElectiveBonus + '점' : '기본'));
+      }
+      if (gwamNoteEl) {
+        gwamNoteEl.textContent = /2$/.test(s.gwamName)
+          ? (s.gwamName + ' Ⅱ과목 가중치 ' + s.wgtGwam.toFixed(1) + ' 적용')
+          : '자연계 과탐 가산점 연동';
       }
 
       var useGwam = s.gwam > 0 && (s.satam === 0 || s.gwam < s.satam);
@@ -1521,7 +1553,7 @@
         ? ('"' + rawQ + '"' + (hasAiMajorBadge ? ' (✨ AI 유사·개편 학과 확장 적용)' : '') + ' 전국 4년제·2년제 검색 결과 ' + filtered.length + '개 대학 표시' + aiScoreNote)
         : (scoreInfo.hasInput
           ? ('[' + scoreInfo.raw.korSubj + '·' + scoreInfo.raw.mathSubj + '] 환산 평균 ' + scoreInfo.avg.toFixed(2) + '등급 · 환산 표점합 ' + scoreInfo.weightedStdSum.toFixed(1) + ' 기준 ' + filtered.length + '개 대학 표시' + aiScoreNote)
-          : ('총 ' + filtered.length + '개 대학(4년제·2년제) 통합 검색 지원 · 선택과목 환산 & AI 유불리 보정 탑재'));
+          : ('총 ' + filtered.length + '개 대학(4년제·2년제) 통합 검색 지원 · 선택과목 가중치·환산 & AI 유불리 보정 탑재'));
       document.getElementById('list-summary-text').textContent = filterNotice;
 
       var container = document.getElementById('univ-sections-container');
@@ -1826,14 +1858,11 @@
       }).join('');
     }
 
-    // 학생 성적·선택과목·군 중복 상태를 반영한 대학별 적극 방향 제시 생성기
     function buildProactiveActionAdvice(u, scoreInfo, myUnivs, isMySelection) {
-      var s = scoreInfo.raw;
       var tier = classifyUniv(u, scoreInfo);
       var prob = calcPassProb(u, scoreInfo);
       var is2y = u.termType === '2년제';
 
-      // 1) 같은 모집군(가/나/다군) 중복 지원 체크 (4년제 기준)
       var sameGroup4y = !is2y
         ? myUnivs.filter(function(m) { return m.termType !== '2년제' && m.group === u.group; })
         : [];
@@ -1850,7 +1879,6 @@
         return '전문대학은 4년제 정시 3회(가·나·다군)와 별도로 복수 지원이 가능합니다. 4년제 희망 학과 3장을 그대로 유지하면서, 취업·실무 안전판으로 함께 원서를 접수해 합격 확률을 극대화하세요.';
       }
 
-      // 2) 성적·확률(tier/prob) 및 선택과목 유불리에 따른 적극적 방향 제시
       var aff = getSubjectAffinityInfo(u, scoreInfo);
       var electiveAdvice = '';
       if (aff.tag === '확통 가산 불리') {
@@ -1885,7 +1913,6 @@
       var myGroups = myUnivs.map(function(u) { return u.group + '(' + u.termType + ')'; });
       var aiGroups = aiPicks.map(function(u) { return u.group + '(' + u.termType + ')'; });
 
-      // 군별 중복 탐지
       var groupCounts = { '가군': 0, '나군': 0, '다군': 0 };
       my4y.forEach(function(u) { if (groupCounts[u.group] !== undefined) groupCounts[u.group]++; });
       var dupGroups = Object.keys(groupCounts).filter(function(g) { return groupCounts[g] >= 2; });
@@ -1900,7 +1927,7 @@
           : '먼저 좌측에서 관심 대학 2~4곳을 [☆ 담기]로 담아주시면 군별 중복 여부와 1:1 장단점·방향 제시가 생성됩니다.');
 
       var summaryLines = [
-        '1. 선택과목·성적 환산: 국어(' + s.korSubj + ')·수학(' + s.mathSubj + ') 환산 가중 평균 ' + baseAvg.toFixed(2) + '등급 · 환산 표점합 ' + scoreInfo.weightedStdSum.toFixed(1) + ' · 평균 백분위 ' + scoreInfo.avgPct.toFixed(1),
+        '1. 선택과목·성적 환산: 국어(' + s.korSubj + '·가중 ' + s.wgtKor.toFixed(1) + ')·수학(' + s.mathSubj + '·가중 ' + s.wgtMath.toFixed(1) + ') 환산 가중 평균 ' + baseAvg.toFixed(2) + '등급 · 환산 표점합 ' + scoreInfo.weightedStdSum.toFixed(1) + ' · 평균 백분위 ' + scoreInfo.avgPct.toFixed(1),
         '2. 군별·안정성 비교: 학생 선택(' + myUnivs.length + '곳: ' + (myGroups.join(', ') || '미선택') + ', 적정·안정 ' + mySafeOrFit + '곳) vs AI 추천(' + aiPicks.length + '곳: ' + aiGroups.join(', ') + ', 적정·안정 ' + aiSafeOrFit + '곳)',
         '3. 공통 일치 대학: ' + (overlapNames.length > 0 ? overlapNames.join(', ') : '직접 겹치는 대학 없음 — AI는 가·나·다군 분산과 선택과목 유불리 중심으로 추천'),
         '4. ' + groupDiagnosis
@@ -2046,13 +2073,13 @@
 
     // ==================== 원점수 ↔ 표준점수 양방향 환산 계산기 로직 ====================
     var CONVERTER_PROFILES = {
-      kor_unmae: { label: '국어 · 언어와 매체 (언매)', maxRaw: 100, minStd: 54, maxStd: 144, slope: 0.90, targetPanel: 'kor', elective: '언매' },
-      kor_hwajak: { label: '국어 · 화법과 작문 (화작)', maxRaw: 100, minStd: 53, maxStd: 140, slope: 0.87, targetPanel: 'kor', elective: '화작' },
-      math_mijeok: { label: '수학 · 미적분 (미적)', maxRaw: 100, minStd: 56, maxStd: 146, slope: 0.90, targetPanel: 'math', elective: '미적' },
-      math_giha: { label: '수학 · 기하', maxRaw: 100, minStd: 55, maxStd: 144, slope: 0.89, targetPanel: 'math', elective: '기하' },
-      math_hwaktong: { label: '수학 · 확률과 통계 (확통)', maxRaw: 100, minStd: 53, maxStd: 140, slope: 0.87, targetPanel: 'math', elective: '확통' },
-      satam: { label: '사회탐구 (1과목)', maxRaw: 50, minStd: 24, maxStd: 69, slope: 0.90, targetPanel: 'satam', elective: null },
-      gwam: { label: '과학탐구 (1과목)', maxRaw: 50, minStd: 24, maxStd: 71, slope: 0.94, targetPanel: 'gwam', elective: null }
+      kor_unmae: { label: '국어 · 언어와 매체 (언매)', maxRaw: 100, minStd: 54, maxStd: 144, slope: 0.90, targetPanel: 'kor', elective: '언매', defaultWgt: 1.1 },
+      kor_hwajak: { label: '국어 · 화법과 작문 (화작)', maxRaw: 100, minStd: 53, maxStd: 140, slope: 0.87, targetPanel: 'kor', elective: '화작', defaultWgt: 1.0 },
+      math_mijeok: { label: '수학 · 미적분 (미적)', maxRaw: 100, minStd: 56, maxStd: 146, slope: 0.90, targetPanel: 'math', elective: '미적', defaultWgt: 1.2 },
+      math_giha: { label: '수학 · 기하', maxRaw: 100, minStd: 55, maxStd: 144, slope: 0.89, targetPanel: 'math', elective: '기하', defaultWgt: 1.1 },
+      math_hwaktong: { label: '수학 · 확률과 통계 (확통)', maxRaw: 100, minStd: 53, maxStd: 140, slope: 0.87, targetPanel: 'math', elective: '확통', defaultWgt: 1.0 },
+      satam: { label: '사회탐구 (1과목)', maxRaw: 50, minStd: 24, maxStd: 69, slope: 0.90, targetPanel: 'satam', elective: null, defaultWgt: 1.0 },
+      gwam: { label: '과학탐구 (1과목)', maxRaw: 50, minStd: 24, maxStd: 71, slope: 0.94, targetPanel: 'gwam', elective: null, defaultWgt: 1.0 }
     };
 
     function estimatePctAndGradeFromRaw(rawVal, maxRaw) {
@@ -2156,11 +2183,13 @@
         document.getElementById('inp-kor').value = stats.grade.toFixed(1);
         document.getElementById('std-kor').value = stdVal;
         document.getElementById('pct-kor').value = stats.pct;
+        document.getElementById('wgt-kor').value = prof.defaultWgt.toFixed(1);
       } else if (prof.targetPanel === 'math') {
         document.getElementById('sel-math').value = prof.elective;
         document.getElementById('inp-math').value = stats.grade.toFixed(1);
         document.getElementById('std-math').value = stdVal;
         document.getElementById('pct-math').value = stats.pct;
+        document.getElementById('wgt-math').value = prof.defaultWgt.toFixed(1);
       } else if (prof.targetPanel === 'satam') {
         document.getElementById('inp-satam').value = stats.grade.toFixed(1);
         document.getElementById('std-satam').value = stdVal;
@@ -2242,7 +2271,7 @@
         '</tr>';
 
       var gradeCompareLine = scoreInfo.hasInput
-        ? ('• <strong>선택과목·점수 진단:</strong> 국어(' + scoreInfo.raw.korSubj + ')·수학(' + scoreInfo.raw.mathSubj + ') 환산 가중 평균 ' + scoreInfo.avg.toFixed(2) + '등급 · 평균 백분위 ' + scoreInfo.avgPct.toFixed(1) + ' · 환산 표점합 ' + scoreInfo.weightedStdSum.toFixed(1) +
+        ? ('• <strong>선택과목·점수 진단:</strong> 국어(' + scoreInfo.raw.korSubj + '·가중 ' + scoreInfo.raw.wgtKor.toFixed(1) + ')·수학(' + scoreInfo.raw.mathSubj + '·가중 ' + scoreInfo.raw.wgtMath.toFixed(1) + ') 환산 가중 평균 ' + scoreInfo.avg.toFixed(2) + '등급 · 평균 백분위 ' + scoreInfo.avgPct.toFixed(1) + ' · 환산 표점합 ' + scoreInfo.weightedStdSum.toFixed(1) +
            ' 기준 참고(~' + u.cut.toFixed(1) + '등급 / 백분위 ~' + u.cutPct + ') 대비 예상 합격 가능성은 <strong>' + prob + '% (' + tier + ')</strong>입니다.' +
            (aff.tag ? ' [선택과목 유불리 반영: ' + aff.tag + ']' : ''))
         : ('• <strong>점수·백분위 진단:</strong> 상단 선택과목(언매/화작, 미적/기하/확통) 및 성적을 입력하면 대학·학과별 예상 합격 가능성(%)이 실시간 계산됩니다.');
