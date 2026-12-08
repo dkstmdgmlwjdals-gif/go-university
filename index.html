@@ -28,7 +28,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">정시(수능·과목별내신) 대학 추천기</h1>
-          <p class="text-[11px] text-slate-500">시작 등급 0 세팅 · 선택과목 가산점 반영 · 최근 5개년 경쟁률 &amp; 상세 입시 분석</p>
+          <p class="text-[11px] text-slate-500">시작 등급 0 세팅 · 선택과목 가산점 반영 · 최근 5개년 경쟁률 &amp; 합격 시뮬레이션</p>
         </div>
       </div>
 
@@ -194,13 +194,13 @@
               <option value="지방거점">지방거점국립대</option>
             </select>
             <select id="tier-filter" onchange="renderAll()" class="sm:col-span-3 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs sm:text-sm font-bold">
-              <option value="전체" selected>전체 전략</option>
+              <option value="전체" selected>전체 전략(지원권 필터)</option>
               <option value="안정">안정</option>
               <option value="적정">적정</option>
-              <option value="소신">소신·상향</option>
+              <option value="소신">소신·상향(전체 포함)</option>
             </select>
           </div>
-          <p id="list-summary-text" class="text-[11px] text-slate-500 px-1">총 26개 대학 표시 (등급 입력 시 판정 갱신 · 카드 클릭 시 최근 5개년 경쟁률·모집인원·상세 분석 팝업)</p>
+          <p id="list-summary-text" class="text-[11px] text-slate-500 px-1">총 26개 대학 표시 (등급 입력 시 지원 가능권 자동 필터 · 카드 클릭 시 최근 5개년 경쟁률·모집인원·상세 분석 팝업)</p>
         </div>
 
         <div id="univ-sections-container" class="space-y-6"></div>
@@ -278,7 +278,6 @@
         <button type="button" onclick="closeUnivModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm cursor-pointer shrink-0">✕</button>
       </div>
 
-      <!-- 핵심 지표 요약 -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
         <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3">
           <p class="text-[11px] font-bold text-slate-400">참고 기준 등급</p>
@@ -294,7 +293,6 @@
         </div>
       </div>
 
-      <!-- 최근 5개년(2022~2026) 경쟁률 테이블 -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
           <h4 class="text-xs sm:text-sm font-black text-slate-900">📊 최근 5개년 정시 경쟁률 추이 (2022 ~ 2026학년도)</h4>
@@ -317,7 +315,6 @@
         </div>
       </div>
 
-      <!-- 디테일 입시 분석 박스 -->
       <div class="rounded-2xl bg-slate-900 text-slate-100 p-4 space-y-2.5 text-xs leading-relaxed">
         <div class="flex items-center justify-between">
           <span class="font-black text-amber-300">🔍 디테일 입시 분석 리포트</span>
@@ -384,8 +381,6 @@
     function saveApiKeySettings() { aiConfig = { provider: document.getElementById('api-provider-select').value, apiKey: (document.getElementById('api-key-input').value || '').trim() }; try { localStorage.setItem(API_STORAGE_KEY, JSON.stringify(aiConfig)); } catch (e) {} syncAiStatusBadge(); closeApiKeyModal(); }
     function clearApiKey() { aiConfig = { provider: 'gemini', apiKey: '' }; try { localStorage.removeItem(API_STORAGE_KEY); } catch (e) {} document.getElementById('api-key-input').value = ''; syncAiStatusBadge(); closeApiKeyModal(); }
 
-    // rates5yr: [2022, 2023, 2024, 2025, 2026] 정시 경쟁률
-    // quotas5yr: [2022, 2023, 2024, 2025, 2026] 모집인원
     var UNIVS = [
       { id: 'korea-ga', name: '고려대학교', group: '가군', region: '서울', depts: '경영·정경·미디어·반도체', cut: 1.5, quotaLabel: '올해 940명 (총 1,620명 정원)', bonus: '수학·과탐 가산점 반영', rates5yr: [4.1, 4.4, 4.9, 4.5, 4.7], quotas5yr: [980, 965, 950, 945, 940], strategy: '표준점수 기반 최상위권 승부처로 탐구 변환표준점수 유불리와 영어 2등급 감점 폭을 정밀 계산해야 합니다.' },
       { id: 'yonsei-ga', name: '연세대학교', group: '가군', region: '서울', depts: '경제·경영·신소재·컴퓨터', cut: 1.5, quotaLabel: '올해 880명 (총 1,540명 정원)', bonus: '영어 등급별 감점 및 탐구 반영', rates5yr: [4.3, 4.6, 5.1, 4.7, 4.9], quotas5yr: [920, 905, 890, 885, 880], strategy: '영어 감점 구조가 타 대학과 달라 국·수·탐 원점수·표준점수가 높을수록 유리하며, 가군 동라인 대학 간 눈치싸움이 치열합니다.' },
@@ -474,6 +469,17 @@
       return '소신';
     }
 
+    // 1번 방식: 등급 입력 시 지원 가능권 대학 위주로 걸러내기
+    function isEligibleByGrade(u, scoreInfo, tierF) {
+      if (!scoreInfo.hasInput) return true;
+      var tier = classifyUniv(u, scoreInfo);
+      if (tierF === '안정') return tier === '안정';
+      if (tierF === '적정') return tier === '적정';
+      if (tierF === '소신') return true;
+      // tierF === '전체': 내 평균 등급보다 기준 컷이 0.50등급 이상 너무 높은 대학은 제외
+      return u.cut >= scoreInfo.avg - 0.50;
+    }
+
     function onScoreChange() {
       renderAll();
     }
@@ -486,23 +492,29 @@
 
       var reachCnt = 0, fitCnt = 0, safeCnt = 0, gaCnt = 0, naCnt = 0, daCnt = 0;
 
-      var filtered = UNIVS.filter(function(u) {
+      // 전체 판정 기준 카운트 계산
+      UNIVS.forEach(function(u) {
+        if (regF !== '전체' && u.region !== regF) return;
         var tier = classifyUniv(u, scoreInfo);
         if (tier === '소신') reachCnt++;
         else if (tier === '적정') fitCnt++;
         else safeCnt++;
+      });
 
-        if (u.group === '가군') gaCnt++;
-        else if (u.group === '나군') naCnt++;
-        else if (u.group === '다군') daCnt++;
-
+      var filtered = UNIVS.filter(function(u) {
         if (regF !== '전체' && u.region !== regF) return false;
-        if (tierF !== '전체' && tier !== tierF) return false;
+        if (!isEligibleByGrade(u, scoreInfo, tierF)) return false;
         if (q) {
           var hay = (u.name + ' ' + u.depts + ' ' + u.group + ' ' + u.region).toLowerCase();
           if (hay.indexOf(q) === -1) return false;
         }
         return true;
+      });
+
+      filtered.forEach(function(u) {
+        if (u.group === '가군') gaCnt++;
+        else if (u.group === '나군') naCnt++;
+        else if (u.group === '다군') daCnt++;
       });
 
       document.getElementById('cnt-reach').textContent = reachCnt + '개교';
@@ -511,7 +523,11 @@
       document.getElementById('cnt-ga').textContent = gaCnt;
       document.getElementById('cnt-na').textContent = naCnt;
       document.getElementById('cnt-da').textContent = daCnt;
-      document.getElementById('list-summary-text').textContent = '총 ' + filtered.length + '개 대학 표시 (등급 입력 시 판정 갱신 · 카드 클릭 시 최근 5개년 경쟁률·모집인원·상세 분석 팝업)';
+
+      var filterNotice = scoreInfo.hasInput
+        ? ('평균 ' + scoreInfo.avg.toFixed(2) + '등급 기준 추천 ' + filtered.length + '개 대학 표시 (소신·상향 전체 보려면 필터에서 선택)')
+        : ('총 ' + filtered.length + '개 대학 표시 (등급 입력 시 지원 가능 대학 자동 필터 · 카드 클릭 시 5개년 경쟁률 팝업)');
+      document.getElementById('list-summary-text').textContent = filterNotice;
 
       var container = document.getElementById('univ-sections-container');
       container.innerHTML = '';
