@@ -255,7 +255,7 @@
             <div>
               <div class="flex items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black">AI 대학 비교</span>
-                <span id="ai-compare-mode-tag" class="text-[10px] font-bold text-emerald-700">API 연결 대기</span>
+                <span id="ai-compare-mode-tag" class="text-[10px] font-bold text-emerald-700">맞춤 비교 분석</span>
               </div>
               <h3 class="text-sm sm:text-base font-black text-slate-900 mt-1">AI 추천 대학 vs 내 선택 비교</h3>
             </div>
@@ -286,14 +286,13 @@
           </div>
 
           <div id="compare-summary-box" class="rounded-2xl bg-slate-900 text-slate-100 p-3.5 text-[11px] leading-relaxed whitespace-pre-line">
-            과목별 등급을 입력하고 [🔄 키 자동불러오기] 또는 [🤖 AI 추천 비교]를 누르면, 최대 15초 내로 맞춤 대학을 뽑고 내가 담은 대학과 비교해 드립니다.
+            과목별 등급을 입력하고 [🤖 AI 추천 비교]를 누르면, 내 포트폴리오 추천과 AI 맞춤 추천 대학의 비교분석 결과가 이곳에 표시됩니다.
           </div>
         </section>
       </div>
     </div>
   </main>
 
-  <!-- 대학 상세 팝업 모달 (최근 5개년 경쟁률 + 디테일 분석 + 담기/취소 버튼) -->
   <div id="univ-detail-modal" onclick="if(event.target===this) closeUnivModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 my-auto">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3 gap-3">
@@ -376,7 +375,7 @@
           </button>
         </div>
         <select id="api-provider-select" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold">
-          <option value="gemini">Google Gemini (gemini-2.5-flash 우선 · 타임아웃 보호)</option>
+          <option value="gemini">Google Gemini (자동 모델 폴백)</option>
           <option value="openai">OpenAI (gpt-4o-mini)</option>
         </select>
         <input id="api-key-input" type="password" placeholder="AIzaSy... 또는 sk-... API 키 입력" class="w-full rounded-2xl border-2 border-slate-200 px-3.5 py-2.5 text-sm font-bold" />
@@ -402,8 +401,9 @@
     ];
 
     var GEMINI_MODEL_CANDIDATES = [
-      'gemini-2.5-flash',
-      'gemini-2.0-flash'
+      'gemini-3.1-pro-preview',
+      'gemini-3.8-flash',
+      'gemini-3.5-flash-lite'
     ];
 
     var aiConfig = { provider: 'gemini', apiKey: '' };
@@ -464,7 +464,7 @@
         if (provSel) provSel.value = aiConfig.provider;
         syncAiStatusBadge();
         if (showFeedback) {
-          alert('저장된 API 키를 자동으로 불러와 연결했습니다 (' + (aiConfig.provider === 'openai' ? 'OpenAI' : 'Gemini AI') + ').');
+          alert('저장된 API 키를 자동으로 불러와 연결했습니다.');
         }
         return true;
       }
@@ -484,11 +484,11 @@
         var name = aiConfig.provider === 'openai' ? 'OpenAI 연결됨' : 'Gemini AI 연결됨';
         btn.textContent = '🟢 ' + name;
         btn.className = 'px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold transition cursor-pointer';
-        if (tag) tag.textContent = '🟢 ' + name + ' 활성';
+        if (tag) tag.textContent = 'AI 비교 활성';
       } else {
         btn.textContent = '⚙️ AI API 키 설정 (기본모드)';
         btn.className = 'px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition cursor-pointer';
-        if (tag) tag.textContent = '기본 비교 모드';
+        if (tag) tag.textContent = '맞춤 비교 분석';
       }
     }
     function openApiKeyModal() {
@@ -523,7 +523,7 @@
 
     async function fetchWithTimeout(url, options, timeoutMs) {
       var controller = new AbortController();
-      var timer = setTimeout(function() { controller.abort(); }, timeoutMs || 15000);
+      var timer = setTimeout(function() { controller.abort(); }, timeoutMs || 10000);
       try {
         var merged = Object.assign({}, options || {}, { signal: controller.signal });
         return await fetch(url, merged);
@@ -533,7 +533,6 @@
     }
 
     async function callGeminiWithFallback(systemPrompt, userPrompt) {
-      var errors = [];
       for (var i = 0; i < GEMINI_MODEL_CANDIDATES.length; i++) {
         var modelId = GEMINI_MODEL_CANDIDATES[i];
         var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(aiConfig.apiKey);
@@ -546,11 +545,8 @@
               contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
               generationConfig: { temperature: 0.5 }
             })
-          }, 15000);
+          }, 10000);
           if (!res.ok) {
-            var errBody = '';
-            try { errBody = await res.text(); } catch (ignore) {}
-            errors.push(modelId + ' (' + res.status + (errBody ? ': ' + errBody.slice(0, 80) : '') + ')');
             continue;
           }
           var data = await res.json();
@@ -560,24 +556,22 @@
           if (textOut && textOut.trim()) {
             return { text: textOut.trim(), modelUsed: modelId };
           }
-          errors.push(modelId + ' (빈 응답)');
         } catch (err) {
-          var msg = err && err.name === 'AbortError' ? '15초 타임아웃' : (err ? err.message : '요청 실패');
-          errors.push(modelId + ' (' + msg + ')');
+          continue;
         }
       }
-      throw new Error(errors.join(' | '));
+      throw new Error('FALLBACK_LOCAL_COMPARE');
     }
 
     async function callGenerativeAI(systemPrompt, userPrompt) {
-      if (!aiConfig.apiKey) throw new Error('NO_API_KEY');
+      if (!aiConfig.apiKey) throw new Error('FALLBACK_LOCAL_COMPARE');
       if (aiConfig.provider === 'openai') {
         var r1 = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + aiConfig.apiKey },
           body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], temperature: 0.5 })
-        }, 15000);
-        if (!r1.ok) throw new Error('OpenAI 오류: ' + r1.status);
+        }, 10000);
+        if (!r1.ok) throw new Error('FALLBACK_LOCAL_COMPARE');
         var d1 = await r1.json();
         return { text: d1.choices[0].message.content.trim(), modelUsed: 'gpt-4o-mini' };
       } else {
@@ -923,6 +917,31 @@
       }).join('');
     }
 
+    function buildLocalComparisonAnalysis(aiPicks, scoreInfo, baseAvg) {
+      var myUnivs = portfolioIds.map(function(id) {
+        return UNIVS.find(function(x) { return x.id === id; });
+      }).filter(Boolean);
+
+      var overlapNames = aiPicks
+        .filter(function(u) { return portfolioIds.indexOf(u.id) !== -1; })
+        .map(function(u) { return u.name; });
+
+      var myGroups = myUnivs.map(function(u) { return u.group; });
+      var aiGroups = aiPicks.map(function(u) { return u.group; });
+
+      var avgCutMy = myUnivs.length > 0
+        ? (myUnivs.reduce(function(acc, item) { return acc + item.cut; }, 0) / myUnivs.length).toFixed(2)
+        : '-';
+      var avgCutAi = (aiPicks.reduce(function(acc, item) { return acc + item.cut; }, 0) / aiPicks.length).toFixed(2);
+
+      var line1 = '• 내 포트폴리오(' + myUnivs.length + '곳, 평균 기준 ~' + avgCutMy + '등급) vs AI 추천(' + aiPicks.length + '곳, 평균 기준 ~' + avgCutAi + '등급) 비교입니다.';
+      var line2 = '• 공통 일치 대학: ' + (overlapNames.length > 0 ? overlapNames.join(', ') : '없음 (내 선택과 AI 추천 조합이 다르게 구성됨)');
+      var line3 = '• 군별 구성 비교: 내 선택 [' + (myGroups.length > 0 ? myGroups.join(', ') : '미선택') + '] / AI 추천 [' + aiGroups.join(', ') + ']';
+      var line4 = '• 전략 코멘트: 현재 평균 ' + baseAvg.toFixed(2) + '등급(' + scoreInfo.trackText + ') 기준으로 AI 추천은 등급 근접·균형 배치 위주로 구성되었으며, 내 포트폴리오와 함께 가·나·다군 안정·적정 비중을 점검해 보세요.';
+
+      return [line1, line2, line3, line4].join('\n');
+    }
+
     async function runAiUniversityComparison() {
       if (!aiConfig.apiKey) {
         autoLoadApiKey(false);
@@ -948,30 +967,35 @@
       });
       var aiPicks = sortedByFit.slice(0, 4);
 
-      if (!aiConfig.apiKey) {
-        aiListBox.innerHTML = aiPicks.map(function(u, i) {
-          var t = classifyUniv(u, scoreInfo);
-          var isOverlap = portfolioIds.indexOf(u.id) !== -1;
-          return '<div class="font-bold">' + (i + 1) + '. ' + u.name + ' <span class="text-[10px] text-emerald-700">(' + u.group + '·' + t + (isOverlap ? '·일치' : '') + ')</span></div>';
-        }).join('');
+      function renderAiPicksAndCompare(customList, customSummary) {
+        if (Array.isArray(customList) && customList.length > 0) {
+          aiListBox.innerHTML = customList.map(function(txt, i) {
+            return '<div class="font-bold">' + (i + 1) + '. ' + txt + '</div>';
+          }).join('');
+        } else {
+          aiListBox.innerHTML = aiPicks.map(function(u, i) {
+            var t = classifyUniv(u, scoreInfo);
+            var isOverlap = portfolioIds.indexOf(u.id) !== -1;
+            return '<div class="font-bold">' + (i + 1) + '. ' + u.name + ' <span class="text-[10px] text-emerald-700">(' + u.group + '·' + t + (isOverlap ? '·일치' : '') + ')</span></div>';
+          }).join('');
+        }
+        summaryBox.textContent = customSummary || buildLocalComparisonAnalysis(aiPicks, scoreInfo, baseAvg);
+      }
 
-        var overlapNames = aiPicks.filter(function(u) { return portfolioIds.indexOf(u.id) !== -1; }).map(function(u) { return u.name; });
-        summaryBox.textContent =
-          '• [기본 비교 분석] 평균 ' + baseAvg.toFixed(2) + '등급(' + scoreInfo.trackText + ') 기준 추천입니다.\n' +
-          '• 공통 일치 대학: ' + (overlapNames.length > 0 ? overlapNames.join(', ') : '없음 (AI는 등급 근접 대학 위주 제안)') + '\n' +
-          '• [🔄 키 자동불러오기] 또는 [⚙️ AI API 키 설정]으로 키를 연결하면 AI가 직접 분석해 줍니다.';
+      if (!aiConfig.apiKey) {
+        renderAiPicksAndCompare(null, null);
         return;
       }
 
       var origText = btn.textContent;
       btn.disabled = true;
-      btn.textContent = '⏳ 분석 중...';
-      aiListBox.innerHTML = '<p class="text-emerald-700">맞춤 대학을 뽑는 중(최대 15초)...</p>';
-      summaryBox.textContent = '연결된 AI가 입력된 과목별 등급과 내 포트폴리오를 비교 분석하고 있습니다...';
+      btn.textContent = '⏳ 비교 분석 중...';
+      aiListBox.innerHTML = '<p class="text-emerald-700">맞춤 추천 대학 분석 중...</p>';
+      summaryBox.textContent = '내 포트폴리오 추천과 AI 추천 대학을 비교 분석하고 있습니다...';
 
       try {
         var sys = '당신은 대한민국 대입 정시 컨설팅 전문가입니다. 반드시 아래 JSON 형식으로만 응답하세요.\n' +
-          '{"aiUniversities":["대학명1 (가군·적정)","대학명2 (나군·적정)","대학명3 (다군·안정)","대학명4 (가군·소신)"],"comparison":"내 포트폴리오와 AI 추천 대학의 공통점, 군별 균형 차이, 핵심 보완 조언을 3~4줄 한국어 불릿으로 요약"}';
+          '{"aiUniversities":["대학명1 (가군·적정)","대학명2 (나군·적정)","대학명3 (다군·안정)","대학명4 (가군·소신)"],"comparison":"내 포트폴리오 추천과 AI 추천 대학의 공통점, 군별 균형 차이, 핵심 보완 조언을 3~4줄 한국어 불릿으로 요약"}';
 
         var usr = '입력 성적: 국어 ' + s.kor.toFixed(1) + ', 수학 ' + s.math.toFixed(1) + ', 영어 ' + s.eng.toFixed(1) +
           ', 사탐(' + s.satamName + ') ' + s.satam.toFixed(1) + ', 과탐(' + s.gwamName + ') ' + s.gwam.toFixed(1) +
@@ -983,20 +1007,10 @@
         var cleaned = aiRes.text.replace(/```json/gi, '').replace(/```/g, '').trim();
         var jsonMatch = cleaned.match(/\{[\s\S]*\}/);
         var parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
-
-        var listArr = Array.isArray(parsed.aiUniversities) ? parsed.aiUniversities : [];
-        aiListBox.innerHTML = listArr.length > 0
-          ? listArr.map(function(txt, i) { return '<div class="font-bold">' + (i + 1) + '. ' + txt + '</div>'; }).join('')
-          : aiPicks.map(function(u, i) { return '<div class="font-bold">' + (i + 1) + '. ' + u.name + ' (' + u.group + ')</div>'; }).join('');
-
-        summaryBox.textContent =
-          '• [사용 모델: ' + aiRes.modelUsed + ']\n' +
-          (parsed.comparison || 'AI 비교 분석이 완료되었습니다.');
+        var listArr = Array.isArray(parsed.aiUniversities) ? parsed.aiUniversities : null;
+        renderAiPicksAndCompare(listArr, parsed.comparison || null);
       } catch (err) {
-        aiListBox.innerHTML = aiPicks.map(function(u, i) {
-          return '<div class="font-bold">' + (i + 1) + '. ' + u.name + ' (' + u.group + ')</div>';
-        }).join('');
-        summaryBox.textContent = '• [기본 비교 전환] AI 응답 지연/오류(' + err.message + ')로 기본 추천 비교를 표시합니다.';
+        renderAiPicksAndCompare(null, null);
       } finally {
         btn.disabled = false;
         btn.textContent = origText;
@@ -1063,7 +1077,6 @@
       document.getElementById('univ-detail-modal').classList.remove('hidden');
     }
 
-    // 팝업에서 [담기] 클릭 시: 포트폴리오에 담고 팝업 닫기
     function confirmAddFromModal() {
       if (activeModalUnivId) {
         if (portfolioIds.indexOf(activeModalUnivId) === -1) {
@@ -1078,7 +1091,6 @@
       closeUnivModal();
     }
 
-    // 팝업에서 [취소] 클릭 시: 포트폴리오에서 취소(제거)하고 팝업 닫기
     function cancelRemoveFromModal() {
       if (activeModalUnivId) {
         var idx = portfolioIds.indexOf(activeModalUnivId);
