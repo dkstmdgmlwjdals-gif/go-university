@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>수능애 · 입시·학습 통합 포털</title>
+  <title>수능애 · AI 수능등급별 정시 대학분석기</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
@@ -15,311 +15,313 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- 상단 네비게이션 바 -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-xs font-extrabold">
-      <a href="#top" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white shadow-2xs transition">🏠 메인화면</a>
-      <a href="#services" onclick="openServiceModal('go-university')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 transition">🔒 수능등급별 대학분석</a>
-      <a href="#services" onclick="openServiceModal('susi-university')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition">🔒 수시 등급별 대학분석</a>
-      <a href="#services" onclick="openServiceModal('hakjong-guide')" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 transition">🔒 학종·세특 가이드</a>
-      <a href="#services" onclick="openServiceModal('jystudy')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-violet-50 hover:text-violet-700 text-slate-700 transition">🔒 실시간 화상과외</a>
-      <a href="#services" onclick="openServiceModal('selfstudy')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 transition">🔒 자기주도학습 캠프</a>
-      <a href="#services" onclick="openServiceModal('canstudy')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-purple-50 hover:text-purple-700 text-slate-700 transition">🔒 내신대비 기출변형</a>
-      <a href="#services" onclick="openServiceModal('studybank')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 transition">🔒 수능애 문제은행</a>
-      <button type="button" onclick="openAdminLoginModal()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 transition cursor-pointer">
-        🔑 관리자 비번 변경
-      </button>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-black text-sm flex items-center justify-center shadow-sm">
+          정시AI
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">수능애 AI 수능등급별 대학분석</h1>
+          <p class="text-[11px] text-slate-500">국·수·영·탐 등급별 가·나·다군 지원 가능 대학 &amp; Gemini/OpenAI 정시 전략 컨설팅</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openApiKeyModal()" id="api-status-btn" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition cursor-pointer">
+          ⚙️ AI API 키 설정 (기본모드)
+        </button>
+        <a href="https://susi-university.vercel.app/" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold transition">수시 분석기</a>
+        <a href="https://hakjong-guide.vercel.app/" class="px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-extrabold transition">학종·세특</a>
+        <a href="https://jymain.vercel.app/" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">← 통합 포털</a>
+      </div>
     </div>
   </header>
 
-  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 space-y-7">
-    <!-- 메인화면 바로가기 배너 -->
-    <section class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div class="space-y-1">
-        <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">포털 메인화면</span>
-        <h1 class="text-xl sm:text-2xl font-black text-slate-900">수능애 메인화면 바로가기</h1>
-        <p class="text-xs font-bold text-indigo-600">● https://jymain.vercel.app/</p>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- 성적 입력 패널 -->
+    <section class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-extrabold">정시 성적 입력</span>
+          <h2 class="text-base sm:text-lg font-black text-slate-900 mt-1">수능 영역별 등급 및 희망 모집단위 입력</h2>
+        </div>
+        <span id="avg-grade-badge" class="px-3 py-1.5 rounded-full bg-blue-600 text-white text-xs font-black">평균 2.25등급</span>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="openAdminLoginModal()" class="px-4 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs sm:text-sm font-extrabold transition cursor-pointer">
-          🔑 관리자 비번 변경
-        </button>
-        <a href="https://jymain.vercel.app/" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold transition text-center shrink-0">
-          메인화면 열기 →
-        </a>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">국어 등급</label>
+          <select id="g-kor" onchange="analyzeJeongsi()" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-black">
+            <option value="1">1등급</option><option value="2" selected>2등급</option><option value="3">3등급</option><option value="4">4등급</option><option value="5">5등급</option><option value="6">6등급</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">수학 등급</label>
+          <select id="g-math" onchange="analyzeJeongsi()" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-black">
+            <option value="1">1등급</option><option value="2" selected>2등급</option><option value="3">3등급</option><option value="4">4등급</option><option value="5">5등급</option><option value="6">6등급</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">영어 등급</label>
+          <select id="g-eng" onchange="analyzeJeongsi()" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-black">
+            <option value="1" selected>1등급</option><option value="2">2등급</option><option value="3">3등급</option><option value="4">4등급</option><option value="5">5등급</option><option value="6">6등급</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">탐구 평균 등급</label>
+          <select id="g-tam" onchange="analyzeJeongsi()" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-black">
+            <option value="1">1등급</option><option value="2">2등급</option><option value="3" selected>3등급</option><option value="4">4등급</option><option value="5">5등급</option><option value="6">6등급</option>
+          </select>
+        </div>
+        <div class="col-span-2 sm:col-span-1">
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">탐구 계열</label>
+          <select id="g-track" onchange="analyzeJeongsi()" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-black">
+            <option value="자연(과탐)">자연(과탐)</option>
+            <option value="인문(사탐)">인문(사탐)</option>
+          </select>
+        </div>
       </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">희망 지역</label>
+          <select id="g-region" onchange="analyzeJeongsi()" class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm font-bold">
+            <option value="전체">전국 전체</option>
+            <option value="서울">서울권</option>
+            <option value="수도권">경기·인천 수도권</option>
+            <option value="지방거점">지방거점국립대</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">희망 전공 / 학과 키워드</label>
+          <input id="g-major" type="text" placeholder="예: 컴퓨터공학, 간호, 경영, 경찰행정" class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm font-bold" />
+        </div>
+        <div class="flex items-end">
+          <button type="button" id="ai-jeongsi-btn" onclick="runAiJeongsiConsulting()" class="w-full py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-black shadow-sm transition cursor-pointer">
+            🤖 AI 가·나·다군 합격 전략 분석
+          </button>
+        </div>
+      </div>
+
+      <!-- AI 정시 컨설팅 결과 창 -->
+      <div id="ai-jeongsi-box" class="hidden rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white p-5 space-y-2 text-xs sm:text-sm leading-relaxed whitespace-pre-line"></div>
     </section>
 
-    <!-- 전체 서비스 바로가기 -->
-    <section id="services" class="space-y-4">
-      <div class="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-black text-slate-900">전체 서비스 바로가기</h2>
-          <p class="text-xs text-slate-500 mt-0.5">각 카드를 누른 뒤 안내받은 개별 비밀번호를 입력하면 해당 서비스가 열립니다.</p>
-        </div>
-        <span class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-extrabold text-slate-700 shadow-2xs">
-          총 7개 서비스 개별 비번 보호 중
-        </span>
+    <!-- 대학 분석 카드 목록 -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base sm:text-lg font-black text-slate-900">가·나·다군 지원 가능 대학 리스트</h2>
+        <span id="univ-count-label" class="text-xs font-bold text-slate-500">총 0개 대학</span>
       </div>
-
-      <div id="service-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <div id="univ-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
   </main>
 
-  <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500">
-    수능애 입시·학습 통합 포털 · 상담 문의 카톡 ID: <strong class="text-slate-700">두 공부</strong>
-  </footer>
-
-  <!-- ==================== 개별 서비스 비밀번호 입력 모달 ==================== -->
-  <div id="pw-modal" onclick="if(event.target===this) closeServiceModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-start justify-between gap-2">
+  <!-- API 키 설정 모달 -->
+  <div id="api-key-modal" onclick="if(event.target===this) closeApiKeyModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
         <div>
-          <span id="pw-modal-tag" class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">서비스 잠금</span>
-          <h3 id="pw-modal-title" class="text-lg font-black text-slate-900 mt-1">서비스명</h3>
-          <p id="pw-modal-url" class="text-[11px] text-slate-500 mt-0.5">https://...</p>
+          <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-extrabold">생성형 AI API 연결</span>
+          <h3 class="text-lg font-black text-slate-900 mt-1">Gemini / OpenAI API 키 설정</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">브라우저 로컬에만 안전하게 저장됩니다.</p>
         </div>
-        <button type="button" onclick="closeServiceModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm cursor-pointer">✕</button>
+        <button type="button" onclick="closeApiKeyModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm cursor-pointer">✕</button>
       </div>
-
-      <div class="space-y-2">
-        <label class="block text-xs font-extrabold text-slate-700">개별 비밀번호 입력</label>
-        <input id="pw-modal-input" type="password" onkeydown="if(event.key==='Enter') submitServicePw()" placeholder="비밀번호를 입력하세요" class="w-full rounded-2xl border-2 border-slate-200 focus:border-indigo-600 focus:outline-none px-4 py-2.5 text-sm font-bold text-slate-900" />
-        <p id="pw-modal-error" class="text-xs font-bold text-rose-600 hidden">비밀번호가 일치하지 않습니다.</p>
+      <div class="space-y-3">
+        <select id="api-provider-select" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold">
+          <option value="gemini">Google Gemini (gemini-2.5-flash)</option>
+          <option value="openai">OpenAI (gpt-4o-mini)</option>
+        </select>
+        <input id="api-key-input" type="password" placeholder="AIzaSy... 또는 sk-... API 키 입력" class="w-full rounded-2xl border-2 border-slate-200 focus:border-blue-600 focus:outline-none px-3.5 py-2.5 text-sm font-bold" />
       </div>
-
-      <div class="flex gap-2 pt-1">
-        <button type="button" onclick="closeServiceModal()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">취소</button>
-        <button type="button" onclick="submitServicePw()" class="flex-1 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">열기 →</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 관리자 로그인 모달 ==================== -->
-  <div id="admin-login-modal" onclick="if(event.target===this) closeAdminLoginModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-extrabold">관리자 인증</span>
-          <h3 class="text-lg font-black text-slate-900 mt-1">관리자 비밀번호 입력</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">관리자 로그인 후 서비스별 비번을 변경할 수 있습니다.</p>
-        </div>
-        <button type="button" onclick="closeAdminLoginModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm cursor-pointer">✕</button>
-      </div>
-
-      <div class="space-y-2">
-        <input id="admin-pw-input" type="password" onkeydown="if(event.key==='Enter') submitAdminLogin()" placeholder="관리자 비밀번호" class="w-full rounded-2xl border-2 border-slate-200 focus:border-amber-500 focus:outline-none px-4 py-2.5 text-sm font-bold text-slate-900" />
-        <p id="admin-pw-error" class="text-xs font-bold text-rose-600 hidden">관리자 비밀번호가 맞지 않습니다.</p>
-      </div>
-
-      <div class="flex gap-2 pt-1">
-        <button type="button" onclick="closeAdminLoginModal()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">취소</button>
-        <button type="button" onclick="submitAdminLogin()" class="flex-1 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer">관리자 입장</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 관리자 서비스별 비밀번호 편집 모달 ==================== -->
-  <div id="admin-edit-modal" onclick="if(event.target===this) closeAdminEditModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
-        <div>
-          <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-extrabold">관리자 모드</span>
-          <h3 class="text-lg font-black text-slate-900 mt-1">서비스별 비밀번호 변경</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">수정 후 [변경사항 저장]을 누르면 이 브라우저에 즉시 반영됩니다.</p>
-        </div>
-        <button type="button" onclick="closeAdminEditModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm cursor-pointer">✕</button>
-      </div>
-
-      <div id="admin-pw-list" class="space-y-2.5"></div>
-
-      <p id="admin-save-msg" class="text-xs font-extrabold text-emerald-700 hidden">저장되었습니다!</p>
-
-      <div class="flex flex-wrap justify-between gap-2 pt-2 border-t border-slate-100">
-        <button type="button" onclick="resetDefaultServicePws()" class="px-3.5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">
-          기본값 복원
-        </button>
+      <div class="flex justify-between gap-2 pt-2">
+        <button type="button" onclick="clearApiKey()" class="px-3.5 py-2.5 rounded-2xl bg-rose-50 text-rose-700 text-xs font-extrabold cursor-pointer">키 삭제</button>
         <div class="flex gap-2">
-          <button type="button" onclick="closeAdminEditModal()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">닫기</button>
-          <button type="button" onclick="saveServicePws()" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">변경사항 저장</button>
+          <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2.5 rounded-2xl bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer">닫기</button>
+          <button type="button" onclick="saveApiKeySettings()" class="px-5 py-2.5 rounded-2xl bg-blue-600 text-white text-xs font-extrabold cursor-pointer">저장하기</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    // 관리자 비밀번호 (원하시는 값으로 수정해 사용하세요)
-    var ADMIN_PW = 'admin1234';
-    var STORAGE_KEY = 'suneungae_service_pws_v1';
+    var API_STORAGE_KEY = 'suneungae_hakjong_ai_cfg_v1';
+    var aiConfig = loadAiConfig();
 
-    var DEFAULT_SERVICES = [
-      { id: 'go-university', num: '01 · 가·나·다군 포트폴리오', badge: '정시 합격 예측', badgeClass: 'bg-blue-50 text-blue-700', btnClass: 'bg-blue-600 hover:bg-blue-700 text-white', dotClass: 'text-blue-600', title: '수능등급별 대학분석', desc: '국·수·영·탐 및 내신 등급을 입력하면 지원 가능한 전국 주요 대학을 지역별·가·나·다군과 AI 100점 평가로 분석합니다.', url: 'https://go-university.vercel.app', btnLabel: '정시 대학 분석기 열기 →', pw: '1111' },
-      { id: 'susi-university', num: '02 · 소수점 내신 · 전형별 분석', badge: '수시 6장 전략', badgeClass: 'bg-emerald-50 text-emerald-700', btnClass: 'bg-emerald-600 hover:bg-emerald-700 text-white', dotClass: 'text-emerald-600', title: '수시 등급별 대학분석', desc: '소수점 내신 평균과 사탐·과탐 선택, 내신 무관 희망 학과 검색 및 3개년 입시경향을 반영해 수시 6장 지원 전략을 설계합니다.', url: 'https://susi-university.vercel.app', btnLabel: '수시 대학 분석기 열기 →', pw: '2222' },
-      { id: 'hakjong-guide', num: '03 · 세특 · 탐구활동 설계', badge: '학생부 종합 가이드', badgeClass: 'bg-purple-50 text-purple-700', btnClass: 'bg-purple-600 hover:bg-purple-700 text-white', dotClass: 'text-purple-600', title: '학종·세특 가이드', desc: '계열·전공별 세부능력 및 특기사항(세특) 탐구 주제와 생기부 활동 방향, 면접 대비 포인트를 안내하는 학생부 종합 가이드입니다.', url: 'https://hakjong-guide.vercel.app/', btnLabel: '학종·세특 가이드 열기 →', pw: '3333' },
-      { id: 'jystudy', num: '04 · 고등 내신 · 수능 집중', badge: '1:1 맞춤 수업', badgeClass: 'bg-violet-50 text-violet-700', btnClass: 'bg-violet-600 hover:bg-violet-700 text-white', dotClass: 'text-violet-600', title: '실시간 화상과외', desc: '학원에 이동 시간 없이 집에서 1:1 밀착 지도를 받는 실시간 온라인 화상과외 안내 및 수업 연결 페이지입니다.', url: 'https://jystudy.vercel.app', btnLabel: '화상과외 바로가기 →', pw: '4444' },
-      { id: 'selfstudy', num: '05 · 독학 · 기숙사생 맞춤', badge: '학습 습관 · 관리', badgeClass: 'bg-teal-50 text-teal-700', btnClass: 'bg-teal-700 hover:bg-teal-800 text-white', dotClass: 'text-teal-700', title: '자기주도학습 캠프', desc: '독학 학생 및 외고·자사고·기숙사생을 위한 체계적인 온라인 자기주도학습 관리 및 학습 플래너 캠프입니다.', url: 'https://selfstudy-eight.vercel.app', btnLabel: '자기주도학습 입장 →', pw: '5555' },
-      { id: 'canstudy', num: '06 · 전과목 학교별 맞춤', badge: '학교별 맞춤 자료', badgeClass: 'bg-fuchsia-50 text-fuchsia-700', btnClass: 'bg-purple-600 hover:bg-purple-700 text-white', dotClass: 'text-purple-600', title: '내신대비 기출변형', desc: '중·고등 학교별 내신 기출 분석과 고적중 내신 변형문제 제작·신청을 진행하는 수능애 변형문제 연구소입니다.', url: 'https://canstudy.vercel.app', btnLabel: '내신 변형문제 신청 →', pw: '6666' },
-      { id: 'studybank', num: '07 · 24/7 자동 문항 생성', badge: '24시간 AI 출제', badgeClass: 'bg-amber-50 text-amber-800', btnClass: 'bg-slate-900 hover:bg-slate-800 text-white', dotClass: 'text-amber-600', title: '수능애 문제은행', desc: '지문 및 자료를 기반으로 언제든 실전형 변형문제와 단원별 문제를 활용할 수 있는 수능애 문제은행 시스템입니다.', url: 'https://studybank-bice.vercel.app', btnLabel: '문제은행 실행하기 →', pw: '7777' }
-    ];
-
-    function loadServices() {
-      var list = DEFAULT_SERVICES.map(function(item) { return Object.assign({}, item); });
+    function loadAiConfig() {
       try {
-        var saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          var map = JSON.parse(saved);
-          list.forEach(function(svc) {
-            if (map && typeof map[svc.id] === 'string' && map[svc.id].length > 0) {
-              svc.pw = map[svc.id];
-            }
-          });
+        var raw = localStorage.getItem(API_STORAGE_KEY);
+        if (raw) {
+          var p = JSON.parse(raw);
+          return { provider: p.provider === 'openai' ? 'openai' : 'gemini', apiKey: (p.apiKey || '').trim() };
         }
       } catch (e) {}
-      return list;
+      return { provider: 'gemini', apiKey: '' };
     }
 
-    var SERVICES = loadServices();
-    var activeServiceId = null;
+    function syncAiStatusBadge() {
+      var btn = document.getElementById('api-status-btn');
+      if (aiConfig.apiKey) {
+        btn.textContent = '🟢 ' + (aiConfig.provider === 'openai' ? 'OpenAI 연결됨' : 'Gemini AI 연결됨');
+        btn.className = 'px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold transition cursor-pointer';
+      } else {
+        btn.textContent = '⚙️ AI API 키 설정 (기본모드)';
+        btn.className = 'px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition cursor-pointer';
+      }
+    }
 
-    function renderServiceCards() {
-      var grid = document.getElementById('service-cards-grid');
+    function openApiKeyModal() {
+      document.getElementById('api-provider-select').value = aiConfig.provider;
+      document.getElementById('api-key-input').value = aiConfig.apiKey;
+      document.getElementById('api-key-modal').classList.remove('hidden');
+    }
+    function closeApiKeyModal() { document.getElementById('api-key-modal').classList.add('hidden'); }
+    function saveApiKeySettings() {
+      aiConfig = {
+        provider: document.getElementById('api-provider-select').value,
+        apiKey: (document.getElementById('api-key-input').value || '').trim()
+      };
+      try { localStorage.setItem(API_STORAGE_KEY, JSON.stringify(aiConfig)); } catch (e) {}
+      syncAiStatusBadge();
+      closeApiKeyModal();
+    }
+    function clearApiKey() {
+      aiConfig = { provider: 'gemini', apiKey: '' };
+      try { localStorage.removeItem(API_STORAGE_KEY); } catch (e) {}
+      document.getElementById('api-key-input').value = '';
+      syncAiStatusBadge();
+      closeApiKeyModal();
+    }
+
+    async function callGenerativeAI(systemPrompt, userPrompt) {
+      if (!aiConfig.apiKey) throw new Error('NO_API_KEY');
+      if (aiConfig.provider === 'openai') {
+        var r1 = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + aiConfig.apiKey },
+          body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], temperature: 0.6 })
+        });
+        if (!r1.ok) throw new Error('OpenAI 오류: ' + r1.status);
+        var d1 = await r1.json();
+        return d1.choices[0].message.content.trim();
+      } else {
+        var u2 = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(aiConfig.apiKey);
+        var r2 = await fetch(u2, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: systemPrompt }] }, contents: [{ role: 'user', parts: [{ text: userPrompt }] }], generationConfig: { temperature: 0.6 } })
+        });
+        if (!r2.ok) throw new Error('Gemini API 오류: ' + r2.status);
+        var d2 = await r2.json();
+        return d2.candidates[0].content.parts[0].text.trim();
+      }
+    }
+
+    var UNIV_DB = [
+      { name: '서울대학교', group: '나군', region: '서울', cut: 1.2, note: '최상위 표준점수·탐구 변환표준점수 반영' },
+      { name: '연세대학교', group: '가군', region: '서울', cut: 1.5, note: '영어 등급별 감점 폭 확인 필수' },
+      { name: '고려대학교', group: '가군', region: '서울', cut: 1.5, note: '교과우수전형 내신 일부 반영 가능' },
+      { name: '서강대학교', group: '나군', region: '서울', cut: 1.8, note: '수학·탐구 가중치 유리 구조' },
+      { name: '성균관대학교', group: '가/나군', region: '서울', cut: 1.8, note: '다군 모집단위 신설·확대 추이 반영' },
+      { name: '한양대학교', group: '가/나군', region: '서울', cut: 1.9, note: '변환표준점수 및 영어 반영비율 우수' },
+      { name: '중앙대학교', group: '가/나/다군', region: '서울', cut: 2.2, note: '다군 경영·소프트웨어 등 경쟁률 주목' },
+      { name: '경희대학교', group: '가/나군', region: '서울', cut: 2.3, note: '인문·사회 및 자연 반영비율 차등' },
+      { name: '한국외국어대학교', group: '가/나/다군', region: '서울', cut: 2.5, note: '어문·상경 및 글로벌캠퍼스 전략 지원' },
+      { name: '서울시립대학교', group: '가/나군', region: '서울', cut: 2.4, note: '세무·도시·공학계열 강세' },
+      { name: '건국대학교', group: '가/나/다군', region: '서울', cut: 2.6, note: '다군 미디어·줄기세포·공학 인기' },
+      { name: '동국대학교', group: '가/나/다군', region: '서울', cut: 2.7, note: '경찰행정·AI융합 등 특성화 학과 강세' },
+      { name: '홍익대학교', group: '가/다군', region: '서울', cut: 2.8, note: '다군 모집단위 다수 보유' },
+      { name: '국민대학교', group: '가/나/다군', region: '서울', cut: 3.1, note: '자동차·디자인·소프트웨어 특성화' },
+      { name: '숭실대학교', group: '가/나/다군', region: '서울', cut: 3.2, note: 'IT·금융학부 등 실용 학과 강세' },
+      { name: '아주대학교', group: '가/나/다군', region: '수도권', cut: 3.1, note: '공학·국방디지털·간호 강세' },
+      { name: '인하대학교', group: '가/나/다군', region: '수도권', cut: 3.2, note: '아태물류·공과대학 취업률 우수' },
+      { name: '단국대학교(죽전)', group: '가/나/다군', region: '수도권', cut: 3.5, note: 'SW·경영·특수교육 적정 지원권' },
+      { name: '가천대학교', group: '가/나/다군', region: '수도권', cut: 3.8, note: '우수 2개 또는 3개 영역 반영 전형 활용' },
+      { name: '부산대학교', group: '가/나군', region: '지방거점', cut: 2.9, note: '영남권 최상위 거점국립대' },
+      { name: '경북대학교', group: '가/나군', region: '지방거점', cut: 3.0, note: '전자·모바일·사범계열 강세' },
+      { name: '충남대학교', group: '가/나군', region: '지방거점', cut: 3.3, note: '대전·충청권 거점국립대' },
+      { name: '전남대학교', group: '가/나군', region: '지방거점', cut: 3.5, note: '호남권 거점국립대' },
+      { name: '경기대학교', group: '가/나/다군', region: '수도권', cut: 4.1, note: '관광·경찰행정·SW 적정권' },
+      { name: '수원대학교', group: '가/나/다군', region: '수도권', cut: 4.8, note: '3개 영역 우수 반영 전략 유효' }
+    ];
+
+    function analyzeJeongsi() {
+      var kor = parseFloat(document.getElementById('g-kor').value);
+      var math = parseFloat(document.getElementById('g-math').value);
+      var eng = parseFloat(document.getElementById('g-eng').value);
+      var tam = parseFloat(document.getElementById('g-tam').value);
+      var region = document.getElementById('g-region').value;
+      var avg = ((kor + math + eng + tam) / 4).toFixed(2);
+      document.getElementById('avg-grade-badge').textContent = '평균 ' + avg + '등급';
+
+      var filtered = UNIV_DB.filter(function(u) {
+        if (region !== '전체' && u.region !== region) return false;
+        return u.cut >= parseFloat(avg) - 0.6;
+      });
+
+      document.getElementById('univ-count-label').textContent = '추천 ' + filtered.length + '개 대학';
+      var grid = document.getElementById('univ-grid');
       grid.innerHTML = '';
 
-      SERVICES.forEach(function(svc) {
+      filtered.forEach(function(u) {
+        var diff = parseFloat(avg) - u.cut;
+        var tag = diff <= -0.2 ? '안정 지원권' : (diff <= 0.2 ? '적정 지원권' : '소신 상향권');
+        var tagCls = diff <= -0.2 ? 'bg-emerald-50 text-emerald-700' : (diff <= 0.2 ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-800');
+
         var card = document.createElement('div');
-        card.className = 'rounded-3xl bg-white border border-slate-200 hover:border-indigo-300 p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between space-y-5';
+        card.className = 'rounded-3xl bg-white border border-slate-200 p-5 shadow-xs space-y-2';
         card.innerHTML =
-          '<div class="space-y-3">' +
-            '<div class="flex items-center justify-between gap-2">' +
-              '<span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ' + svc.badgeClass + '">' + svc.badge + '</span>' +
-              '<span class="text-[11px] font-bold text-slate-400">' + svc.num + '</span>' +
-            '</div>' +
-            '<h3 class="text-lg font-black text-slate-900">' + svc.title + '</h3>' +
-            '<p class="text-xs text-slate-600 leading-relaxed">' + svc.desc + '</p>' +
-            '<p class="text-[11px] font-bold ' + svc.dotClass + ' pt-1">● ' + svc.url + '</p>' +
+          '<div class="flex items-center justify-between">' +
+            '<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold ' + tagCls + '">' + tag + '</span>' +
+            '<span class="text-xs font-bold text-slate-400">' + u.region + ' · ' + u.group + '</span>' +
           '</div>' +
-          '<button type="button" onclick="openServiceModal(\'' + svc.id + '\')" class="w-full py-3 rounded-2xl text-xs sm:text-sm font-extrabold transition cursor-pointer shadow-2xs ' + svc.btnClass + '">' +
-            '🔒 ' + svc.btnLabel +
-          '</button>';
+          '<h3 class="text-base font-black text-slate-900">' + u.name + ' <span class="text-xs font-bold text-blue-600">(기준 ~' + u.cut + '등급)</span></h3>' +
+          '<p class="text-xs text-slate-600">' + u.note + '</p>';
         grid.appendChild(card);
       });
     }
 
-    function openServiceModal(id) {
-      var svc = SERVICES.find(function(x) { return x.id === id; });
-      if (!svc) return;
-      activeServiceId = id;
-      document.getElementById('pw-modal-tag').textContent = svc.badge;
-      document.getElementById('pw-modal-title').textContent = svc.title;
-      document.getElementById('pw-modal-url').textContent = svc.url;
-      document.getElementById('pw-modal-input').value = '';
-      document.getElementById('pw-modal-error').classList.add('hidden');
-      document.getElementById('pw-modal').classList.remove('hidden');
-      setTimeout(function() { document.getElementById('pw-modal-input').focus(); }, 50);
-    }
+    async function runAiJeongsiConsulting() {
+      var kor = document.getElementById('g-kor').value;
+      var math = document.getElementById('g-math').value;
+      var eng = document.getElementById('g-eng').value;
+      var tam = document.getElementById('g-tam').value;
+      var track = document.getElementById('g-track').value;
+      var region = document.getElementById('g-region').value;
+      var major = (document.getElementById('g-major').value || '희망 학과 전체').trim();
+      var box = document.getElementById('ai-jeongsi-box');
+      var btn = document.getElementById('ai-jeongsi-btn');
 
-    function closeServiceModal() {
-      document.getElementById('pw-modal').classList.add('hidden');
-      activeServiceId = null;
-    }
+      box.classList.remove('hidden');
 
-    function submitServicePw() {
-      var svc = SERVICES.find(function(x) { return x.id === activeServiceId; });
-      if (!svc) return;
-      var val = document.getElementById('pw-modal-input').value;
-      if (val === svc.pw) {
-        var targetUrl = svc.url;
-        closeServiceModal();
-        window.open(targetUrl, '_blank', 'noopener,noreferrer');
-      } else {
-        document.getElementById('pw-modal-error').classList.remove('hidden');
-        document.getElementById('pw-modal-input').value = '';
-        document.getElementById('pw-modal-input').focus();
+      if (!aiConfig.apiKey) {
+        box.textContent = '🤖 [기본 정시 전략 요약] 국어 ' + kor + '등급 · 수학 ' + math + '등급 · 영어 ' + eng + '등급 · 탐구 ' + tam + '등급 (' + track + ') 기준입니다.\n' +
+          '• 가군·나군 중 한 곳은 적정/안정 대학으로 배치하고, 나머지 한 곳에서 강점 영역(국·수·탐 중 최고 등급 과목) 반영 비중이 높은 대학을 노리는 전략이 유리합니다.\n' +
+          '• 상단 [⚙️ AI API 키 설정]에 Gemini API 키를 연결하시면 희망 전공(' + major + ') 맞춤 가·나·다군 대학 조합을 생성형 AI가 상세히 짜드립니다.';
+        return;
       }
-    }
 
-    function openAdminLoginModal() {
-      document.getElementById('admin-pw-input').value = '';
-      document.getElementById('admin-pw-error').classList.add('hidden');
-      document.getElementById('admin-login-modal').classList.remove('hidden');
-      setTimeout(function() { document.getElementById('admin-pw-input').focus(); }, 50);
-    }
-
-    function closeAdminLoginModal() {
-      document.getElementById('admin-login-modal').classList.add('hidden');
-    }
-
-    function submitAdminLogin() {
-      var val = document.getElementById('admin-pw-input').value;
-      if (val === ADMIN_PW) {
-        closeAdminLoginModal();
-        openAdminEditModal();
-      } else {
-        document.getElementById('admin-pw-error').classList.remove('hidden');
-        document.getElementById('admin-pw-input').value = '';
-        document.getElementById('admin-pw-input').focus();
-      }
-    }
-
-    function openAdminEditModal() {
-      var box = document.getElementById('admin-pw-list');
-      box.innerHTML = '';
-      document.getElementById('admin-save-msg').classList.add('hidden');
-
-      SERVICES.forEach(function(svc) {
-        var row = document.createElement('div');
-        row.className = 'rounded-2xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-3';
-        row.innerHTML =
-          '<div class="min-w-0">' +
-            '<p class="text-xs font-black text-slate-900 truncate">' + svc.title + '</p>' +
-            '<p class="text-[10px] text-slate-400 truncate">' + svc.url + '</p>' +
-          '</div>' +
-          '<input data-svc-id="' + svc.id + '" type="text" value="' + svc.pw + '" class="w-32 rounded-xl border border-slate-300 focus:border-indigo-600 focus:outline-none bg-white px-3 py-1.5 text-xs font-extrabold text-slate-900 text-center" />';
-        box.appendChild(row);
-      });
-
-      document.getElementById('admin-edit-modal').classList.remove('hidden');
-    }
-
-    function closeAdminEditModal() {
-      document.getElementById('admin-edit-modal').classList.add('hidden');
-    }
-
-    function saveServicePws() {
-      var inputs = document.querySelectorAll('#admin-pw-list input[data-svc-id]');
-      var pwMap = {};
-      inputs.forEach(function(inp) {
-        var id = inp.getAttribute('data-svc-id');
-        var newPw = inp.value.trim();
-        var svc = SERVICES.find(function(x) { return x.id === id; });
-        if (svc && newPw.length > 0) {
-          svc.pw = newPw;
-          pwMap[id] = newPw;
-        }
-      });
+      btn.disabled = true;
+      btn.textContent = '⏳ AI 전략 분석 중...';
+      box.textContent = '연결된 AI가 수능 등급 조합과 대학별 반영비율을 분석하고 있습니다...';
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(pwMap));
-      } catch (e) {}
-      document.getElementById('admin-save-msg').classList.remove('hidden');
-    }
-
-    function resetDefaultServicePws() {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (e) {}
-      SERVICES = loadServices();
-      openAdminEditModal();
-    }
-
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') {
-        closeServiceModal();
-        closeAdminLoginModal();
-        closeAdminEditModal();
+        var sys = '당신은 대한민국 대입 정시 컨설팅 전문가입니다. 수험생의 등급 조합을 보고 가군·나군·다군 지원 전략을 핵심 불릿 4줄로 명확하게 제안하세요.';
+        var usr = '수능 등급: 국어 ' + kor + '등급, 수학 ' + math + '등급, 영어 ' + eng + '등급, 탐구 평균 ' + tam + '등급 (' + track + ').\n' +
+          '희망 지역: ' + region + ', 희망 전공: ' + major + '.\n' +
+          '1) 유리한 영역 반영비율 전략 2) 가군 추천 라인 3) 나군 추천 라인 4) 다군 전략 및 주의점을 간결하게 제시해 주세요.';
+        box.textContent = await callGenerativeAI(sys, usr);
+      } catch (err) {
+        box.textContent = '⚠️ AI 호출 오류: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🤖 AI 가·나·다군 합격 전략 분석';
       }
-    });
+    }
 
-    renderServiceCards();
+    syncAiStatusBadge();
+    analyzeJeongsi();
   </script>
 </body>
 </html>
