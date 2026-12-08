@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>수능애 정시·과목별내신 대학분석기 · AI 100점 포트폴리오 평가</title>
+  <title>수능애 · 입시·학습 통합 포털</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
@@ -12,1159 +12,314 @@
       background-color: #F4F6FB;
       color: #0F172A;
     }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #fff; }
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- 상단 헤더 -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-black text-sm flex items-center justify-center shadow-sm">
-          정시
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">정시(수능·과목별내신) 대학 추천 &amp; AI 100점 평가기</h1>
-          <p class="text-[11px] text-slate-500">시작 등급 0 세팅 · 선택과목 가산점 반영 · 지역별/가나다군 추천 · AI 포트폴리오 100점 평가</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <a href="https://susi-university.vercel.app/" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold transition">
-          수시 분석기
-        </a>
-        <a href="https://jymain.vercel.app/" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
-          ← 통합 포털로
-        </a>
-      </div>
+  <!-- 상단 네비게이션 바 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-xs font-extrabold">
+      <a href="#top" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white shadow-2xs transition">🏠 메인화면</a>
+      <a href="#services" onclick="openServiceModal('go-university')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 transition">🔒 수능등급별 대학분석</a>
+      <a href="#services" onclick="openServiceModal('susi-university')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 transition">🔒 수시 등급별 대학분석</a>
+      <a href="#services" onclick="openServiceModal('hakjong-guide')" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 transition">🔒 학종·세특 가이드</a>
+      <a href="#services" onclick="openServiceModal('jystudy')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-violet-50 hover:text-violet-700 text-slate-700 transition">🔒 실시간 화상과외</a>
+      <a href="#services" onclick="openServiceModal('selfstudy')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 transition">🔒 자기주도학습 캠프</a>
+      <a href="#services" onclick="openServiceModal('canstudy')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-purple-50 hover:text-purple-700 text-slate-700 transition">🔒 내신대비 기출변형</a>
+      <a href="#services" onclick="openServiceModal('studybank')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 transition">🔒 수능애 문제은행</a>
+      <button type="button" onclick="openAdminLoginModal()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 transition cursor-pointer">
+        🔑 관리자 비번 변경
+      </button>
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-    <!-- 1. 정시(수능) & 과목별 학교내신등급 입력 패널 (초기값 모두 0) -->
-    <section class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5 no-print">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div class="inline-flex p-1 rounded-2xl bg-slate-100 border border-slate-200">
-            <button type="button" id="track-hum" onclick="setTrack('hum')" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer">인문계</button>
-            <button type="button" id="track-nat" onclick="setTrack('nat')" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer">자연계</button>
-          </div>
-
-          <select id="calc-mode" onchange="recalculateAll()" class="rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-extrabold text-slate-800">
-            <option value="weighted">계열·선택과목 가산 반영 (추천)</option>
-            <option value="simple">단순 평균 등급</option>
-          </select>
-
-          <button type="button" onclick="resetAllGradesToZero()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition cursor-pointer">
-            전체 0 초기화
-          </button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-bold text-slate-400 mr-1">샘플 빠른 입력:</span>
-          <button type="button" onclick="applyPreset([1,1,1,1,1,1], 1.40)" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-xs font-bold text-slate-700 cursor-pointer">최상위(1.2)</button>
-          <button type="button" onclick="applyPreset([2,2,2,2,2,1], 2.10)" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-xs font-bold text-slate-700 cursor-pointer">상위권(2.0)</button>
-          <button type="button" onclick="applyPreset([3,3,3,3,3,2], 2.90)" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-xs font-bold text-slate-700 cursor-pointer">중상위(3.0)</button>
-          <button type="button" onclick="applyPreset([4,4,4,4,4,3], 3.80)" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-xs font-bold text-slate-700 cursor-pointer">중위권(4.0)</button>
-        </div>
+  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 space-y-7">
+    <!-- 메인화면 바로가기 배너 -->
+    <section class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">포털 메인화면</span>
+        <h1 class="text-xl sm:text-2xl font-black text-slate-900">수능애 메인화면 바로가기</h1>
+        <p class="text-xs font-bold text-indigo-600">● https://jymain.vercel.app/</p>
       </div>
-
-      <!-- 정시(수능) 선택과목 + 1~9등급 선택 그리드 -->
-      <div class="space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-extrabold">정시(수능) 등급 및 선택과목 입력 (시작 0)</span>
-          <span id="suneung-bonus-summary" class="text-xs font-extrabold text-indigo-700">선택과목: 화작 · 미적 · 생윤/사회문화</span>
-        </div>
-        <div id="suneung-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 items-start"></div>
-      </div>
-
-      <!-- 과목별 학교내신등급 입력 (시작 0.00) -->
-      <div class="pt-4 border-t border-slate-100 bg-emerald-50/40 rounded-2xl p-4 border border-emerald-100 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">과목별 학교내신등급 입력 (시작 0.00)</span>
-            <span id="gpa-avg-pill" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-xs font-black text-emerald-700">
-              내신 평균: 0.00등급 (미입력)
-            </span>
-          </div>
-          <span class="text-xs text-slate-500 font-bold">대학 카드 클릭 시 가산점 대학·3년 경쟁률·모집인원 팝업</span>
-        </div>
-
-        <div id="gpa-subject-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-start"></div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openAdminLoginModal()" class="px-4 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs sm:text-sm font-extrabold transition cursor-pointer">
+          🔑 관리자 비번 변경
+        </button>
+        <a href="https://jymain.vercel.app/" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold transition text-center shrink-0">
+          메인화면 열기 →
+        </a>
       </div>
     </section>
 
-    <!-- 2. 종합 지표 & 가·나·다군 요약 -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 no-print">
-      <div class="rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 shadow-md space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-blue-100">입력 등급 평균</span>
-          <span id="track-badge" class="px-2 py-0.5 rounded-lg bg-white/15 text-[11px] font-extrabold">인문계 기준</span>
+    <!-- 전체 서비스 바로가기 -->
+    <section id="services" class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900">전체 서비스 바로가기</h2>
+          <p class="text-xs text-slate-500 mt-0.5">각 카드를 누른 뒤 안내받은 개별 비밀번호를 입력하면 해당 서비스가 열립니다.</p>
         </div>
-        <div class="flex items-baseline gap-1.5">
-          <span id="combined-grade-display" class="text-3xl font-black tabular-nums">0.00</span>
-          <span class="text-sm font-extrabold">등급</span>
-        </div>
-        <p id="combined-sub-desc" class="text-[11px] text-blue-100">수능 0.00 · 내신 0.00</p>
+        <span class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-extrabold text-slate-700 shadow-2xs">
+          총 7개 서비스 개별 비번 보호 중
+        </span>
       </div>
 
-      <div class="rounded-3xl bg-white border border-slate-200 p-5 shadow-xs space-y-2">
-        <p class="text-xs font-extrabold text-slate-500">지원 전략별</p>
-        <div class="space-y-1 text-xs font-extrabold">
-          <div class="flex justify-between"><span class="text-rose-600">소신·상향</span><span id="cnt-reach">0개교</span></div>
-          <div class="flex justify-between"><span class="text-blue-600">적정</span><span id="cnt-fit">0개교</span></div>
-          <div class="flex justify-between"><span class="text-emerald-600">안정</span><span id="cnt-safe">0개교</span></div>
-        </div>
-      </div>
-
-      <div class="rounded-3xl bg-white border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
-        <p class="text-xs font-extrabold text-indigo-600">● 가군 추천</p>
-        <div class="flex items-baseline gap-1">
-          <span id="cnt-ga" class="text-3xl font-black text-slate-900 tabular-nums">0</span>
-          <span class="text-xs font-bold text-slate-500">개교</span>
-        </div>
-      </div>
-
-      <div class="rounded-3xl bg-white border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
-        <p class="text-xs font-extrabold text-emerald-600">● 나군 추천</p>
-        <div class="flex items-baseline gap-1">
-          <span id="cnt-na" class="text-3xl font-black text-slate-900 tabular-nums">0</span>
-          <span class="text-xs font-bold text-slate-500">개교</span>
-        </div>
-      </div>
-
-      <div class="rounded-3xl bg-white border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
-        <p class="text-xs font-extrabold text-amber-500">● 다군 추천</p>
-        <div class="flex items-baseline gap-1">
-          <span id="cnt-da" class="text-3xl font-black text-slate-900 tabular-nums">0</span>
-          <span class="text-xs font-bold text-slate-500">개교</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. 지역별 & 가·나·다군 구분 추천 + 우측 포트폴리오 & AI 100점 평가 창 -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div class="lg:col-span-8 space-y-5 no-print">
-        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <input id="univ-search" type="text" oninput="recalculateAll()" placeholder="대학명, 학과(경찰/의대/약대/교대/컴퓨터/경영 등) 검색..." class="sm:col-span-6 rounded-2xl border-2 border-blue-200 focus:border-blue-600 focus:outline-none px-4 py-2 text-sm font-bold text-slate-900" />
-            <select id="region-filter" onchange="recalculateAll()" class="sm:col-span-3 rounded-2xl border border-slate-200 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700">
-              <option value="all">전국 지역별 보기</option>
-              <option value="서울">서울</option>
-              <option value="경기·인천">경기·인천</option>
-              <option value="전북·광주·전남">전북·전주·호남</option>
-              <option value="대전·충청">대전·충청</option>
-              <option value="대구·부산·영남">대구·부산·영남</option>
-              <option value="강원·제주">강원·제주</option>
-            </select>
-            <select id="strategy-filter" onchange="recalculateAll()" class="sm:col-span-3 rounded-2xl border border-slate-200 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700">
-              <option value="all">전체 전략</option>
-              <option value="안정">안정만</option>
-              <option value="적정">적정만</option>
-              <option value="소신·상향">소신·상향만</option>
-            </select>
-          </div>
-          <p id="total-matched-label" class="text-xs font-extrabold text-slate-500">
-            등급을 입력하면 지역별·가나다군별로 추천됩니다. 대학 카드를 클릭하면 가산점 대학·3년 경쟁률·모집인원이 팝업으로 뜹니다.
-          </p>
-        </div>
-
-        <div id="regional-gun-container" class="space-y-5"></div>
-      </div>
-
-      <!-- 우측 컬럼: 나만의 지원 포트폴리오 + AI 100점 평가 창 -->
-      <div class="lg:col-span-4 space-y-5 sticky top-20">
-        <!-- 나만의 지원 포트폴리오 -->
-        <aside class="rounded-3xl bg-[#0F172A] text-white p-5 sm:p-6 shadow-xl space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="flex items-center gap-2">
-                <h2 class="text-base sm:text-lg font-extrabold">★ 나만의 지원 포트폴리오</h2>
-                <span id="portfolio-count" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black">0</span>
-              </div>
-              <p id="portfolio-subline" class="text-[11px] text-slate-400 mt-0.5">수능 0.00 · 내신 0.00</p>
-            </div>
-            <button type="button" onclick="clearPortfolio()" class="text-[11px] text-slate-400 hover:text-white underline cursor-pointer no-print">초기화</button>
-          </div>
-
-          <div id="portfolio-list" class="min-h-[170px] max-h-[300px] overflow-y-auto space-y-2.5 pr-1"></div>
-
-          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800 no-print">
-            <button type="button" onclick="copyPortfolioText()" class="py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold transition cursor-pointer">
-              카톡/텍스트 복사
-            </button>
-            <button type="button" onclick="window.print()" class="py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold transition cursor-pointer">
-              인쇄 / PDF 저장
-            </button>
-          </div>
-        </aside>
-
-        <!-- ==================== AI 포트폴리오 종합 평가 (100점 기준) 창 ==================== -->
-        <section id="ai-evaluation-card" class="rounded-3xl bg-white border-2 border-indigo-200 p-5 sm:p-6 shadow-lg space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-[10px] font-black tracking-wide">AI 입시 전략 진단</span>
-              <h3 class="text-base sm:text-lg font-black text-slate-900 mt-1">🤖 AI 포트폴리오 평가 (100점)</h3>
-            </div>
-            <div class="text-right">
-              <div class="flex items-baseline justify-end gap-0.5">
-                <span id="ai-total-score" class="text-3xl font-black text-indigo-600 tabular-nums">0</span>
-                <span class="text-xs font-extrabold text-slate-500">/ 100점</span>
-              </div>
-              <span id="ai-grade-badge" class="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-extrabold">평가 대기</span>
-            </div>
-          </div>
-
-          <!-- 총점 프로그레스 바 -->
-          <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-            <div id="ai-total-bar" class="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-300" style="width: 0%;"></div>
-          </div>
-
-          <!-- 4대 세부 평가 지표 -->
-          <div id="ai-subscores-box" class="space-y-2.5 text-xs pt-1">
-            <div>
-              <div class="flex justify-between font-bold text-slate-700 mb-1">
-                <span>① 성적 적합도 (40점)</span>
-                <span id="ai-sub1-val" class="font-black text-slate-900">0 / 40</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                <div id="ai-sub1-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between font-bold text-slate-700 mb-1">
-                <span>② 가·나·다군 분산 배치 (25점)</span>
-                <span id="ai-sub2-val" class="font-black text-slate-900">0 / 25</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                <div id="ai-sub2-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between font-bold text-slate-700 mb-1">
-                <span>③ 안정·적정 리스크 균형 (20점)</span>
-                <span id="ai-sub3-val" class="font-black text-slate-900">0 / 20</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                <div id="ai-sub3-bar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between font-bold text-slate-700 mb-1">
-                <span>④ 선택과목 가산점 활용 (15점)</span>
-                <span id="ai-sub4-val" class="font-black text-slate-900">0 / 15</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                <div id="ai-sub4-bar" class="h-full bg-violet-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- AI 종합 진단 코멘트 -->
-          <div class="rounded-2xl bg-indigo-50/80 border border-indigo-100 p-3.5 space-y-1">
-            <p class="text-[11px] font-black text-indigo-950">💡 AI 종합 전략 코멘트</p>
-            <p id="ai-feedback-text" class="text-xs text-slate-700 leading-relaxed">
-              위에서 수능·내신 등급을 입력하고 대학 카드의 [☆ 담기]를 눌러 포트폴리오를 구성하면 AI가 100점 기준으로 합격 가능성과 군별 균형을 즉시 채점합니다.
-            </p>
-          </div>
-        </section>
-      </div>
+      <div id="service-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
   </main>
 
-  <!-- ==================== 대학 클릭 팝업 ==================== -->
-  <div id="univ-detail-modal" onclick="if(event.target===this) closeUnivModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 sm:p-7 space-y-5 relative">
-      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+  <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500">
+    수능애 입시·학습 통합 포털 · 상담 문의 카톡 ID: <strong class="text-slate-700">두 공부</strong>
+  </footer>
+
+  <!-- ==================== 개별 서비스 비밀번호 입력 모달 ==================== -->
+  <div id="pw-modal" onclick="if(event.target===this) closeServiceModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-2">
         <div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span id="modal-strategy-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-blue-50 text-blue-700">참고</span>
-            <span id="modal-region-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">서울</span>
-            <span id="modal-gun-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-indigo-50 text-indigo-700">가군</span>
-          </div>
-          <h3 id="modal-univ-title" class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5">대학명</h3>
-          <p id="modal-major-subtitle" class="text-xs sm:text-sm font-bold text-indigo-700 mt-0.5">주요 모집단위</p>
+          <span id="pw-modal-tag" class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">서비스 잠금</span>
+          <h3 id="pw-modal-title" class="text-lg font-black text-slate-900 mt-1">서비스명</h3>
+          <p id="pw-modal-url" class="text-[11px] text-slate-500 mt-0.5">https://...</p>
         </div>
-        <button type="button" onclick="closeUnivModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-base flex items-center justify-center cursor-pointer">
-          ✕
+        <button type="button" onclick="closeServiceModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-extrabold text-slate-700">개별 비밀번호 입력</label>
+        <input id="pw-modal-input" type="password" onkeydown="if(event.key==='Enter') submitServicePw()" placeholder="비밀번호를 입력하세요" class="w-full rounded-2xl border-2 border-slate-200 focus:border-indigo-600 focus:outline-none px-4 py-2.5 text-sm font-bold text-slate-900" />
+        <p id="pw-modal-error" class="text-xs font-bold text-rose-600 hidden">비밀번호가 일치하지 않습니다.</p>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeServiceModal()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">취소</button>
+        <button type="button" onclick="submitServicePw()" class="flex-1 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">열기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 관리자 로그인 모달 ==================== -->
+  <div id="admin-login-modal" onclick="if(event.target===this) closeAdminLoginModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-extrabold">관리자 인증</span>
+          <h3 class="text-lg font-black text-slate-900 mt-1">관리자 비밀번호 입력</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">관리자 로그인 후 서비스별 비번을 변경할 수 있습니다.</p>
+        </div>
+        <button type="button" onclick="closeAdminLoginModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <input id="admin-pw-input" type="password" onkeydown="if(event.key==='Enter') submitAdminLogin()" placeholder="관리자 비밀번호" class="w-full rounded-2xl border-2 border-slate-200 focus:border-amber-500 focus:outline-none px-4 py-2.5 text-sm font-bold text-slate-900" />
+        <p id="admin-pw-error" class="text-xs font-bold text-rose-600 hidden">관리자 비밀번호가 맞지 않습니다.</p>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeAdminLoginModal()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">취소</button>
+        <button type="button" onclick="submitAdminLogin()" class="flex-1 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer">관리자 입장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 관리자 서비스별 비밀번호 편집 모달 ==================== -->
+  <div id="admin-edit-modal" onclick="if(event.target===this) closeAdminEditModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-extrabold">관리자 모드</span>
+          <h3 class="text-lg font-black text-slate-900 mt-1">서비스별 비밀번호 변경</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">수정 후 [변경사항 저장]을 누르면 이 브라우저에 즉시 반영됩니다.</p>
+        </div>
+        <button type="button" onclick="closeAdminEditModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm cursor-pointer">✕</button>
+      </div>
+
+      <div id="admin-pw-list" class="space-y-2.5"></div>
+
+      <p id="admin-save-msg" class="text-xs font-extrabold text-emerald-700 hidden">저장되었습니다!</p>
+
+      <div class="flex flex-wrap justify-between gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="resetDefaultServicePws()" class="px-3.5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">
+          기본값 복원
         </button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-4 space-y-1">
-          <p class="font-extrabold text-indigo-950">👥 올해 뽑는 인원수 (모집정원)</p>
-          <p id="modal-recruit-total" class="text-lg font-black text-indigo-700">총 000명</p>
-          <p id="modal-recruit-gun" class="text-[11px] font-bold text-slate-700">해당 군 선발 인원: -</p>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeAdminEditModal()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">닫기</button>
+          <button type="button" onclick="saveServicePws()" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">변경사항 저장</button>
         </div>
-        <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 space-y-1">
-          <p class="font-extrabold text-emerald-950">📌 내 선택과목 &amp; 성적 요약</p>
-          <p id="modal-selected-subjects" class="text-[11px] font-black text-slate-900">-</p>
-          <p id="modal-score-compare" class="text-xs font-black text-blue-700">-</p>
-        </div>
-      </div>
-
-      <div class="rounded-2xl bg-violet-50/80 border border-violet-200 p-4 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h4 class="text-sm font-extrabold text-violet-950">✨ 선택과목 가산점 적용 대학 (현재 선택과목 기준)</h4>
-          <span id="modal-this-univ-bonus-badge" class="px-2.5 py-0.5 rounded-lg bg-violet-600 text-white text-[11px] font-extrabold">가산점 확인</span>
-        </div>
-        <p id="modal-this-univ-bonus-detail" class="text-xs text-slate-800 leading-relaxed font-medium"></p>
-        <div class="pt-1">
-          <p class="text-[11px] font-extrabold text-violet-900 mb-1.5">현재 선택하신 과목으로 가산점이 적용되는 대학 목록:</p>
-          <div id="modal-bonus-univ-list" class="flex flex-wrap gap-1.5"></div>
-        </div>
-      </div>
-
-      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h4 class="text-sm font-extrabold text-slate-900">📊 최근 3년치 경쟁률 추이 (2024 → 2025 → 2026학년도)</h4>
-          <span id="modal-comp-trend-tag" class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-extrabold">경쟁률 흐름</span>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2.5 text-center">
-          <div class="rounded-xl bg-white border border-slate-200 p-3">
-            <p class="text-[11px] font-bold text-slate-400">2024학년도</p>
-            <p id="modal-comp-2024" class="text-base sm:text-lg font-black text-slate-800 mt-0.5">0.0 : 1</p>
-          </div>
-          <div class="rounded-xl bg-white border border-slate-200 p-3">
-            <p class="text-[11px] font-bold text-slate-400">2025학년도</p>
-            <p id="modal-comp-2025" class="text-base sm:text-lg font-black text-slate-800 mt-0.5">0.0 : 1</p>
-          </div>
-          <div class="rounded-xl bg-indigo-600 text-white p-3 shadow-xs">
-            <p class="text-[11px] font-bold text-indigo-200">2026학년도(최근)</p>
-            <p id="modal-comp-2026" class="text-base sm:text-lg font-black mt-0.5">0.0 : 1</p>
-          </div>
-        </div>
-        <p id="modal-comp-note" class="text-xs text-slate-600 leading-relaxed"></p>
-      </div>
-
-      <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 space-y-2">
-        <h4 class="text-sm font-extrabold text-amber-950">📁 지원 시 필요한 자료 및 체크사항</h4>
-        <ul id="modal-required-docs" class="space-y-1.5 text-xs text-slate-800 leading-relaxed list-disc pl-4"></ul>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
-        <button type="button" id="modal-portfolio-btn" onclick="togglePortfolioFromModal()" class="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition cursor-pointer">
-          ☆ 포트폴리오에 담기
-        </button>
-        <button type="button" onclick="closeUnivModal()" class="px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition cursor-pointer">
-          닫기
-        </button>
       </div>
     </div>
   </div>
 
   <script>
-    var MAX_GPA_GRADE = 9;
-    var REGIONS_ORDER = ['서울', '경기·인천', '전북·광주·전남', '대전·충청', '대구·부산·영남', '강원·제주'];
-    var GUNS_ORDER = ['가군', '나군', '다군'];
+    // 관리자 비밀번호 (원하시는 값으로 수정해 사용하세요)
+    var ADMIN_PW = 'admin1234';
+    var STORAGE_KEY = 'suneungae_service_pws_v1';
 
-    var SATAN_OPTIONS = ['생윤', '윤사', '한지', '세계지리', '동아시아', '세계사', '정치와법', '경제', '사회문화'];
-    var GWATAN_OPTIONS = ['물리학1', '물리학2', '화학1', '화학2', '생물1', '생물2', '지구과학1', '지구과학2'];
-
-    var SUNEUNG_SUBJECTS = [
-      { key: 'kor', label: '국어', choices: ['화작', '언매'], defaultChoice: '화작', weightHum: 0.30, weightNat: 0.25 },
-      { key: 'math', label: '수학', choices: ['미적', '확통', '기하'], defaultChoice: '미적', weightHum: 0.25, weightNat: 0.35 },
-      { key: 'eng', label: '영어', choices: [], defaultChoice: '', weightHum: 0.20, weightNat: 0.15 },
-      { key: 'tam1', label: '탐구 1', choices: SATAN_OPTIONS.concat(GWATAN_OPTIONS), defaultChoice: '생윤', weightHum: 0.125, weightNat: 0.125 },
-      { key: 'tam2', label: '탐구 2', choices: SATAN_OPTIONS.concat(GWATAN_OPTIONS), defaultChoice: '사회문화', weightHum: 0.125, weightNat: 0.125 },
-      { key: 'hist', label: '한국사', choices: [], defaultChoice: '', weightHum: 0, weightNat: 0 }
+    var DEFAULT_SERVICES = [
+      { id: 'go-university', num: '01 · 가·나·다군 포트폴리오', badge: '정시 합격 예측', badgeClass: 'bg-blue-50 text-blue-700', btnClass: 'bg-blue-600 hover:bg-blue-700 text-white', dotClass: 'text-blue-600', title: '수능등급별 대학분석', desc: '국·수·영·탐 및 내신 등급을 입력하면 지원 가능한 전국 주요 대학을 지역별·가·나·다군과 AI 100점 평가로 분석합니다.', url: 'https://go-university.vercel.app', btnLabel: '정시 대학 분석기 열기 →', pw: '1111' },
+      { id: 'susi-university', num: '02 · 소수점 내신 · 전형별 분석', badge: '수시 6장 전략', badgeClass: 'bg-emerald-50 text-emerald-700', btnClass: 'bg-emerald-600 hover:bg-emerald-700 text-white', dotClass: 'text-emerald-600', title: '수시 등급별 대학분석', desc: '소수점 내신 평균과 사탐·과탐 선택, 내신 무관 희망 학과 검색 및 3개년 입시경향을 반영해 수시 6장 지원 전략을 설계합니다.', url: 'https://susi-university.vercel.app', btnLabel: '수시 대학 분석기 열기 →', pw: '2222' },
+      { id: 'hakjong-guide', num: '03 · 세특 · 탐구활동 설계', badge: '학생부 종합 가이드', badgeClass: 'bg-purple-50 text-purple-700', btnClass: 'bg-purple-600 hover:bg-purple-700 text-white', dotClass: 'text-purple-600', title: '학종·세특 가이드', desc: '계열·전공별 세부능력 및 특기사항(세특) 탐구 주제와 생기부 활동 방향, 면접 대비 포인트를 안내하는 학생부 종합 가이드입니다.', url: 'https://hakjong-guide.vercel.app/', btnLabel: '학종·세특 가이드 열기 →', pw: '3333' },
+      { id: 'jystudy', num: '04 · 고등 내신 · 수능 집중', badge: '1:1 맞춤 수업', badgeClass: 'bg-violet-50 text-violet-700', btnClass: 'bg-violet-600 hover:bg-violet-700 text-white', dotClass: 'text-violet-600', title: '실시간 화상과외', desc: '학원에 이동 시간 없이 집에서 1:1 밀착 지도를 받는 실시간 온라인 화상과외 안내 및 수업 연결 페이지입니다.', url: 'https://jystudy.vercel.app', btnLabel: '화상과외 바로가기 →', pw: '4444' },
+      { id: 'selfstudy', num: '05 · 독학 · 기숙사생 맞춤', badge: '학습 습관 · 관리', badgeClass: 'bg-teal-50 text-teal-700', btnClass: 'bg-teal-700 hover:bg-teal-800 text-white', dotClass: 'text-teal-700', title: '자기주도학습 캠프', desc: '독학 학생 및 외고·자사고·기숙사생을 위한 체계적인 온라인 자기주도학습 관리 및 학습 플래너 캠프입니다.', url: 'https://selfstudy-eight.vercel.app', btnLabel: '자기주도학습 입장 →', pw: '5555' },
+      { id: 'canstudy', num: '06 · 전과목 학교별 맞춤', badge: '학교별 맞춤 자료', badgeClass: 'bg-fuchsia-50 text-fuchsia-700', btnClass: 'bg-purple-600 hover:bg-purple-700 text-white', dotClass: 'text-purple-600', title: '내신대비 기출변형', desc: '중·고등 학교별 내신 기출 분석과 고적중 내신 변형문제 제작·신청을 진행하는 수능애 변형문제 연구소입니다.', url: 'https://canstudy.vercel.app', btnLabel: '내신 변형문제 신청 →', pw: '6666' },
+      { id: 'studybank', num: '07 · 24/7 자동 문항 생성', badge: '24시간 AI 출제', badgeClass: 'bg-amber-50 text-amber-800', btnClass: 'bg-slate-900 hover:bg-slate-800 text-white', dotClass: 'text-amber-600', title: '수능애 문제은행', desc: '지문 및 자료를 기반으로 언제든 실전형 변형문제와 단원별 문제를 활용할 수 있는 수능애 문제은행 시스템입니다.', url: 'https://studybank-bice.vercel.app', btnLabel: '문제은행 실행하기 →', pw: '7777' }
     ];
 
-    var GPA_SUBJECTS = [
-      { key: 'kor', label: '국어 내신', pickType: 'none' },
-      { key: 'math', label: '수학 내신', pickType: 'none' },
-      { key: 'eng', label: '영어 내신', pickType: 'none' },
-      { key: 'satan', label: '사탐 내신', pickType: 'satan', btnLabel: '사탐선택', options: SATAN_OPTIONS, defaultPick: '생윤' },
-      { key: 'gwatan', label: '과탐 내신', pickType: 'gwatan', btnLabel: '과탐선택', options: GWATAN_OPTIONS, defaultPick: '생물1' }
-    ];
-
-    var UNIVERSITIES = [
-      { id: 'korea_ga', univ: '고려대학교', region: '서울', gun: '가군', majors: '경영·정경·미디어·컴퓨터·반도체', note: '영어 감점 적고 국·수·탐 반영, 미적·기하·과탐 가산', cutSuneung: 1.55, cutGpa: 1.55, recruitTotal: 1620, recruitGun: 940, comp3: [4.2, 4.5, 4.7], compNote: '최근 3년간 4.2:1 → 4.7:1 상승세.', bonusSubjects: ['미적', '기하', '언매', '물리학1', '물리학2', '화학1', '화학2', '생물1', '생물2', '지구과학1', '지구과학2'], bonusRule: '자연·공학·반도체 계열 지원 시 미적/기하 및 과탐 과목 가산·우대 반영', reqDocs: ['수능 성적통지표', '학교생활기록부', '탐구 선택과목 및 가산점 확인표'] },
-      { id: 'yonsei_ga', univ: '연세대학교', region: '서울', gun: '가군', majors: '상경·언론홍보·전기전자·AI·시스템반도체', note: '영어 등급별 차이 큼, 미적·기하·과탐 우대', cutSuneung: 1.52, cutGpa: 1.50, recruitTotal: 1580, recruitGun: 920, comp3: [4.1, 4.4, 4.6], compNote: '최근 3개년 4점대 중반 유지.', bonusSubjects: ['미적', '기하', '물리학1', '물리학2', '화학1', '화학2', '생물1', '생물2', '지구과학1', '지구과학2'], bonusRule: '이공·AI·시스템반도체 계열 지원 시 수학(미적/기하)·과탐 가산 반영', reqDocs: ['수능 성적통지표', '영어 등급별 환산점수표', '학교생활기록부'] },
-      { id: 'skku_ga', univ: '성균관대학교', region: '서울', gun: '가군', majors: '글로벌경영·소프트웨어·반도체시스템', note: '가/나군 분할모집, 과탐·미적/기하 가산점', cutSuneung: 1.78, cutGpa: 1.75, recruitTotal: 1540, recruitGun: 780, comp3: [4.8, 5.1, 5.3], compNote: '최근 3년 5:1 안팎 유지.', bonusSubjects: ['미적', '기하', '물리학1', '물리학2', '화학1', '화학2', '생물1', '생물2'], bonusRule: '자연·반도체·SW 계열 지원 시 미적/기하 및 과탐 가산점 적용', reqDocs: ['수능 성적통지표', '계열별 탐구 반영·가산점 기준표', '학교생활기록부'] },
-      { id: 'dongguk_ga', univ: '동국대학교', region: '서울', gun: '가군', majors: '경찰행정학부·경영·미디어·AI소프트웨어', note: '경찰행정 대표 대학, 정법·사문·생윤 및 AI과탐 가산', cutSuneung: 2.35, cutGpa: 2.30, recruitTotal: 1290, recruitGun: 650, comp3: [5.6, 5.9, 6.2], compNote: '경찰행정·상경·미디어 중심 상승세.', bonusSubjects: ['정치와법', '사회문화', '생윤', '윤사', '미적', '기하', '물리학1', '화학1', '생물1'], bonusRule: '인문(경찰행정·사회) 사탐 및 자연(AI·공학) 미적/기하·과탐 가산 반영', reqDocs: ['수능 성적통지표', '학교생활기록부', '경찰·법·사회 관련 탐구 기록'] },
-      { id: 'cau_na', univ: '중앙대학교', region: '서울', gun: '나군', majors: '경영경제·미디어커뮤니케이션·소프트웨어·심리', note: '탐구 변표 및 계열별 선택과목 가산점 확인', cutSuneung: 2.02, cutGpa: 2.00, recruitTotal: 1920, recruitGun: 860, comp3: [5.4, 5.8, 6.1], compNote: '최근 3년 5~6:1 수준 유지.', bonusSubjects: ['미적', '기하', '언매', '경제', '사회문화', '생물1', '화학1', '물리학1'], bonusRule: '자연·SW 계열 미적/기하·과탐 가산 및 인문·상경 계열 탐구 가산 적용', reqDocs: ['수능 성적통지표', '탐구 변환표준점수 기준표', '학교생활기록부'] },
-      { id: 'khu_na', univ: '경희대학교', region: '서울', gun: '나군', majors: '경영·호텔관광·정보디스플레이·간호·한의예', note: '서울·국제캠퍼스 계열별 반영비율 상이', cutSuneung: 2.08, cutGpa: 2.05, recruitTotal: 2050, recruitGun: 980, comp3: [5.0, 5.3, 5.5], compNote: '최근 3년 5점대 초중반 경쟁률 유지.', bonusSubjects: ['미적', '기하', '화학1', '화학2', '생물1', '생물2', '물리학1', '지구과학1'], bonusRule: '자연·보건·한의예 계열 미적/기하 및 과탐 가산 반영', reqDocs: ['수능 성적통지표', '캠퍼스·계열별 반영비율표', '학교생활기록부'] },
-      { id: 'konkuk_na', univ: '건국대학교', region: '서울', gun: '나군', majors: '경영·부동산·스마트운행체·컴퓨터·수의예', note: '가/나/다군 분할모집, 자연계 과탐·미적/기하 가산', cutSuneung: 2.28, cutGpa: 2.25, recruitTotal: 1360, recruitGun: 690, comp3: [5.8, 6.1, 6.4], compNote: '최근 3년 6:1 안팎 유지.', bonusSubjects: ['미적', '기하', '물리학1', '물리학2', '화학1', '화학2', '생물1', '생물2', '지구과학1', '지구과학2'], bonusRule: '자연·공학·수의예 계열 미적/기하 및 과탐 가산점 적용', reqDocs: ['수능 성적통지표', '영역별 반영비율표', '학교생활기록부'] },
-      { id: 'cau_da', univ: '중앙대학교(다군)', region: '서울', gun: '다군', majors: '소프트웨어·경영·창의ICT·다군 모집단위', note: '다군 경쟁률 높고 충원율 변동 확인 필요', cutSuneung: 1.92, cutGpa: 1.90, recruitTotal: 1920, recruitGun: 340, comp3: [12.4, 13.8, 15.2], compNote: '다군 특성상 12~15:1대 경쟁률.', bonusSubjects: ['미적', '기하', '언매', '물리학1', '화학1', '생물1'], bonusRule: '다군 SW·ICT·자연 계열 선택과목 가산 및 충원합격 확인', reqDocs: ['수능 성적통지표', '다군 반영비율 확인표', '충원합격 순위 참고자료'] },
-      { id: 'inha_ga', univ: '인하대학교', region: '경기·인천', gun: '가군', majors: '기계·전자·물류·컴퓨터·간호·의예', note: '공학·물류·보건 계열 강세, 과탐·미적/기하 가산', cutSuneung: 2.85, cutGpa: 2.65, recruitTotal: 1320, recruitGun: 610, comp3: [5.1, 5.4, 5.7], compNote: '최근 3년 5점대 중반 유지.', bonusSubjects: ['미적', '기하', '물리학1', '물리학2', '화학1', '화학2', '생물1', '지구과학1'], bonusRule: '공학·자연·간호 계열 미적/기하 및 과탐 가산점 반영', reqDocs: ['수능 성적통지표', '계열별 반영비율표', '학교생활기록부'] },
-      { id: 'ajou_na', univ: '아주대학교', region: '경기·인천', gun: '나군', majors: '소프트웨어·전자·기계·경영·간호·의예', note: '경기 수원 소재, 공학·SW·의약 계열 강점', cutSuneung: 2.80, cutGpa: 2.60, recruitTotal: 1180, recruitGun: 540, comp3: [5.3, 5.6, 5.9], compNote: '최근 3년 5:1 후반대 유지.', bonusSubjects: ['미적', '기하', '물리학1', '물리학2', '화학1', '화학2', '생물1', '생물2'], bonusRule: '자연·공학·SW 계열 미적/기하 및 과탐 가산점 적용', reqDocs: ['수능 성적통지표', '수학·탐구 가산점 확인표', '학교생활기록부'] },
-      { id: 'gachon_da', univ: '가천대학교', region: '경기·인천', gun: '다군', majors: '경찰안보·컴퓨터·간호·의예·약학·경영', note: '다군 대규모 선발, 사탐/과탐·수학 선택과목 확인', cutSuneung: 2.95, cutGpa: 2.90, recruitTotal: 1850, recruitGun: 790, comp3: [7.2, 7.6, 8.1], compNote: '최근 3년 7~8:1대 경쟁률 기록.', bonusSubjects: ['정치와법', '사회문화', '생윤', '미적', '기하', '생물1', '화학1', '물리학1'], bonusRule: '경찰안보·사회 사탐 가산 및 자연·보건 미적/기하·과탐 가산 반영', reqDocs: ['수능 성적통지표', '우수영역 반영전형 비교표', '학교생활기록부'] },
-      { id: 'kyonggi_da', univ: '경기대학교', region: '경기·인천', gun: '다군', majors: '경찰행정·관광경영·컴퓨터·범죄교정심리', note: '경찰행정·관광 계열 강점, 사탐·선택과목 우대', cutSuneung: 3.15, cutGpa: 3.05, recruitTotal: 1140, recruitGun: 520, comp3: [6.5, 6.9, 7.3], compNote: '경찰행정·범죄교정심리 중심 상승세.', bonusSubjects: ['정치와법', '사회문화', '생윤', '윤사', '한지', '세계지리', '동아시아', '세계사', '경제'], bonusRule: '경찰행정·인문사회 계열 사탐 선택과목 및 교과·수능 반영 확인', reqDocs: ['수능 성적통지표', '탐구 반영 기준표', '학교생활기록부'] },
-      { id: 'jbnu_ga', univ: '전북대학교', region: '전북·광주·전남', gun: '가군', majors: '간호·공과·상경·의예·치의예·약학·수의예', note: '전북 전주 거점국립대, 지역인재·과탐/미적기하 가산', cutSuneung: 3.10, cutGpa: 2.70, recruitTotal: 1490, recruitGun: 720, comp3: [4.3, 4.6, 4.8], compNote: '최근 3년 4점대 중후반 유지.', bonusSubjects: ['미적', '기하', '물리학1', '화학1', '생물1', '지구과학1', '물리학2', '화학2', '생물2', '지구과학2'], bonusRule: '자연·공학·의약 계열 미적/기하 및 과탐 가산점 반영', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
-      { id: 'jeonju_na', univ: '전주대학교', region: '전북·광주·전남', gun: '나군', majors: '경찰학과·소방안전·관광경영·물리치료·간호', note: '전북 전주 소재, 경찰학과 고시반·보건 연계', cutSuneung: 4.30, cutGpa: 3.85, recruitTotal: 960, recruitGun: 460, comp3: [4.6, 5.0, 5.4], compNote: '전주 소재 경찰·보건 계열 중심 상승.', bonusSubjects: ['정치와법', '사회문화', '생윤', '생물1', '물리학1', '화학1'], bonusRule: '경찰·보건 계열 관련 사탐·과탐 이수 및 성적 가산/우대 확인', reqDocs: ['수능 성적통지표', '학교생활기록부', '진로·봉사·출결 확인서류'] },
-      { id: 'woosuk_da', univ: '우석대학교', region: '전북·광주·전남', gun: '다군', majors: '경찰행정·한의예·약학·간호·물리치료·체육', note: '전북 완주·전주권, 경찰행정 및 보건·한의약 운영', cutSuneung: 4.85, cutGpa: 4.45, recruitTotal: 780, recruitGun: 350, comp3: [4.1, 4.4, 4.7], compNote: '최근 3년 4점대 경쟁률 유지.', bonusSubjects: ['정치와법', '사회문화', '생윤', '생물1', '화학1', '물리학1'], bonusRule: '계열별 선택과목 가산 및 전형별 반영과목 확인', reqDocs: ['수능 성적통지표', '학교생활기록부', '실기·면접 안내문(해당 학과)'] },
-      { id: 'wonkwang_na', univ: '원광대학교', region: '전북·광주·전남', gun: '나군', majors: '경찰행정·의예·치의예·한의예·약학·간호', note: '전북 익산 소재, 의치한약·경찰행정 운영', cutSuneung: 4.25, cutGpa: 3.80, recruitTotal: 1120, recruitGun: 530, comp3: [4.5, 4.8, 5.1], compNote: '최근 3년 4.5:1 → 5.1:1 추이.', bonusSubjects: ['생물1', '생물2', '화학1', '화학2', '정치와법', '사회문화', '생윤'], bonusRule: '의약·보건 및 경찰행정 계열 관련 선택과목 반영 확인', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
-      { id: 'jnu_ga', univ: '전남대학교', region: '전북·광주·전남', gun: '가군', majors: '의예·치의예·약학·수의예·간호·공학·경영', note: '광주·여수 거점국립대', cutSuneung: 3.05, cutGpa: 2.65, recruitTotal: 1520, recruitGun: 740, comp3: [4.4, 4.7, 4.9], compNote: '최근 3년 4점대 후반 안정적 유지.', bonusSubjects: ['미적', '기하', '물리학1', '화학1', '생물1', '지구과학1'], bonusRule: '자연·공학·의약 계열 미적/기하 및 과탐 가산점 적용', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
-      { id: 'cnu_ga', univ: '충남대학교', region: '대전·충청', gun: '가군', majors: '의예·약학·수의예·간호·컴퓨터·경영·공과', note: '대전 거점국립대, 과탐·미적/기하 가산', cutSuneung: 2.90, cutGpa: 2.65, recruitTotal: 1410, recruitGun: 680, comp3: [4.7, 5.0, 5.2], compNote: '최근 3년 5:1 안팎 유지.', bonusSubjects: ['미적', '기하', '물리학1', '화학1', '생물1', '지구과학1'], bonusRule: '자연·공학·의약 계열 미적/기하 및 과탐 가산점 반영', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
-      { id: 'sch_na', univ: '순천향대학교', region: '대전·충청', gun: '나군', majors: '경찰행정·의예·간호·임상병리·AI빅데이터', note: '충남 아산 소재, 경찰행정·보건 강점', cutSuneung: 3.45, cutGpa: 3.15, recruitTotal: 1090, recruitGun: 510, comp3: [5.5, 5.9, 6.2], compNote: '경찰행정·보건 계열 5~6:1대 기록.', bonusSubjects: ['정치와법', '사회문화', '생윤', '생물1', '화학1'], bonusRule: '경찰행정·보건 계열 선택과목 연계 가산·우대 확인', reqDocs: ['수능 성적통지표', '학교생활기록부', '면접 준비자료'] },
-      { id: 'konkuk_g_da', univ: '건국대학교(글로컬)', region: '대전·충청', gun: '다군', majors: '경찰학과·의예·간호·바이오·디자인', note: '충북 충주 소재', cutSuneung: 3.90, cutGpa: 3.55, recruitTotal: 890, recruitGun: 410, comp3: [5.2, 5.5, 5.8], compNote: '최근 3년 5점대 중후반 추이.', bonusSubjects: ['정치와법', '사회문화', '생윤', '생물1', '화학1'], bonusRule: '경찰·보건·바이오 계열 선택과목 가산 확인', reqDocs: ['수능 성적통지표', '학교생활기록부', '계열별 반영 기준표'] },
-      { id: 'knu_ga', univ: '경북대학교', region: '대구·부산·영남', gun: '가군', majors: '의예·치의예·약학·수의예·간호·컴퓨터·전자', note: '대구 거점국립대', cutSuneung: 2.75, cutGpa: 2.45, recruitTotal: 1640, recruitGun: 790, comp3: [4.8, 5.1, 5.3], compNote: '최근 3년 5:1 수준 지속.', bonusSubjects: ['미적', '기하', '물리학1', '화학1', '생물1', '지구과학1'], bonusRule: '자연·공학·의약 계열 미적/기하 및 과탐 가산점 반영', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
-      { id: 'pnu_ga', univ: '부산대학교', region: '대구·부산·영남', gun: '가군', majors: '의예·치의예·한의예·약학·기계공학·간호·경영', note: '부산 거점국립대', cutSuneung: 2.70, cutGpa: 2.40, recruitTotal: 1590, recruitGun: 760, comp3: [4.6, 4.9, 5.1], compNote: '최근 3년 4.6:1 → 5.1:1 안정적 흐름.', bonusSubjects: ['미적', '기하', '물리학1', '화학1', '생물1', '지구과학1'], bonusRule: '자연·공학·의약 계열 미적/기하 및 과탐 가산점 반영', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
-      { id: 'kmu_na', univ: '계명대학교', region: '대구·부산·영남', gun: '나군', majors: '경찰행정·의예·약학·간호·경영·공과', note: '대구 소재', cutSuneung: 3.70, cutGpa: 3.35, recruitTotal: 1250, recruitGun: 580, comp3: [4.4, 4.7, 4.9], compNote: '최근 3년 4점대 후반 유지.', bonusSubjects: ['정치와법', '사회문화', '생윤', '생물1', '화학1'], bonusRule: '계열별 선택과목 가산 및 전형 기준 확인', reqDocs: ['수능 성적통지표', '학교생활기록부', '계열별 반영표'] },
-      { id: 'dongui_da', univ: '동의대학교', region: '대구·부산·영남', gun: '다군', majors: '경찰행정·한의예·간호·물리치료·경영', note: '부산 소재', cutSuneung: 4.20, cutGpa: 3.85, recruitTotal: 980, recruitGun: 440, comp3: [4.2, 4.5, 4.8], compNote: '최근 3년 4점대 중후반 추이.', bonusSubjects: ['정치와법', '사회문화', '생윤', '생물1', '물리학1'], bonusRule: '경찰행정·보건 계열 선택과목 반영 확인', reqDocs: ['수능 성적통지표', '학교생활기록부', '계열별 반영표'] },
-      { id: 'knu_gangwon_ga', univ: '강원대학교', region: '강원·제주', gun: '가군', majors: '수의예·약학·간호·컴퓨터·경영·사범', note: '강원 춘천·삼척 거점국립대', cutSuneung: 3.35, cutGpa: 3.05, recruitTotal: 1340, recruitGun: 620, comp3: [4.3, 4.6, 4.8], compNote: '최근 3년 4점대 중후반 유지.', bonusSubjects: ['미적', '기하', '물리학1', '화학1', '생물1', '지구과학1'], bonusRule: '자연·수의·약학 계열 미적/기하 및 과탐 가산점 적용', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
-      { id: 'jeju_na', univ: '제주대학교', region: '강원·제주', gun: '나군', majors: '의예·수의예·약학·간호·관광·경영', note: '제주 거점국립대', cutSuneung: 3.55, cutGpa: 3.25, recruitTotal: 870, recruitGun: 410, comp3: [4.1, 4.4, 4.6], compNote: '최근 3년 4점대 중반 유지.', bonusSubjects: ['미적', '기하', '생물1', '화학1', '지구과학1'], bonusRule: '자연·의약·수의 계열 선택과목 가산 반영', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] }
-    ];
-
-    var state = {
-      track: 'hum',
-      suneung: { kor: 0, math: 0, eng: 0, tam1: 0, tam2: 0, hist: 0 },
-      suneungChoice: { kor: '화작', math: '미적', tam1: '생윤', tam2: '사회문화' },
-      gpaBySubject: { kor: 0, math: 0, eng: 0, satan: 0, gwatan: 0 },
-      gpaChoice: { satan: '생윤', gwatan: '생물1' },
-      openDropdown: null,
-      portfolio: [],
-      modalUnivId: null
-    };
-
-    var evaluatedCache = [];
-    var latestAiEval = { total: 0, gradeText: '평가 대기', comment: '' };
-
-    function resetAllGradesToZero() {
-      state.suneung = { kor: 0, math: 0, eng: 0, tam1: 0, tam2: 0, hist: 0 };
-      state.gpaBySubject = { kor: 0, math: 0, eng: 0, satan: 0, gwatan: 0 };
-      state.openDropdown = null;
-      renderSuneungGrid();
-      renderGpaSubjectGrid();
-      recalculateAll();
-    }
-
-    function getSelectedSubjectList() {
-      var list = [];
-      if (state.suneungChoice.kor) list.push(state.suneungChoice.kor);
-      if (state.suneungChoice.math) list.push(state.suneungChoice.math);
-      if (state.suneungChoice.tam1) list.push(state.suneungChoice.tam1);
-      if (state.suneungChoice.tam2) list.push(state.suneungChoice.tam2);
-      if (state.gpaChoice.satan) list.push(state.gpaChoice.satan);
-      if (state.gpaChoice.gwatan) list.push(state.gpaChoice.gwatan);
+    function loadServices() {
+      var list = DEFAULT_SERVICES.map(function(item) { return Object.assign({}, item); });
+      try {
+        var saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          var map = JSON.parse(saved);
+          list.forEach(function(svc) {
+            if (map && typeof map[svc.id] === 'string' && map[svc.id].length > 0) {
+              svc.pw = map[svc.id];
+            }
+          });
+        }
+      } catch (e) {}
       return list;
     }
 
-    function hasBonusForUniv(u, selectedList) {
-      var matched = [];
-      for (var i = 0; i < selectedList.length; i++) {
-        var sub = selectedList[i];
-        if (u.bonusSubjects && u.bonusSubjects.indexOf(sub) !== -1 && matched.indexOf(sub) === -1) {
-          matched.push(sub);
-        }
-      }
-      return matched;
-    }
+    var SERVICES = loadServices();
+    var activeServiceId = null;
 
-    function setTrack(t) {
-      state.track = t;
-      var hum = document.getElementById('track-hum');
-      var nat = document.getElementById('track-nat');
-      if (t === 'hum') {
-        hum.className = 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer';
-        nat.className = 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-        document.getElementById('track-badge').textContent = '인문계 기준';
-      } else {
-        nat.className = 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-600 text-white shadow-xs transition cursor-pointer';
-        hum.className = 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer';
-        document.getElementById('track-badge').textContent = '자연계 기준';
-      }
-      recalculateAll();
-    }
-
-    function toggleDropdown(code) {
-      state.openDropdown = (state.openDropdown === code) ? null : code;
-      renderSuneungGrid();
-      renderGpaSubjectGrid();
-    }
-
-    function pickSuneungChoice(key, val) {
-      state.suneungChoice[key] = val;
-      state.openDropdown = null;
-      renderSuneungGrid();
-      recalculateAll();
-    }
-
-    function pickGpaChoice(key, val) {
-      state.gpaChoice[key] = val;
-      state.openDropdown = null;
-      renderGpaSubjectGrid();
-      recalculateAll();
-    }
-
-    function renderSuneungGrid() {
-      var grid = document.getElementById('suneung-grid');
+    function renderServiceCards() {
+      var grid = document.getElementById('service-cards-grid');
       grid.innerHTML = '';
 
-      SUNEUNG_SUBJECTS.forEach(function(sub) {
-        var curGrade = state.suneung[sub.key] || 0;
-        var btns = '';
-        for (var g = 1; g <= 9; g++) {
-          var active = curGrade === g;
-          btns += '<button type="button" onclick="setSuneungGrade(\'' + sub.key + '\', ' + g + ')" class="w-7 h-7 sm:w-7 sm:h-7 rounded-full text-xs font-extrabold transition cursor-pointer ' +
-            (active ? 'bg-blue-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-blue-50') + '">' +
-            g +
-          '</button>';
-        }
-
-        var choiceHtml = '';
-        if (sub.choices && sub.choices.length > 0) {
-          var picked = state.suneungChoice[sub.key] || sub.defaultChoice;
-          var ddCode = 'sun_' + sub.key;
-          var isOpen = state.openDropdown === ddCode;
-          var btnText = (sub.key === 'tam1' || sub.key === 'tam2')
-            ? ('사탐/과탐선택: ' + picked)
-            : ('선택과목: ' + picked);
-
-          choiceHtml +=
-            '<button type="button" onclick="toggleDropdown(\'' + ddCode + '\')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white border border-blue-200 hover:border-blue-400 text-xs font-extrabold text-blue-900 transition cursor-pointer">' +
-              '<span class="truncate">' + btnText + '</span>' +
-              '<span class="text-[10px] text-blue-600 ml-1">' + (isOpen ? '▴ 닫기' : '▾ 선택') + '</span>' +
-            '</button>';
-
-          if (isOpen) {
-            choiceHtml += '<div class="rounded-xl border border-blue-200 bg-white p-1.5 space-y-2 shadow-xs">';
-            if (sub.key === 'tam1' || sub.key === 'tam2') {
-              choiceHtml += '<p class="text-[10px] font-black text-slate-400 px-1">사탐 선택</p><div class="flex flex-wrap gap-1">';
-              SATAN_OPTIONS.forEach(function(opt) {
-                var act = picked === opt;
-                choiceHtml += '<button type="button" onclick="pickSuneungChoice(\'' + sub.key + '\', \'' + opt + '\')" class="px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer ' +
-                  (act ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-blue-50') + '">' + opt + '</button>';
-              });
-              choiceHtml += '</div><p class="text-[10px] font-black text-slate-400 px-1 pt-1 border-t border-slate-100">과탐 선택</p><div class="flex flex-wrap gap-1">';
-              GWATAN_OPTIONS.forEach(function(opt) {
-                var act = picked === opt;
-                choiceHtml += '<button type="button" onclick="pickSuneungChoice(\'' + sub.key + '\', \'' + opt + '\')" class="px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer ' +
-                  (act ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-indigo-50') + '">' + opt + '</button>';
-              });
-              choiceHtml += '</div>';
-            } else {
-              choiceHtml += '<div class="flex flex-wrap gap-1">';
-              sub.choices.forEach(function(opt) {
-                var act = picked === opt;
-                choiceHtml += '<button type="button" onclick="pickSuneungChoice(\'' + sub.key + '\', \'' + opt + '\')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer ' +
-                  (act ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-blue-50') + '">' + opt + '</button>';
-              });
-              choiceHtml += '</div>';
-            }
-            choiceHtml += '</div>';
-          }
-        }
-
-        var box = document.createElement('div');
-        box.className = 'rounded-2xl border border-slate-200 p-3.5 bg-slate-50/70 space-y-2';
-        box.innerHTML =
-          '<div class="flex items-center justify-between">' +
-            '<span class="text-xs sm:text-sm font-extrabold text-slate-900">' + sub.label + '</span>' +
-            '<span class="text-xs font-extrabold ' + (curGrade > 0 ? 'text-blue-600' : 'text-slate-400') + '">' + curGrade + '등급</span>' +
-          '</div>' +
-          choiceHtml +
-          '<div class="flex items-center justify-between gap-0.5 pt-0.5">' + btns + '</div>';
-        grid.appendChild(box);
-      });
-    }
-
-    function setSuneungGrade(key, val) {
-      state.suneung[key] = (state.suneung[key] === val) ? 0 : val;
-      renderSuneungGrid();
-      recalculateAll();
-    }
-
-    function clampSubjectGpa(v) {
-      var n = parseFloat(v);
-      if (isNaN(n) || n <= 0) return 0;
-      if (n > MAX_GPA_GRADE) n = MAX_GPA_GRADE;
-      return Math.round(n * 100) / 100;
-    }
-
-    function renderGpaSubjectGrid() {
-      var grid = document.getElementById('gpa-subject-grid');
-      grid.innerHTML = '';
-
-      GPA_SUBJECTS.forEach(function(sub) {
-        var val = state.gpaBySubject[sub.key] || 0;
-        var pickHtml = '';
-
-        if (sub.pickType === 'satan' || sub.pickType === 'gwatan') {
-          var pickedSub = state.gpaChoice[sub.key] || sub.defaultPick;
-          var ddCode = 'gpa_' + sub.key;
-          var isOpen = state.openDropdown === ddCode;
-          var btnTitle = sub.pickType === 'satan' ? ('사탐선택: ' + pickedSub) : ('과탐선택: ' + pickedSub);
-
-          pickHtml +=
-            '<button type="button" onclick="toggleDropdown(\'' + ddCode + '\')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:border-emerald-400 text-xs font-extrabold text-emerald-950 transition cursor-pointer">' +
-              '<span class="truncate">' + btnTitle + '</span>' +
-              '<span class="text-[10px] text-emerald-700 ml-1">' + (isOpen ? '▴ 닫기' : '▾ 선택') + '</span>' +
-            '</button>';
-
-          if (isOpen) {
-            pickHtml += '<div class="rounded-xl border border-emerald-200 bg-white p-1.5 flex flex-wrap gap-1 shadow-xs">';
-            sub.options.forEach(function(opt) {
-              var act = pickedSub === opt;
-              pickHtml += '<button type="button" onclick="pickGpaChoice(\'' + sub.key + '\', \'' + opt + '\')" class="px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer ' +
-                (act ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-emerald-50') + '">' + opt + '</button>';
-            });
-            pickHtml += '</div>';
-          }
-        }
-
-        var box = document.createElement('div');
-        box.className = 'rounded-2xl bg-white border border-emerald-200/80 p-3 space-y-2 shadow-2xs';
-        box.innerHTML =
-          '<div class="flex items-center justify-between">' +
-            '<span class="text-xs font-extrabold text-slate-900">' + sub.label + '</span>' +
-            '<span class="text-[11px] font-black ' + (val > 0 ? 'text-emerald-700' : 'text-slate-400') + '">' + val.toFixed(2) + '</span>' +
-          '</div>' +
-          pickHtml +
-          '<div class="flex items-center gap-1">' +
-            '<button type="button" onclick="stepSubjectGpa(\'' + sub.key + '\', -0.10)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-[11px] font-extrabold text-slate-700 cursor-pointer">-0.1</button>' +
-            '<input type="number" step="0.01" min="0" max="' + MAX_GPA_GRADE + '" value="' + val.toFixed(2) + '" onchange="setSubjectGpaDirect(\'' + sub.key + '\', this.value)" class="w-full rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-none px-1.5 py-1 text-center text-xs sm:text-sm font-black text-slate-900 tabular-nums" />' +
-            '<button type="button" onclick="stepSubjectGpa(\'' + sub.key + '\', 0.10)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-[11px] font-extrabold text-slate-700 cursor-pointer">+0.1</button>' +
-          '</div>';
-        grid.appendChild(box);
-      });
-    }
-
-    function setSubjectGpaDirect(key, rawVal) {
-      state.gpaBySubject[key] = clampSubjectGpa(rawVal);
-      renderGpaSubjectGrid();
-      recalculateAll();
-    }
-
-    function stepSubjectGpa(key, delta) {
-      var cur = state.gpaBySubject[key] || 0;
-      if (cur === 0 && delta > 0) state.gpaBySubject[key] = 1.00;
-      else state.gpaBySubject[key] = clampSubjectGpa(cur + delta);
-      renderGpaSubjectGrid();
-      recalculateAll();
-    }
-
-    function applyPreset(arr, gpaExample) {
-      state.suneung.kor = arr[0];
-      state.suneung.math = arr[1];
-      state.suneung.eng = arr[2];
-      state.suneung.tam1 = arr[3];
-      state.suneung.tam2 = arr[4];
-      state.suneung.hist = arr[5];
-      if (typeof gpaExample === 'number') {
-        var v = Math.min(MAX_GPA_GRADE, gpaExample);
-        state.gpaBySubject = { kor: v, math: v, eng: v, satan: v, gwatan: v };
-      }
-      renderSuneungGrid();
-      renderGpaSubjectGrid();
-      recalculateAll();
-    }
-
-    function computeSuneungAvg() {
-      var mode = document.getElementById('calc-mode').value;
-      var s = state.suneung;
-      var activeKeys = [];
-      ['kor', 'math', 'eng', 'tam1', 'tam2'].forEach(function(k) {
-        if ((s[k] || 0) > 0) activeKeys.push(k);
-      });
-      if (activeKeys.length === 0) return { avg: 0, count: 0 };
-
-      if (mode === 'simple') {
-        var sumS = 0;
-        activeKeys.forEach(function(k) { sumS += s[k]; });
-        return { avg: sumS / activeKeys.length, count: activeKeys.length };
-      }
-
-      var wSum = 0;
-      var vSum = 0;
-      SUNEUNG_SUBJECTS.forEach(function(sub) {
-        var g = s[sub.key] || 0;
-        var w = state.track === 'hum' ? sub.weightHum : sub.weightNat;
-        if (g > 0 && w > 0) {
-          vSum += g * w;
-          wSum += w;
-        }
-      });
-      var avg = wSum > 0 ? (vSum / wSum) : (s.hist || 0);
-      if (state.track === 'nat' && (state.suneungChoice.math === '미적' || state.suneungChoice.math === '기하')) {
-        avg = Math.max(1.00, avg - 0.04);
-      }
-      return { avg: avg, count: activeKeys.length };
-    }
-
-    function computeGpaAvg() {
-      var sum = 0;
-      var cnt = 0;
-      GPA_SUBJECTS.forEach(function(sub) {
-        var v = state.gpaBySubject[sub.key] || 0;
-        if (v > 0) {
-          sum += v;
-          cnt++;
-        }
-      });
-      return { avg: cnt > 0 ? (sum / cnt) : 0, count: cnt };
-    }
-
-    function recalculateAll() {
-      var sunInfo = computeSuneungAvg();
-      var gpaInfo = computeGpaAvg();
-      var selectedSubs = getSelectedSubjectList();
-
-      document.getElementById('suneung-bonus-summary').textContent =
-        '선택과목: ' + state.suneungChoice.kor + ' · ' + state.suneungChoice.math + ' · ' + state.suneungChoice.tam1 + '/' + state.suneungChoice.tam2 + ' (내신탐구 ' + state.gpaChoice.satan + '/' + state.gpaChoice.gwatan + ')';
-
-      document.getElementById('gpa-avg-pill').textContent =
-        gpaInfo.count > 0 ? ('내신 평균: ' + gpaInfo.avg.toFixed(2) + '등급 (' + gpaInfo.count + '과목)') : '내신 평균: 0.00등급 (미입력)';
-
-      var combinedVal = 0;
-      if (sunInfo.count > 0 && gpaInfo.count > 0) {
-        combinedVal = sunInfo.avg * 0.75 + gpaInfo.avg * 0.25;
-      } else if (sunInfo.count > 0) {
-        combinedVal = sunInfo.avg;
-      } else if (gpaInfo.count > 0) {
-        combinedVal = gpaInfo.avg;
-      }
-
-      document.getElementById('combined-grade-display').textContent = combinedVal.toFixed(2);
-      document.getElementById('combined-sub-desc').textContent =
-        '수능 ' + sunInfo.avg.toFixed(2) + ' · 내신 ' + gpaInfo.avg.toFixed(2);
-      document.getElementById('portfolio-subline').textContent =
-        (state.track === 'hum' ? '인문계' : '자연계') + ' · 수능 ' + sunInfo.avg.toFixed(2) + ' · 내신 ' + gpaInfo.avg.toFixed(2);
-
-      var hasAnyScore = (sunInfo.count > 0 || gpaInfo.count > 0);
-      var kw = (document.getElementById('univ-search').value || '').trim().toLowerCase();
-      var regF = document.getElementById('region-filter').value;
-      var stgF = document.getElementById('strategy-filter').value;
-
-      var evaluated = UNIVERSITIES.map(function(u) {
-        var matchedBonus = hasBonusForUniv(u, selectedSubs);
-        var bonusAdj = matchedBonus.length > 0 ? 0.06 : 0;
-
-        var strategy = '입력대기';
-        var effectiveDiff = 0;
-        if (hasAnyScore) {
-          var sunDiff = (u.cutSuneung + bonusAdj) - sunInfo.avg;
-          var gpaDiff = (u.cutGpa + bonusAdj) - gpaInfo.avg;
-          if (sunInfo.count > 0 && gpaInfo.count > 0) effectiveDiff = sunDiff * 0.75 + gpaDiff * 0.25;
-          else if (sunInfo.count > 0) effectiveDiff = sunDiff;
-          else effectiveDiff = gpaDiff;
-
-          strategy = '도전';
-          if (effectiveDiff >= 0.25) strategy = '안정';
-          else if (effectiveDiff >= -0.20) strategy = '적정';
-          else if (effectiveDiff >= -0.75) strategy = '소신·상향';
-        }
-
-        return { u: u, strategy: strategy, effectiveDiff: effectiveDiff, matchedBonus: matchedBonus };
-      });
-
-      evaluatedCache = evaluated;
-
-      var reachCnt = 0, fitCnt = 0, safeCnt = 0, gaCnt = 0, naCnt = 0, daCnt = 0;
-      evaluated.forEach(function(ev) {
-        if (ev.strategy === '소신·상향') reachCnt++;
-        if (ev.strategy === '적정') fitCnt++;
-        if (ev.strategy === '안정') safeCnt++;
-        if (ev.strategy === '안정' || ev.strategy === '적정' || ev.strategy === '소신·상향') {
-          if (ev.u.gun === '가군') gaCnt++;
-          if (ev.u.gun === '나군') naCnt++;
-          if (ev.u.gun === '다군') daCnt++;
-        }
-      });
-
-      document.getElementById('cnt-reach').textContent = reachCnt + '개교';
-      document.getElementById('cnt-fit').textContent = fitCnt + '개교';
-      document.getElementById('cnt-safe').textContent = safeCnt + '개교';
-      document.getElementById('cnt-ga').textContent = gaCnt;
-      document.getElementById('cnt-na').textContent = naCnt;
-      document.getElementById('cnt-da').textContent = daCnt;
-
-      var filtered = evaluated.filter(function(ev) {
-        if (regF !== 'all' && ev.u.region !== regF) return false;
-        if (stgF !== 'all' && ev.strategy !== stgF) return false;
-        if (kw) {
-          var hay = (ev.u.univ + ' ' + ev.u.majors + ' ' + ev.u.region + ' ' + ev.u.note + ' ' + ev.u.bonusRule).toLowerCase();
-          if (hay.indexOf(kw) === -1) return false;
-        }
-        return true;
-      });
-
-      var targetRegions = regF === 'all' ? REGIONS_ORDER : [regF];
-      var container = document.getElementById('regional-gun-container');
-      container.innerHTML = '';
-
-      var totalShown = 0;
-
-      targetRegions.forEach(function(regName) {
-        var regItems = filtered.filter(function(ev) { return ev.u.region === regName; });
-        if (regItems.length === 0) return;
-        totalShown += regItems.length;
-
-        var sec = document.createElement('div');
-        sec.className = 'bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4';
-
-        var secHeader =
-          '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">' +
-            '<h3 class="text-base sm:text-lg font-black text-slate-900">📍 ' + regName + ' 대학 (가·나·다군)</h3>' +
-            '<span class="px-2.5 py-1 rounded-xl bg-blue-50 text-blue-700 text-xs font-extrabold">' + regItems.length + '개 대학</span>' +
-          '</div>';
-
-        var gunsHtml = '<div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">';
-        GUNS_ORDER.forEach(function(gunName) {
-          var gItems = regItems.filter(function(ev) { return ev.u.gun === gunName; });
-          var gunColor = gunName === '가군' ? 'text-indigo-700 bg-indigo-50' : (gunName === '나군' ? 'text-emerald-700 bg-emerald-50' : 'text-amber-700 bg-amber-50');
-
-          gunsHtml += '<div class="rounded-2xl bg-slate-50/80 border border-slate-200/80 p-3.5 space-y-2.5">';
-          gunsHtml +=
-            '<div class="flex items-center justify-between">' +
-              '<span class="px-2.5 py-0.5 rounded-lg text-xs font-black ' + gunColor + '">' + gunName + '</span>' +
-              '<span class="text-[11px] font-bold text-slate-400">' + gItems.length + '곳</span>' +
-            '</div>';
-
-          if (gItems.length === 0) {
-            gunsHtml += '<p class="text-[11px] text-slate-400 py-4 text-center">해당 조건 대학 없음</p>';
-          } else {
-            gItems.forEach(function(ev) {
-              var u = ev.u;
-              var inPort = state.portfolio.indexOf(u.id) !== -1;
-              var stgBadge = ev.strategy === '안정'
-                ? 'bg-emerald-100 text-emerald-800'
-                : (ev.strategy === '적정' ? 'bg-blue-100 text-blue-800' : (ev.strategy === '소신·상향' ? 'bg-rose-100 text-rose-800' : 'bg-slate-200 text-slate-700'));
-
-              var bonusTag = ev.matchedBonus.length > 0
-                ? '<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 text-[10px] font-extrabold">가산(' + ev.matchedBonus.slice(0, 2).join(',') + ')</span>'
-                : '';
-
-              gunsHtml +=
-                '<div onclick="openUnivModal(\'' + u.id + '\')" class="rounded-xl bg-white border border-slate-200 hover:border-blue-400 p-3 transition cursor-pointer space-y-1.5 shadow-2xs">' +
-                  '<div class="flex items-center justify-between gap-1 flex-wrap">' +
-                    '<div class="flex items-center gap-1">' +
-                      '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ' + stgBadge + '">' + ev.strategy + '</span>' +
-                      bonusTag +
-                    '</div>' +
-                    '<button type="button" onclick="event.stopPropagation(); togglePortfolio(\'' + u.id + '\')" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md cursor-pointer ' +
-                      (inPort ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-600 hover:bg-slate-200') + '">' +
-                      (inPort ? '★ 담김' : '☆ 담기') +
-                    '</button>' +
-                  '</div>' +
-                  '<p class="text-sm font-black text-slate-900">' + u.univ + '</p>' +
-                  '<p class="text-[11px] text-slate-600 line-clamp-1">' + u.majors + '</p>' +
-                  '<p class="text-[10px] font-bold text-indigo-700 pt-1 border-t border-slate-100">올해 ' + u.recruitGun + ' ' + u.recruitTotal + '명 정원 · 최근 ' + u.comp3[2].toFixed(1) + ':1 → 클릭</p>' +
-                '</div>';
-            });
-          }
-          gunsHtml += '</div>';
-        });
-        gunsHtml += '</div>';
-
-        sec.innerHTML = secHeader + gunsHtml;
-        container.appendChild(sec);
-      });
-
-      document.getElementById('total-matched-label').textContent =
-        '총 ' + totalShown + '개 대학 표시 (등급 입력 시 판정 갱신 · 카드 클릭 시 가산점 대학·3년 경쟁률·모집인원 팝업)';
-
-      renderPortfolio();
-      renderAiEvaluation(hasAnyScore);
-    }
-
-    // ==================== AI 100점 포트폴리오 종합 평가 엔진 ====================
-    function renderAiEvaluation(hasAnyScore) {
-      var totalEl = document.getElementById('ai-total-score');
-      var badgeEl = document.getElementById('ai-grade-badge');
-      var barEl = document.getElementById('ai-total-bar');
-      var feedbackEl = document.getElementById('ai-feedback-text');
-
-      var pickedItems = state.portfolio.map(function(id) {
-        return evaluatedCache.find(function(x) { return x.u.id === id; });
-      }).filter(Boolean);
-
-      if (pickedItems.length === 0) {
-        totalEl.textContent = '0';
-        badgeEl.textContent = '평가 대기';
-        badgeEl.className = 'inline-block mt-0.5 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-extrabold';
-        barEl.style.width = '0%';
-        setSubScoreUI(1, 0, 40);
-        setSubScoreUI(2, 0, 25);
-        setSubScoreUI(3, 0, 20);
-        setSubScoreUI(4, 0, 15);
-        feedbackEl.textContent = '대학 카드의 [☆ 담기]를 눌러 포트폴리오에 대학을 담으면, AI가 성적 적합도·군별 분산·안정 균형·선택과목 가산점을 합산해 100점 만점으로 평가해 드립니다.';
-        latestAiEval = { total: 0, gradeText: '평가 대기', comment: feedbackEl.textContent };
-        return;
-      }
-
-      // 1) 성적 적합도 (40점 만점)
-      var fitScoreSum = 0;
-      pickedItems.forEach(function(ev) {
-        if (!hasAnyScore) {
-          fitScoreSum += 26;
-        } else if (ev.strategy === '안정') {
-          fitScoreSum += 40;
-        } else if (ev.strategy === '적정') {
-          fitScoreSum += 36;
-        } else if (ev.strategy === '소신·상향') {
-          fitScoreSum += 27;
-        } else {
-          fitScoreSum += 16;
-        }
-      });
-      var sub1 = Math.round(fitScoreSum / pickedItems.length);
-
-      // 2) 가·나·다군 분산 배치 (25점 만점)
-      var gunMap = {};
-      pickedItems.forEach(function(ev) {
-        gunMap[ev.u.gun] = (gunMap[ev.u.gun] || 0) + 1;
-      });
-      var distinctGuns = Object.keys(gunMap).length;
-      var duplicateGuns = pickedItems.length - distinctGuns;
-      var sub2 = distinctGuns === 3 ? 25 : (distinctGuns === 2 ? 18 : 10);
-      sub2 = Math.max(5, sub2 - duplicateGuns * 4);
-
-      // 3) 안정·적정 리스크 균형 (20점 만점)
-      var safeCnt = pickedItems.filter(function(ev) { return ev.strategy === '안정'; }).length;
-      var fitCnt = pickedItems.filter(function(ev) { return ev.strategy === '적정'; }).length;
-      var reachCnt = pickedItems.filter(function(ev) { return ev.strategy === '소신·상향' || ev.strategy === '도전'; }).length;
-      var sub3 = 8;
-      if (!hasAnyScore) {
-        sub3 = 12;
-      } else {
-        if (safeCnt >= 1) sub3 += 7;
-        if (fitCnt >= 1) sub3 += 5;
-        if (safeCnt === 0 && reachCnt === pickedItems.length) sub3 = 6;
-      }
-      sub3 = Math.min(20, sub3);
-
-      // 4) 선택과목 가산점 활용 (15점 만점)
-      var bonusUnivCnt = pickedItems.filter(function(ev) { return ev.matchedBonus.length > 0; }).length;
-      var sub4 = Math.round((bonusUnivCnt / pickedItems.length) * 15);
-      if (bonusUnivCnt >= 1 && sub4 < 8) sub4 = 8;
-
-      var total = Math.min(100, sub1 + sub2 + sub3 + sub4);
-
-      var gradeText = 'C등급 (보완 필요)';
-      var gradeClass = 'inline-block mt-0.5 px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[11px] font-extrabold';
-      if (total >= 90) {
-        gradeText = 'S등급 (최우수 전략)';
-        gradeClass = 'inline-block mt-0.5 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-extrabold';
-      } else if (total >= 80) {
-        gradeText = 'A등급 (우수 조합)';
-        gradeClass = 'inline-block mt-0.5 px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[11px] font-extrabold';
-      } else if (total >= 65) {
-        gradeText = 'B등급 (양호 · 미세조정)';
-        gradeClass = 'inline-block mt-0.5 px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-extrabold';
-      }
-
-      totalEl.textContent = String(total);
-      badgeEl.textContent = gradeText;
-      badgeEl.className = gradeClass;
-      barEl.style.width = total + '%';
-
-      setSubScoreUI(1, sub1, 40);
-      setSubScoreUI(2, sub2, 25);
-      setSubScoreUI(3, sub3, 20);
-      setSubScoreUI(4, sub4, 15);
-
-      var tips = [];
-      if (!hasAnyScore) {
-        tips.push('현재 성적이 0으로 미입력 상태이므로, 위에서 실제 수능·내신 등급을 입력하면 더 정밀하게 판정됩니다.');
-      } else {
-        if (safeCnt === 0) tips.push('안정 카드가 0장입니다. 1개 군에는 [안정] 대학을 배치해 합격 안전판을 확보하는 것이 좋습니다.');
-        else tips.push('안정(' + safeCnt + ')·적정(' + fitCnt + ')·소신/도전(' + reachCnt + ') 비율이 잡혀 있습니다.');
-      }
-
-      if (duplicateGuns > 0) {
-        tips.push('같은 모집군에 중복 담은 대학이 ' + duplicateGuns + '건 있습니다. 정시는 가·나·다군 각 1개교씩 지원해야 합니다.');
-      } else if (distinctGuns < 3) {
-        var missingGuns = GUNS_ORDER.filter(function(g) { return !gunMap[g]; });
-        tips.push('현재 ' + distinctGuns + '개 군만 선택되었습니다(' + missingGuns.join(', ') + ' 추가 추천).');
-      } else {
-        tips.push('가·나·다 3개 군이 중복 없이 깔끔하게 분산 배치되었습니다.');
-      }
-
-      if (bonusUnivCnt > 0) {
-        tips.push('선택과목 가산점이 적용되는 대학이 ' + bonusUnivCnt + '개교 포함되어 유리합니다.');
-      }
-
-      var commentText = tips.join(' ');
-      feedbackEl.textContent = commentText;
-      latestAiEval = { total: total, gradeText: gradeText, comment: commentText };
-    }
-
-    function setSubScoreUI(idx, val, maxVal) {
-      document.getElementById('ai-sub' + idx + '-val').textContent = val + ' / ' + maxVal;
-      var pct = Math.round((val / maxVal) * 100);
-      document.getElementById('ai-sub' + idx + '-bar').style.width = pct + '%';
-    }
-
-    function openUnivModal(univId) {
-      var ev = evaluatedCache.find(function(x) { return x.u.id === univId; });
-      if (!ev) return;
-      state.modalUnivId = univId;
-      var u = ev.u;
-      var sunInfo = computeSuneungAvg();
-      var gpaInfo = computeGpaAvg();
-
-      document.getElementById('modal-strategy-badge').textContent = ev.strategy;
-      document.getElementById('modal-region-badge').textContent = u.region;
-      document.getElementById('modal-gun-badge').textContent = u.gun;
-      document.getElementById('modal-univ-title').textContent = u.univ;
-      document.getElementById('modal-major-subtitle').textContent = u.majors + ' (' + u.note + ')';
-
-      document.getElementById('modal-recruit-total').textContent = '총 ' + u.recruitTotal + '명 선발';
-      document.getElementById('modal-recruit-gun').textContent = u.gun + ' 배정 참고 인원: 약 ' + u.recruitGun + '명';
-
-      document.getElementById('modal-selected-subjects').textContent =
-        '정시: ' + state.suneungChoice.kor + '·' + state.suneungChoice.math + '·' + state.suneungChoice.tam1 + '/' + state.suneungChoice.tam2 +
-        ' / 내신: 사탐(' + state.gpaChoice.satan + ')·과탐(' + state.gpaChoice.gwatan + ')';
-      document.getElementById('modal-score-compare').textContent =
-        '수능 ' + sunInfo.avg.toFixed(2) + ' (기준 ' + u.cutSuneung.toFixed(2) + ') · 내신 ' + gpaInfo.avg.toFixed(2) + ' (기준 ' + u.cutGpa.toFixed(2) + ')';
-
-      var bonusBadge = document.getElementById('modal-this-univ-bonus-badge');
-      var bonusDetail = document.getElementById('modal-this-univ-bonus-detail');
-      if (ev.matchedBonus.length > 0) {
-        bonusBadge.textContent = '가산점 적용 (' + ev.matchedBonus.join(', ') + ')';
-        bonusDetail.textContent = u.univ + '에서 선택하신 [' + ev.matchedBonus.join(', ') + '] 과목이 가산/우대 대상에 포함됩니다. 기준: ' + u.bonusRule;
-      } else {
-        bonusBadge.textContent = '직접 가산 미적용';
-        bonusDetail.textContent = u.bonusRule + ' (현재 선택과목과 직접 매칭되는 가산 항목은 없으며, 전형별 반영 기준을 확인하세요.)';
-      }
-
-      var bonusListEl = document.getElementById('modal-bonus-univ-list');
-      bonusListEl.innerHTML = '';
-      var bonusUnivs = evaluatedCache.filter(function(item) { return item.matchedBonus.length > 0; });
-      if (bonusUnivs.length === 0) {
-        bonusListEl.innerHTML = '<span class="text-xs text-slate-500">선택과목에 해당하는 가산점 대학이 없습니다.</span>';
-      } else {
-        bonusUnivs.forEach(function(item) {
-          var chip = document.createElement('button');
-          chip.type = 'button';
-          chip.onclick = function() { openUnivModal(item.u.id); };
-          chip.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer transition ' +
-            (item.u.id === u.id
-              ? 'bg-violet-700 text-white'
-              : 'bg-white border border-violet-200 text-violet-900 hover:bg-violet-100');
-          chip.textContent = item.u.univ + ' (' + item.u.gun + ' · ' + item.matchedBonus.slice(0, 2).join(',') + ')';
-          bonusListEl.appendChild(chip);
-        });
-      }
-
-      document.getElementById('modal-comp-2024').textContent = u.comp3[0].toFixed(1) + ' : 1';
-      document.getElementById('modal-comp-2025').textContent = u.comp3[1].toFixed(1) + ' : 1';
-      document.getElementById('modal-comp-2026').textContent = u.comp3[2].toFixed(1) + ' : 1';
-
-      var diffComp = u.comp3[2] - u.comp3[0];
-      document.getElementById('modal-comp-trend-tag').textContent =
-        diffComp > 0 ? ('3년간 +' + diffComp.toFixed(1) + ' 상승') : ('3년간 ' + diffComp.toFixed(1) + ' 변동');
-      document.getElementById('modal-comp-note').textContent = u.compNote;
-
-      var docsUl = document.getElementById('modal-required-docs');
-      docsUl.innerHTML = '';
-      u.reqDocs.forEach(function(doc) {
-        var li = document.createElement('li');
-        li.textContent = doc;
-        docsUl.appendChild(li);
-      });
-
-      var inPort = state.portfolio.indexOf(u.id) !== -1;
-      var pBtn = document.getElementById('modal-portfolio-btn');
-      pBtn.textContent = inPort ? '★ 포트폴리오에 담김 (해제)' : '☆ 포트폴리오에 담기';
-      pBtn.className = inPort
-        ? 'px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-950 text-xs font-extrabold transition cursor-pointer'
-        : 'px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition cursor-pointer';
-
-      document.getElementById('univ-detail-modal').classList.remove('hidden');
-    }
-
-    function closeUnivModal() {
-      document.getElementById('univ-detail-modal').classList.add('hidden');
-      state.modalUnivId = null;
-    }
-
-    function togglePortfolioFromModal() {
-      if (!state.modalUnivId) return;
-      togglePortfolio(state.modalUnivId);
-      openUnivModal(state.modalUnivId);
-    }
-
-    function togglePortfolio(id) {
-      var idx = state.portfolio.indexOf(id);
-      if (idx !== -1) state.portfolio.splice(idx, 1);
-      else state.portfolio.push(id);
-      recalculateAll();
-    }
-
-    function clearPortfolio() {
-      state.portfolio = [];
-      recalculateAll();
-    }
-
-    function renderPortfolio() {
-      document.getElementById('portfolio-count').textContent = state.portfolio.length;
-      var list = document.getElementById('portfolio-list');
-
-      if (state.portfolio.length === 0) {
-        list.innerHTML =
-          '<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-center space-y-1 my-3">' +
-            '<p class="text-xs font-bold text-slate-300">아직 담은 대학이 없습니다.</p>' +
-            '<p class="text-[11px] text-slate-500">대학 카드의 [☆ 담기]를 누르면 아래 AI 100점 평가 창도 함께 갱신됩니다.</p>' +
-          '</div>';
-        return;
-      }
-
-      list.innerHTML = '';
-      state.portfolio.forEach(function(id) {
-        var ev = evaluatedCache.find(function(x) { return x.u.id === id; });
-        if (!ev) return;
-        var u = ev.u;
-        var row = document.createElement('div');
-        row.className = 'rounded-2xl bg-slate-800/90 border border-slate-700/80 px-3.5 py-2.5 flex items-center justify-between gap-2';
-        row.innerHTML =
-          '<div class="min-w-0 cursor-pointer" onclick="openUnivModal(\'' + u.id + '\')">' +
-            '<div class="flex items-center gap-1.5">' +
-              '<span class="text-[11px] font-black text-amber-400">' + u.region + '·' + u.gun + '</span>' +
-              '<span class="text-xs font-extrabold text-white truncate">' + u.univ + '</span>' +
+      SERVICES.forEach(function(svc) {
+        var card = document.createElement('div');
+        card.className = 'rounded-3xl bg-white border border-slate-200 hover:border-indigo-300 p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between space-y-5';
+        card.innerHTML =
+          '<div class="space-y-3">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ' + svc.badgeClass + '">' + svc.badge + '</span>' +
+              '<span class="text-[11px] font-bold text-slate-400">' + svc.num + '</span>' +
             '</div>' +
-            '<p class="text-[11px] text-slate-400 truncate">[' + ev.strategy + '] 올해 ' + u.recruitTotal + '명 · 최근 ' + u.comp3[2].toFixed(1) + ':1</p>' +
+            '<h3 class="text-lg font-black text-slate-900">' + svc.title + '</h3>' +
+            '<p class="text-xs text-slate-600 leading-relaxed">' + svc.desc + '</p>' +
+            '<p class="text-[11px] font-bold ' + svc.dotClass + ' pt-1">● ' + svc.url + '</p>' +
           '</div>' +
-          '<button type="button" onclick="togglePortfolio(\'' + u.id + '\')" class="text-xs text-slate-400 hover:text-rose-400 font-bold cursor-pointer shrink-0">삭제</button>';
-        list.appendChild(row);
+          '<button type="button" onclick="openServiceModal(\'' + svc.id + '\')" class="w-full py-3 rounded-2xl text-xs sm:text-sm font-extrabold transition cursor-pointer shadow-2xs ' + svc.btnClass + '">' +
+            '🔒 ' + svc.btnLabel +
+          '</button>';
+        grid.appendChild(card);
       });
     }
 
-    function copyPortfolioText() {
-      if (state.portfolio.length === 0) {
-        alert('먼저 대학 카드에서 [☆ 담기]로 대학을 담아주세요.');
-        return;
-      }
-      var lines = [
-        '[수능애 지원 포트폴리오 & AI 100점 평가 리포트]',
-        document.getElementById('portfolio-subline').textContent,
-        'AI 종합 평가 점수: ' + latestAiEval.total + ' / 100점 (' + latestAiEval.gradeText + ')',
-        'AI 진단: ' + latestAiEval.comment,
-        ''
-      ];
-      state.portfolio.forEach(function(id, i) {
-        var ev = evaluatedCache.find(function(x) { return x.u.id === id; });
-        if (!ev) return;
-        var u = ev.u;
-        lines.push((i + 1) + '. [' + u.region + ' · ' + u.gun + '] ' + u.univ + ' (' + ev.strategy + ')');
-        lines.push('   - 올해 뽑는 인원: 총 ' + u.recruitTotal + '명 (' + u.gun + ' 약 ' + u.recruitGun + '명)');
-        lines.push('   - 최근 3년 경쟁률: ' + u.comp3[0] + ':1 → ' + u.comp3[1] + ':1 → ' + u.comp3[2] + ':1');
-      });
-      var text = lines.join('\n');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function() {
-          alert('포트폴리오 및 AI 100점 평가 요약이 복사되었습니다.');
-        });
+    function openServiceModal(id) {
+      var svc = SERVICES.find(function(x) { return x.id === id; });
+      if (!svc) return;
+      activeServiceId = id;
+      document.getElementById('pw-modal-tag').textContent = svc.badge;
+      document.getElementById('pw-modal-title').textContent = svc.title;
+      document.getElementById('pw-modal-url').textContent = svc.url;
+      document.getElementById('pw-modal-input').value = '';
+      document.getElementById('pw-modal-error').classList.add('hidden');
+      document.getElementById('pw-modal').classList.remove('hidden');
+      setTimeout(function() { document.getElementById('pw-modal-input').focus(); }, 50);
+    }
+
+    function closeServiceModal() {
+      document.getElementById('pw-modal').classList.add('hidden');
+      activeServiceId = null;
+    }
+
+    function submitServicePw() {
+      var svc = SERVICES.find(function(x) { return x.id === activeServiceId; });
+      if (!svc) return;
+      var val = document.getElementById('pw-modal-input').value;
+      if (val === svc.pw) {
+        var targetUrl = svc.url;
+        closeServiceModal();
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
       } else {
-        prompt('아래 내용을 복사해 사용하세요:', text);
+        document.getElementById('pw-modal-error').classList.remove('hidden');
+        document.getElementById('pw-modal-input').value = '';
+        document.getElementById('pw-modal-input').focus();
       }
+    }
+
+    function openAdminLoginModal() {
+      document.getElementById('admin-pw-input').value = '';
+      document.getElementById('admin-pw-error').classList.add('hidden');
+      document.getElementById('admin-login-modal').classList.remove('hidden');
+      setTimeout(function() { document.getElementById('admin-pw-input').focus(); }, 50);
+    }
+
+    function closeAdminLoginModal() {
+      document.getElementById('admin-login-modal').classList.add('hidden');
+    }
+
+    function submitAdminLogin() {
+      var val = document.getElementById('admin-pw-input').value;
+      if (val === ADMIN_PW) {
+        closeAdminLoginModal();
+        openAdminEditModal();
+      } else {
+        document.getElementById('admin-pw-error').classList.remove('hidden');
+        document.getElementById('admin-pw-input').value = '';
+        document.getElementById('admin-pw-input').focus();
+      }
+    }
+
+    function openAdminEditModal() {
+      var box = document.getElementById('admin-pw-list');
+      box.innerHTML = '';
+      document.getElementById('admin-save-msg').classList.add('hidden');
+
+      SERVICES.forEach(function(svc) {
+        var row = document.createElement('div');
+        row.className = 'rounded-2xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-3';
+        row.innerHTML =
+          '<div class="min-w-0">' +
+            '<p class="text-xs font-black text-slate-900 truncate">' + svc.title + '</p>' +
+            '<p class="text-[10px] text-slate-400 truncate">' + svc.url + '</p>' +
+          '</div>' +
+          '<input data-svc-id="' + svc.id + '" type="text" value="' + svc.pw + '" class="w-32 rounded-xl border border-slate-300 focus:border-indigo-600 focus:outline-none bg-white px-3 py-1.5 text-xs font-extrabold text-slate-900 text-center" />';
+        box.appendChild(row);
+      });
+
+      document.getElementById('admin-edit-modal').classList.remove('hidden');
+    }
+
+    function closeAdminEditModal() {
+      document.getElementById('admin-edit-modal').classList.add('hidden');
+    }
+
+    function saveServicePws() {
+      var inputs = document.querySelectorAll('#admin-pw-list input[data-svc-id]');
+      var pwMap = {};
+      inputs.forEach(function(inp) {
+        var id = inp.getAttribute('data-svc-id');
+        var newPw = inp.value.trim();
+        var svc = SERVICES.find(function(x) { return x.id === id; });
+        if (svc && newPw.length > 0) {
+          svc.pw = newPw;
+          pwMap[id] = newPw;
+        }
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(pwMap));
+      } catch (e) {}
+      document.getElementById('admin-save-msg').classList.remove('hidden');
+    }
+
+    function resetDefaultServicePws() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      SERVICES = loadServices();
+      openAdminEditModal();
     }
 
     document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') closeUnivModal();
+      if (e.key === 'Escape') {
+        closeServiceModal();
+        closeAdminLoginModal();
+        closeAdminEditModal();
+      }
     });
 
-    renderSuneungGrid();
-    renderGpaSubjectGrid();
-    recalculateAll();
+    renderServiceCards();
   </script>
 </body>
 </html>
