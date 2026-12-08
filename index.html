@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>수능애 정시·과목별내신 대학분석기 · 지역별 & 가·나·다군 추천</title>
+  <title>수능애 정시·과목별내신 대학분석기 · 선택과목 세분화 & 가산점 대학 팝업</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
@@ -27,8 +27,8 @@
           정시
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">수능 · 과목별 내신 통합 대학 추천기</h1>
-          <p class="text-[11px] text-slate-500">수능 + 과목별(국·수·영·사탐·과탐) 내신 입력 → 지역별·가/나/다군 합격 가능 대학 추천</p>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">정시(화작/언매·미적/확통/기하·사탐/과탐) &amp; 내신 선택과목 분석기</h1>
+          <p class="text-[11px] text-slate-500">선택과목 가산점 반영 · 지역별/가나다군 추천 · 대학 클릭 시 3년 경쟁률·모집인원·가산점 대학 팝업</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -43,7 +43,7 @@
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-    <!-- 1. 수능 점수(등급) + 과목별 학교내신등급 입력 패널 -->
+    <!-- ==================== 1. 정시(수능) 선택과목 & 등급 + 과목별 학교내신등급 입력 ==================== -->
     <section class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5 no-print">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
@@ -53,57 +53,62 @@
           </div>
 
           <select id="calc-mode" onchange="recalculateAll()" class="rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-extrabold text-slate-800">
-            <option value="weighted">계열 가중 평균 (추천 · 정밀)</option>
+            <option value="weighted">계열·선택과목 가산 반영 (추천)</option>
             <option value="simple">단순 평균 등급</option>
           </select>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-bold text-slate-400 mr-1">수능·내신 빠른 입력:</span>
+          <span class="text-xs font-bold text-slate-400 mr-1">빠른 입력:</span>
           <button type="button" onclick="applyPreset([1,1,1,1,1,1], 1.40)" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-xs font-bold text-slate-700 cursor-pointer">최상위(1.2)</button>
           <button type="button" onclick="applyPreset([2,2,2,2,2,1], 2.10)" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-xs font-bold text-slate-700 cursor-pointer">상위권(2.0)</button>
           <button type="button" onclick="applyPreset([3,3,3,3,3,2], 2.90)" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-xs font-bold text-slate-700 cursor-pointer">중상위(3.0)</button>
           <button type="button" onclick="applyPreset([4,4,4,4,4,3], 3.80)" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-xs font-bold text-slate-700 cursor-pointer">중위권(4.0)</button>
-          <button type="button" onclick="applyPreset([5,5,5,5,5,4], 4.60)" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-xs font-bold text-slate-700 cursor-pointer">중하위(5.0)</button>
         </div>
       </div>
 
-      <!-- 수능 6개 영역 등급 선택 -->
-      <div id="suneung-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      <!-- 정시(수능) 선택과목 + 1~9등급 선택 그리드 -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-extrabold">정시(수능) 선택과목 및 등급 입력</span>
+          <span id="suneung-bonus-summary" class="text-xs font-extrabold text-indigo-700">선택과목 가산 반영 중</span>
+        </div>
+        <div id="suneung-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 items-start"></div>
+      </div>
 
-      <!-- 과목별 학교내신등급 입력 영역 -->
+      <!-- 과목별 학교내신등급 입력 (사탐선택 / 과탐선택 버튼 포함) -->
       <div class="pt-4 border-t border-slate-100 bg-emerald-50/40 rounded-2xl p-4 border border-emerald-100 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">과목별 학교내신등급 입력 (9등급제)</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">과목별 학교내신등급 입력 (사탐선택 · 과탐선택)</span>
             <span id="gpa-avg-pill" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-xs font-black text-emerald-700">
               내신 평균: 2.30등급
             </span>
           </div>
           <div class="flex items-center gap-2">
-            <span class="text-xs text-slate-500 font-bold">대학 카드 클릭 시 3년 경쟁률 &amp; 올해 모집인원 팝업</span>
+            <span class="text-xs text-slate-500 font-bold">대학 카드 클릭 시 가산점 대학·3년 경쟁률·모집인원 팝업</span>
             <button type="button" onclick="resetAllGpa()" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-600 cursor-pointer">
               내신 0 초기화
             </button>
           </div>
         </div>
 
-        <div id="gpa-subject-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        <div id="gpa-subject-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-start"></div>
       </div>
     </section>
 
-    <!-- 2. 종합 등급 & 가·나·다군 가능 대학 요약 -->
+    <!-- ==================== 2. 종합 지표 & 가·나·다군 요약 ==================== -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 no-print">
       <div class="rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 shadow-md space-y-1.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-blue-100">수능 · 내신 종합 지표</span>
+          <span class="text-xs font-bold text-blue-100">가산 반영 종합 등급</span>
           <span id="track-badge" class="px-2 py-0.5 rounded-lg bg-white/15 text-[11px] font-extrabold">인문계 기준</span>
         </div>
         <div class="flex items-baseline gap-1.5">
           <span id="combined-grade-display" class="text-3xl font-black tabular-nums">2.06</span>
           <span class="text-sm font-extrabold">등급</span>
         </div>
-        <p id="combined-sub-desc" class="text-[11px] text-blue-100">수능 2.06등급 · 내신 평균 2.30등급</p>
+        <p id="combined-sub-desc" class="text-[11px] text-blue-100">수능 2.06 · 내신 2.30</p>
       </div>
 
       <div class="rounded-3xl bg-white border border-slate-200 p-5 shadow-xs space-y-2">
@@ -116,7 +121,7 @@
       </div>
 
       <div class="rounded-3xl bg-white border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
-        <p class="text-xs font-extrabold text-indigo-600">● 가군 가능</p>
+        <p class="text-xs font-extrabold text-indigo-600">● 가군 추천</p>
         <div class="flex items-baseline gap-1">
           <span id="cnt-ga" class="text-3xl font-black text-slate-900 tabular-nums">0</span>
           <span class="text-xs font-bold text-slate-500">개교</span>
@@ -124,7 +129,7 @@
       </div>
 
       <div class="rounded-3xl bg-white border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
-        <p class="text-xs font-extrabold text-emerald-600">● 나군 가능</p>
+        <p class="text-xs font-extrabold text-emerald-600">● 나군 추천</p>
         <div class="flex items-baseline gap-1">
           <span id="cnt-na" class="text-3xl font-black text-slate-900 tabular-nums">0</span>
           <span class="text-xs font-bold text-slate-500">개교</span>
@@ -132,7 +137,7 @@
       </div>
 
       <div class="rounded-3xl bg-white border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
-        <p class="text-xs font-extrabold text-amber-500">● 다군 가능</p>
+        <p class="text-xs font-extrabold text-amber-500">● 다군 추천</p>
         <div class="flex items-baseline gap-1">
           <span id="cnt-da" class="text-3xl font-black text-slate-900 tabular-nums">0</span>
           <span class="text-xs font-bold text-slate-500">개교</span>
@@ -140,7 +145,7 @@
       </div>
     </section>
 
-    <!-- 3. 지역별 & 가·나·다군 구분 추천 영역 + 우측 포트폴리오 -->
+    <!-- ==================== 3. 지역별 & 가·나·다군 구분 추천 + 포트폴리오 ==================== -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div class="lg:col-span-8 space-y-5 no-print">
         <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
@@ -163,7 +168,7 @@
             </select>
           </div>
           <p id="total-matched-label" class="text-xs font-extrabold text-slate-500">
-            지역별로 가군·나군·다군이 나뉘어 추천됩니다. 대학 카드를 클릭하면 3년 경쟁률과 올해 모집인원이 팝업으로 뜹니다.
+            지역별·가나다군별로 추천됩니다. 대학 카드를 클릭하면 가산점 있는 대학 목록, 최근 3년 경쟁률, 올해 모집인원이 팝업으로 뜹니다.
           </p>
         </div>
 
@@ -178,7 +183,7 @@
               <h2 class="text-base sm:text-lg font-extrabold">★ 나만의 지원 포트폴리오</h2>
               <span id="portfolio-count" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black">0</span>
             </div>
-            <p id="portfolio-subline" class="text-[11px] text-slate-400 mt-0.5">수능 2.06등급 · 내신 2.30등급</p>
+            <p id="portfolio-subline" class="text-[11px] text-slate-400 mt-0.5">수능 2.06 · 내신 2.30</p>
           </div>
           <button type="button" onclick="clearPortfolio()" class="text-[11px] text-slate-400 hover:text-white underline cursor-pointer no-print">초기화</button>
         </div>
@@ -197,7 +202,7 @@
     </section>
   </main>
 
-  <!-- ==================== 대학 클릭 팝업: 최근 3년치 경쟁률 & 올해 뽑는 인원수 ==================== -->
+  <!-- ==================== 대학 클릭 팝업: 3년 경쟁률 · 올해 모집인원 · 선택과목 가산점 & 가산점 대학 ==================== -->
   <div id="univ-detail-modal" onclick="if(event.target===this) closeUnivModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 sm:p-7 space-y-5 relative">
       <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
@@ -215,6 +220,7 @@
         </button>
       </div>
 
+      <!-- 올해 모집인원 & 내 선택과목/성적 -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-4 space-y-1">
           <p class="font-extrabold text-indigo-950">👥 올해 뽑는 인원수 (모집정원)</p>
@@ -222,12 +228,26 @@
           <p id="modal-recruit-gun" class="text-[11px] font-bold text-slate-700">해당 군 선발 인원: -</p>
         </div>
         <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 space-y-1">
-          <p class="font-extrabold text-emerald-950">📌 내 수능 · 과목별 내신 vs 기준</p>
-          <p id="modal-suneung-compare" class="text-xs font-black text-blue-700">-</p>
-          <p id="modal-gpa-compare" class="text-xs font-black text-emerald-700">-</p>
+          <p class="font-extrabold text-emerald-950">📌 내 선택과목 &amp; 성적 요약</p>
+          <p id="modal-selected-subjects" class="text-[11px] font-black text-slate-900">-</p>
+          <p id="modal-score-compare" class="text-xs font-black text-blue-700">-</p>
         </div>
       </div>
 
+      <!-- 선택한 사탐/과탐/국어/수학 과목 기준 가산점 안내 & 가산점 있는 대학 목록 -->
+      <div class="rounded-2xl bg-violet-50/80 border border-violet-200 p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-sm font-extrabold text-violet-950">✨ 선택과목 가산점 적용 대학 (현재 선택과목 기준)</h4>
+          <span id="modal-this-univ-bonus-badge" class="px-2.5 py-0.5 rounded-lg bg-violet-600 text-white text-[11px] font-extrabold">가산점 확인</span>
+        </div>
+        <p id="modal-this-univ-bonus-detail" class="text-xs text-slate-800 leading-relaxed font-medium"></p>
+        <div class="pt-1">
+          <p class="text-[11px] font-extrabold text-violet-900 mb-1.5">현재 선택하신 과목으로 가산점이 적용되는 대학 목록:</p>
+          <div id="modal-bonus-univ-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- 최근 3년치 경쟁률(2024·2025·2026) -->
       <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h4 class="text-sm font-extrabold text-slate-900">📊 최근 3년치 경쟁률 추이 (2024 → 2025 → 2026학년도)</h4>
@@ -251,6 +271,7 @@
         <p id="modal-comp-note" class="text-xs text-slate-600 leading-relaxed"></p>
       </div>
 
+      <!-- 지원 필요 자료 -->
       <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 space-y-2">
         <h4 class="text-sm font-extrabold text-amber-950">📁 지원 시 필요한 자료 및 체크사항</h4>
         <ul id="modal-required-docs" class="space-y-1.5 text-xs text-slate-800 leading-relaxed list-disc pl-4"></ul>
@@ -268,73 +289,104 @@
   </div>
 
   <script>
-    // 나중에 5등급제 전환 시 이 상수만 9 -> 5로 변경하면 전체 적용됩니다.
+    // 나중에 5등급제 전환 시 이 상수만 9 -> 5로 변경하면 됩니다.
     var MAX_GPA_GRADE = 9;
 
     var REGIONS_ORDER = ['서울', '경기·인천', '전북·광주·전남', '대전·충청', '대구·부산·영남', '강원·제주'];
     var GUNS_ORDER = ['가군', '나군', '다군'];
 
-    // 과목별 학교내신등급 목록 (국어·수학·영어·사탐·과탐 분리)
-    var GPA_SUBJECTS = [
-      { key: 'kor', label: '국어 내신' },
-      { key: 'math', label: '수학 내신' },
-      { key: 'eng', label: '영어 내신' },
-      { key: 'satan', label: '사탐 내신' },
-      { key: 'gwatan', label: '과탐 내신' }
-    ];
+    // 사탐 / 과탐 선택 과목 풀
+    var SATAN_OPTIONS = ['생윤', '윤사', '한지', '세계지리', '동아시아', '세계사', '정치와법', '경제', '사회문화'];
+    var GWATAN_OPTIONS = ['물리학1', '물리학2', '화학1', '화학2', '생물1', '생물2', '지구과학1', '지구과학2'];
 
-    var UNIVERSITIES = [
-      { id: 'korea_ga', univ: '고려대학교', region: '서울', gun: '가군', majors: '경영·정경·미디어·컴퓨터·반도체', note: '영어 감점 폭 적고 국·수·탐 중심 반영', cutSuneung: 1.55, cutGpa: 1.55, recruitTotal: 1620, recruitGun: 940, comp3: [4.2, 4.5, 4.7], compNote: '최근 3년간 4.2:1 → 4.7:1 상승세. 가군 주력 모집단위 경쟁 치열.', reqDocs: ['수능 성적통지표', '학교생활기록부(교과이수·추천/종합 대비)', '탐구 선택과목 및 영어·한국사 반영표'] },
-      { id: 'yonsei_ga', univ: '연세대학교', region: '서울', gun: '가군', majors: '상경·언론홍보·전기전자·AI·시스템반도체', note: '영어 등급 간 점수 차이 큼', cutSuneung: 1.52, cutGpa: 1.50, recruitTotal: 1580, recruitGun: 920, comp3: [4.1, 4.4, 4.6], compNote: '최근 3개년 4점대 중반 유지. 영어 등급별 점수 격차 확인 필수.', reqDocs: ['수능 성적통지표', '영어 등급별 환산점수표', '학교생활기록부(학종/추천 병행 시)'] },
-      { id: 'skku_ga', univ: '성균관대학교', region: '서울', gun: '가군', majors: '글로벌경영·소프트웨어·반도체시스템', note: '가/나군 분할모집, 탐구 2과목 반영 비율 높음', cutSuneung: 1.78, cutGpa: 1.75, recruitTotal: 1540, recruitGun: 780, comp3: [4.8, 5.1, 5.3], compNote: '최근 3년 5:1 안팎 유지, 반도체·SW 계열 선호 강세.', reqDocs: ['수능 성적통지표', '계열별 탐구 반영·가산점 기준표', '학교생활기록부'] },
-      { id: 'dongguk_ga', univ: '동국대학교', region: '서울', gun: '가군', majors: '경찰행정학부·경영·미디어·AI소프트웨어', note: '경찰행정학부 대표 대학', cutSuneung: 2.35, cutGpa: 2.30, recruitTotal: 1290, recruitGun: 650, comp3: [5.6, 5.9, 6.2], compNote: '경찰행정·상경·미디어 중심 최근 3년 5.6:1 → 6.2:1 상승.', reqDocs: ['수능 성적통지표', '학교생활기록부', '경찰·법·사회 관련 탐구 기록'] },
-      { id: 'cau_na', univ: '중앙대학교', region: '서울', gun: '나군', majors: '경영경제·미디어커뮤니케이션·소프트웨어·심리', note: '나군 주요 모집단위 및 분할모집 운영', cutSuneung: 2.02, cutGpa: 2.00, recruitTotal: 1920, recruitGun: 860, comp3: [5.4, 5.8, 6.1], compNote: '최근 3년 5~6:1 수준 유지, 충원합격 폭 확인 필요.', reqDocs: ['수능 성적통지표', '탐구 변환표준점수 기준표', '학교생활기록부'] },
-      { id: 'khu_na', univ: '경희대학교', region: '서울', gun: '나군', majors: '경영·호텔관광·정보디스플레이·간호·한의예', note: '서울·국제캠퍼스 계열별 반영비율 상이', cutSuneung: 2.08, cutGpa: 2.05, recruitTotal: 2050, recruitGun: 980, comp3: [5.0, 5.3, 5.5], compNote: '최근 3년 5점대 초중반 경쟁률 유지.', reqDocs: ['수능 성적통지표', '캠퍼스·계열별 반영비율표', '학교생활기록부'] },
-      { id: 'konkuk_na', univ: '건국대학교', region: '서울', gun: '나군', majors: '경영·부동산·스마트운행체·컴퓨터·수의예', note: '가/나/다군 분할모집 운영', cutSuneung: 2.28, cutGpa: 2.25, recruitTotal: 1360, recruitGun: 690, comp3: [5.8, 6.1, 6.4], compNote: '최근 3년 수험생 선호도 상승으로 6:1 안팎 유지.', reqDocs: ['수능 성적통지표', '영역별 반영비율표', '학교생활기록부'] },
-      { id: 'cau_da', univ: '중앙대학교(다군)', region: '서울', gun: '다군', majors: '소프트웨어·경영·창의ICT·다군 모집단위', note: '다군 경쟁률 높고 충원율 변동 확인 필요', cutSuneung: 1.92, cutGpa: 1.90, recruitTotal: 1920, recruitGun: 340, comp3: [12.4, 13.8, 15.2], compNote: '다군 특성상 경쟁률이 12~15:1대로 높고 충원합격이 활발함.', reqDocs: ['수능 성적통지표', '다군 모집단위별 반영비율 확인표', '전년도 충원합격 순위 참고자료'] },
-
-      { id: 'inha_ga', univ: '인하대학교', region: '경기·인천', gun: '가군', majors: '기계·전자·물류·컴퓨터·간호·의예', note: '인천 소재, 공학·물류·보건 계열 강세', cutSuneung: 2.85, cutGpa: 2.65, recruitTotal: 1320, recruitGun: 610, comp3: [5.1, 5.4, 5.7], compNote: '최근 3년 5점대 중반 경쟁률 유지.', reqDocs: ['수능 성적통지표', '계열별 반영비율표', '학교생활기록부'] },
-      { id: 'ajou_na', univ: '아주대학교', region: '경기·인천', gun: '나군', majors: '소프트웨어·전자·기계·경영·간호·의예', note: '경기 수원 소재, 공학·SW·의약 계열 강점', cutSuneung: 2.80, cutGpa: 2.60, recruitTotal: 1180, recruitGun: 540, comp3: [5.3, 5.6, 5.9], compNote: '최근 3년 공학·SW 중심 5:1 후반대 경쟁률 유지.', reqDocs: ['수능 성적통지표', '수학·탐구 가산점 확인표', '학교생활기록부'] },
-      { id: 'gachon_da', univ: '가천대학교', region: '경기·인천', gun: '다군', majors: '경찰안보·컴퓨터·간호·의예·약학·경영', note: '경기 성남 소재, 다군 대규모 선발', cutSuneung: 2.95, cutGpa: 2.90, recruitTotal: 1850, recruitGun: 790, comp3: [7.2, 7.6, 8.1], compNote: '다군 지원 집중으로 최근 3년 7~8:1대 경쟁률 기록.', reqDocs: ['수능 성적통지표', '우수영역 반영전형 비교표', '학교생활기록부'] },
-      { id: 'kyonggi_da', univ: '경기대학교', region: '경기·인천', gun: '다군', majors: '경찰행정·관광경영·컴퓨터·범죄교정심리', note: '경기 수원 소재, 경찰행정·관광 계열 강점', cutSuneung: 3.15, cutGpa: 3.05, recruitTotal: 1140, recruitGun: 520, comp3: [6.5, 6.9, 7.3], compNote: '경찰행정·범죄교정심리 중심 최근 3년 상승세.', reqDocs: ['수능 성적통지표', '탐구 1과목/2과목 반영 기준표', '학교생활기록부'] },
-
-      { id: 'jbnu_ga', univ: '전북대학교', region: '전북·광주·전남', gun: '가군', majors: '간호·공과·상경·의예·치의예·약학·수의예', note: '전북 전주 거점국립대, 지역인재·일반 운영', cutSuneung: 3.10, cutGpa: 2.70, recruitTotal: 1490, recruitGun: 720, comp3: [4.3, 4.6, 4.8], compNote: '전북권 거점국립대로 최근 3년 4점대 중후반 유지.', reqDocs: ['수능 성적통지표', '지역인재 자격 증빙서류(해당 시)', '학교생활기록부'] },
-      { id: 'jeonju_na', univ: '전주대학교', region: '전북·광주·전남', gun: '나군', majors: '경찰학과·소방안전·관광경영·물리치료·간호', note: '전북 전주 소재, 경찰학과 고시반 운영', cutSuneung: 4.30, cutGpa: 3.85, recruitTotal: 960, recruitGun: 460, comp3: [4.6, 5.0, 5.4], compNote: '전주 소재 경찰·보건 계열 중심 4.6:1 → 5.4:1 상승.', reqDocs: ['수능 성적통지표', '학교생활기록부', '진로·봉사·출결 확인서류'] },
-      { id: 'woosuk_da', univ: '우석대학교', region: '전북·광주·전남', gun: '다군', majors: '경찰행정·한의예·약학·간호·물리치료·체육', note: '전북 완주·전주권, 경찰행정 및 보건·한의약 운영', cutSuneung: 4.85, cutGpa: 4.45, recruitTotal: 780, recruitGun: 350, comp3: [4.1, 4.4, 4.7], compNote: '계열별 성적대 차이 큼, 최근 3년 4점대 경쟁률 유지.', reqDocs: ['수능 성적통지표', '학교생활기록부', '실기·면접 안내문(해당 학과)'] },
-      { id: 'wonkwang_na', univ: '원광대학교', region: '전북·광주·전남', gun: '나군', majors: '경찰행정·의예·치의예·한의예·약학·간호', note: '전북 익산 소재, 의치한약·경찰행정 운영', cutSuneung: 4.25, cutGpa: 3.80, recruitTotal: 1120, recruitGun: 530, comp3: [4.5, 4.8, 5.1], compNote: '최근 3년 4.5:1 → 5.1:1 추이.', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
-      { id: 'jnu_ga', univ: '전남대학교', region: '전북·광주·전남', gun: '가군', majors: '의예·치의예·약학·수의예·간호·공학·경영', note: '광주·여수 거점국립대', cutSuneung: 3.05, cutGpa: 2.65, recruitTotal: 1520, recruitGun: 740, comp3: [4.4, 4.7, 4.9], compNote: '최근 3년 4점대 후반 안정적 경쟁률 유지.', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
-
-      { id: 'cnu_ga', univ: '충남대학교', region: '대전·충청', gun: '가군', majors: '의예·약학·수의예·간호·컴퓨터·경영·공과', note: '대전 거점국립대', cutSuneung: 2.90, cutGpa: 2.65, recruitTotal: 1410, recruitGun: 680, comp3: [4.7, 5.0, 5.2], compNote: '최근 3년 5:1 안팎 경쟁률 유지.', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
-      { id: 'sch_na', univ: '순천향대학교', region: '대전·충청', gun: '나군', majors: '경찰행정·의예·간호·임상병리·AI빅데이터', note: '충남 아산 소재, 경찰행정·보건 강점', cutSuneung: 3.45, cutGpa: 3.15, recruitTotal: 1090, recruitGun: 510, comp3: [5.5, 5.9, 6.2], compNote: '경찰행정·보건 계열 중심 5~6:1대 경쟁률 기록.', reqDocs: ['수능 성적통지표', '학교생활기록부', '면접 준비자료(해당 전형)'] },
-      { id: 'konkuk_g_da', univ: '건국대학교(글로컬)', region: '대전·충청', gun: '다군', majors: '경찰학과·의예·간호·바이오·디자인', note: '충북 충주 소재', cutSuneung: 3.90, cutGpa: 3.55, recruitTotal: 890, recruitGun: 410, comp3: [5.2, 5.5, 5.8], compNote: '최근 3년 5점대 중후반 경쟁률 추이.', reqDocs: ['수능 성적통지표', '학교생활기록부', '계열별 반영 기준표'] },
-
-      { id: 'knu_ga', univ: '경북대학교', region: '대구·부산·영남', gun: '가군', majors: '의예·치의예·약학·수의예·간호·컴퓨터·전자', note: '대구 거점국립대', cutSuneung: 2.75, cutGpa: 2.45, recruitTotal: 1640, recruitGun: 790, comp3: [4.8, 5.1, 5.3], compNote: '최근 3년 5:1 수준 경쟁률 지속.', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
-      { id: 'pnu_ga', univ: '부산대학교', region: '대구·부산·영남', gun: '가군', majors: '의예·치의예·한의예·약학·기계공학·간호·경영', note: '부산 거점국립대', cutSuneung: 2.70, cutGpa: 2.40, recruitTotal: 1590, recruitGun: 760, comp3: [4.6, 4.9, 5.1], compNote: '최근 3년 4.6:1 → 5.1:1 안정적 흐름.', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
-      { id: 'kmu_na', univ: '계명대학교', region: '대구·부산·영남', gun: '나군', majors: '경찰행정·의예·약학·간호·경영·공과', note: '대구 소재', cutSuneung: 3.70, cutGpa: 3.35, recruitTotal: 1250, recruitGun: 580, comp3: [4.4, 4.7, 4.9], compNote: '최근 3년 4점대 후반 경쟁률 유지.', reqDocs: ['수능 성적통지표', '학교생활기록부', '계열별 반영표'] },
-      { id: 'dongui_da', univ: '동의대학교', region: '대구·부산·영남', gun: '다군', majors: '경찰행정·한의예·간호·물리치료·경영', note: '부산 소재', cutSuneung: 4.20, cutGpa: 3.85, recruitTotal: 980, recruitGun: 440, comp3: [4.2, 4.5, 4.8], compNote: '최근 3년 4점대 중후반 경쟁률 추이.', reqDocs: ['수능 성적통지표', '학교생활기록부', '계열별 반영표'] },
-
-      { id: 'knu_gangwon_ga', univ: '강원대학교', region: '강원·제주', gun: '가군', majors: '수의예·약학·간호·컴퓨터·경영·사범', note: '강원 춘천·삼척 거점국립대', cutSuneung: 3.35, cutGpa: 3.05, recruitTotal: 1340, recruitGun: 620, comp3: [4.3, 4.6, 4.8], compNote: '최근 3년 4점대 중후반 경쟁률 유지.', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
-      { id: 'jeju_na', univ: '제주대학교', region: '강원·제주', gun: '나군', majors: '의예·수의예·약학·간호·관광·경영', note: '제주 거점국립대', cutSuneung: 3.55, cutGpa: 3.25, recruitTotal: 870, recruitGun: 410, comp3: [4.1, 4.4, 4.6], compNote: '최근 3년 4점대 중반 경쟁률 유지.', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] }
-    ];
-
+    // 정시(수능) 과목 정의
     var SUNEUNG_SUBJECTS = [
-      { key: 'kor', label: '국어', weightHum: 0.30, weightNat: 0.25 },
-      { key: 'math', label: '수학', weightHum: 0.25, weightNat: 0.35 },
-      { key: 'eng', label: '영어', weightHum: 0.20, weightNat: 0.15 },
-      { key: 'tam1', label: '탐구 1', weightHum: 0.125, weightNat: 0.125 },
-      { key: 'tam2', label: '탐구 2', weightHum: 0.125, weightNat: 0.125 },
-      { key: 'hist', label: '한국사', weightHum: 0, weightNat: 0 }
+      { key: 'kor', label: '국어', choices: ['화작', '언매'], defaultChoice: '화작', weightHum: 0.30, weightNat: 0.25 },
+      { key: 'math', label: '수학', choices: ['미적', '확통', '기하'], defaultChoice: '미적', weightHum: 0.25, weightNat: 0.35 },
+      { key: 'eng', label: '영어', choices: [], defaultChoice: '', weightHum: 0.20, weightNat: 0.15 },
+      { key: 'tam1', label: '탐구 1', choices: SATAN_OPTIONS.concat(GWATAN_OPTIONS), defaultChoice: '생윤', weightHum: 0.125, weightNat: 0.125 },
+      { key: 'tam2', label: '탐구 2', choices: SATAN_OPTIONS.concat(GWATAN_OPTIONS), defaultChoice: '사회문화', weightHum: 0.125, weightNat: 0.125 },
+      { key: 'hist', label: '한국사', choices: [], defaultChoice: '', weightHum: 0, weightNat: 0 }
+    ];
+
+    // 과목별 학교내신등급 카드 정의 (사탐선택 / 과탐선택 버튼 포함)
+    var GPA_SUBJECTS = [
+      { key: 'kor', label: '국어 내신', pickType: 'none' },
+      { key: 'math', label: '수학 내신', pickType: 'none' },
+      { key: 'eng', label: '영어 내신', pickType: 'none' },
+      { key: 'satan', label: '사탐 내신', pickType: 'satan', btnLabel: '사탐선택', options: SATAN_OPTIONS, defaultPick: '생윤' },
+      { key: 'gwatan', label: '과탐 내신', pickType: 'gwatan', btnLabel: '과탐선택', options: GWATAN_OPTIONS, defaultPick: '생물1' }
+    ];
+
+    // 대학 마스터 (bonusSubjects: 가산점 주는 과목 키워드, bonusRule: 가산점 기준 설명)
+    var UNIVERSITIES = [
+      { id: 'korea_ga', univ: '고려대학교', region: '서울', gun: '가군', majors: '경영·정경·미디어·컴퓨터·반도체', note: '영어 감점 적고 국·수·탐 반영, 미적·기하·과탐 가산', cutSuneung: 1.55, cutGpa: 1.55, recruitTotal: 1620, recruitGun: 940, comp3: [4.2, 4.5, 4.7], compNote: '최근 3년간 4.2:1 → 4.7:1 상승세.', bonusSubjects: ['미적', '기하', '언매', '물리학1', '물리학2', '화학1', '화학2', '생물1', '생물2', '지구과학1', '지구과학2'], bonusRule: '자연·공학·반도체 계열 지원 시 미적/기하 및 과탐 과목 가산·우대 반영', reqDocs: ['수능 성적통지표', '학교생활기록부', '탐구 선택과목 및 가산점 확인표'] },
+      { id: 'yonsei_ga', univ: '연세대학교', region: '서울', gun: '가군', majors: '상경·언론홍보·전기전자·AI·시스템반도체', note: '영어 등급별 차이 큼, 미적·기하·과탐 우대', cutSuneung: 1.52, cutGpa: 1.50, recruitTotal: 1580, recruitGun: 920, comp3: [4.1, 4.4, 4.6], compNote: '최근 3개년 4점대 중반 유지.', bonusSubjects: ['미적', '기하', '물리학1', '물리학2', '화학1', '화학2', '생물1', '생물2', '지구과학1', '지구과학2'], bonusRule: '이공·AI·시스템반도체 계열 지원 시 수학(미적/기하)·과탐 가산 반영', reqDocs: ['수능 성적통지표', '영어 등급별 환산점수표', '학교생활기록부'] },
+      { id: 'skku_ga', univ: '성균관대학교', region: '서울', gun: '가군', majors: '글로벌경영·소프트웨어·반도체시스템', note: '가/나군 분할모집, 과탐·미적/기하 가산점', cutSuneung: 1.78, cutGpa: 1.75, recruitTotal: 1540, recruitGun: 780, comp3: [4.8, 5.1, 5.3], compNote: '최근 3년 5:1 안팎 유지.', bonusSubjects: ['미적', '기하', '물리학1', '물리학2', '화학1', '화학2', '생물1', '생물2'], bonusRule: '자연·반도체·SW 계열 지원 시 미적/기하 및 과탐 가산점 적용', reqDocs: ['수능 성적통지표', '계열별 탐구 반영·가산점 기준표', '학교생활기록부'] },
+      { id: 'dongguk_ga', univ: '동국대학교', region: '서울', gun: '가군', majors: '경찰행정학부·경영·미디어·AI소프트웨어', note: '경찰행정 대표 대학, 정법·사문·생윤 및 AI과탐 가산', cutSuneung: 2.35, cutGpa: 2.30, recruitTotal: 1290, recruitGun: 650, comp3: [5.6, 5.9, 6.2], compNote: '경찰행정·상경·미디어 중심 상승세.', bonusSubjects: ['정치와법', '사회문화', '생윤', '윤사', '미적', '기하', '물리학1', '화학1', '생물1'], bonusRule: '인문(경찰행정·사회) 사탐 및 자연(AI·공학) 미적/기하·과탐 가산 반영', reqDocs: ['수능 성적통지표', '학교생활기록부', '경찰·법·사회 관련 탐구 기록'] },
+      { id: 'cau_na', univ: '중앙대학교', region: '서울', gun: '나군', majors: '경영경제·미디어커뮤니케이션·소프트웨어·심리', note: '탐구 변표 및 계열별 선택과목 가산점 확인', cutSuneung: 2.02, cutGpa: 2.00, recruitTotal: 1920, recruitGun: 860, comp3: [5.4, 5.8, 6.1], compNote: '최근 3년 5~6:1 수준 유지.', bonusSubjects: ['미적', '기하', '언매', '경제', '사회문화', '생물1', '화학1', '물리학1'], bonusRule: '자연·SW 계열 미적/기하·과탐 가산 및 인문·상경 계열 탐구 가산 적용', reqDocs: ['수능 성적통지표', '탐구 변환표준점수 기준표', '학교생활기록부'] },
+      { id: 'khu_na', univ: '경희대학교', region: '서울', gun: '나군', majors: '경영·호텔관광·정보디스플레이·간호·한의예', note: '서울·국제캠퍼스 계열별 반영비율 상이', cutSuneung: 2.08, cutGpa: 2.05, recruitTotal: 2050, recruitGun: 980, comp3: [5.0, 5.3, 5.5], compNote: '최근 3년 5점대 초중반 경쟁률 유지.', bonusSubjects: ['미적', '기하', '화학1', '화학2', '생물1', '생물2', '물리학1', '지구과학1'], bonusRule: '자연·보건·한의예 계열 미적/기하 및 과탐 가산 반영', reqDocs: ['수능 성적통지표', '캠퍼스·계열별 반영비율표', '학교생활기록부'] },
+      { id: 'konkuk_na', univ: '건국대학교', region: '서울', gun: '나군', majors: '경영·부동산·스마트운행체·컴퓨터·수의예', note: '가/나/다군 분할모집, 자연계 과탐·미적/기하 가산', cutSuneung: 2.28, cutGpa: 2.25, recruitTotal: 1360, recruitGun: 690, comp3: [5.8, 6.1, 6.4], compNote: '최근 3년 6:1 안팎 유지.', bonusSubjects: ['미적', '기하', '물리학1', '물리학2', '화학1', '화학2', '생물1', '생물2', '지구과학1', '지구과학2'], bonusRule: '자연·공학·수의예 계열 미적/기하 및 과탐 가산점 적용', reqDocs: ['수능 성적통지표', '영역별 반영비율표', '학교생활기록부'] },
+      { id: 'cau_da', univ: '중앙대학교(다군)', region: '서울', gun: '다군', majors: '소프트웨어·경영·창의ICT·다군 모집단위', note: '다군 경쟁률 높고 충원율 변동 확인 필요', cutSuneung: 1.92, cutGpa: 1.90, recruitTotal: 1920, recruitGun: 340, comp3: [12.4, 13.8, 15.2], compNote: '다군 특성상 12~15:1대 경쟁률.', bonusSubjects: ['미적', '기하', '언매', '물리학1', '화학1', '생물1'], bonusRule: '다군 SW·ICT·자연 계열 선택과목 가산 및 충원합격 확인', reqDocs: ['수능 성적통지표', '다군 반영비율 확인표', '충원합격 순위 참고자료'] },
+
+      { id: 'inha_ga', univ: '인하대학교', region: '경기·인천', gun: '가군', majors: '기계·전자·물류·컴퓨터·간호·의예', note: '공학·물류·보건 계열 강세, 과탐·미적/기하 가산', cutSuneung: 2.85, cutGpa: 2.65, recruitTotal: 1320, recruitGun: 610, comp3: [5.1, 5.4, 5.7], compNote: '최근 3년 5점대 중반 유지.', bonusSubjects: ['미적', '기하', '물리학1', '물리학2', '화학1', '화학2', '생물1', '지구과학1'], bonusRule: '공학·자연·간호 계열 미적/기하 및 과탐 가산점 반영', reqDocs: ['수능 성적통지표', '계열별 반영비율표', '학교생활기록부'] },
+      { id: 'ajou_na', univ: '아주대학교', region: '경기·인천', gun: '나군', majors: '소프트웨어·전자·기계·경영·간호·의예', note: '경기 수원 소재, 공학·SW·의약 계열 강점', cutSuneung: 2.80, cutGpa: 2.60, recruitTotal: 1180, recruitGun: 540, comp3: [5.3, 5.6, 5.9], compNote: '최근 3년 5:1 후반대 유지.', bonusSubjects: ['미적', '기하', '물리학1', '물리학2', '화학1', '화학2', '생물1', '생물2'], bonusRule: '자연·공학·SW 계열 미적/기하 및 과탐 가산점 적용', reqDocs: ['수능 성적통지표', '수학·탐구 가산점 확인표', '학교생활기록부'] },
+      { id: 'gachon_da', univ: '가천대학교', region: '경기·인천', gun: '다군', majors: '경찰안보·컴퓨터·간호·의예·약학·경영', note: '다군 대규모 선발, 사탐/과탐·수학 선택과목 확인', cutSuneung: 2.95, cutGpa: 2.90, recruitTotal: 1850, recruitGun: 790, comp3: [7.2, 7.6, 8.1], compNote: '최근 3년 7~8:1대 경쟁률 기록.', bonusSubjects: ['정치와법', '사회문화', '생윤', '미적', '기하', '생물1', '화학1', '물리학1'], bonusRule: '경찰안보·사회 사탐 가산 및 자연·보건 미적/기하·과탐 가산 반영', reqDocs: ['수능 성적통지표', '우수영역 반영전형 비교표', '학교생활기록부'] },
+      { id: 'kyonggi_da', univ: '경기대학교', region: '경기·인천', gun: '다군', majors: '경찰행정·관광경영·컴퓨터·범죄교정심리', note: '경찰행정·관광 계열 강점, 사탐·선택과목 우대', cutSuneung: 3.15, cutGpa: 3.05, recruitTotal: 1140, recruitGun: 520, comp3: [6.5, 6.9, 7.3], compNote: '경찰행정·범죄교정심리 중심 상승세.', bonusSubjects: ['정치와법', '사회문화', '생윤', '윤사', '한지', '세계지리', '동아시아', '세계사', '경제'], bonusRule: '경찰행정·인문사회 계열 사탐 선택과목 및 교과·수능 반영 확인', reqDocs: ['수능 성적통지표', '탐구 반영 기준표', '학교생활기록부'] },
+
+      { id: 'jbnu_ga', univ: '전북대학교', region: '전북·광주·전남', gun: '가군', majors: '간호·공과·상경·의예·치의예·약학·수의예', note: '전북 전주 거점국립대, 지역인재·과탐/미적기하 가산', cutSuneung: 3.10, cutGpa: 2.70, recruitTotal: 1490, recruitGun: 720, comp3: [4.3, 4.6, 4.8], compNote: '최근 3년 4점대 중후반 유지.', bonusSubjects: ['미적', '기하', '물리학1', '화학1', '생물1', '지구과학1', '물리학2', '화학2', '생물2', '지구과학2'], bonusRule: '자연·공학·의약 계열 미적/기하 및 과탐 가산점 반영', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
+      { id: 'jeonju_na', univ: '전주대학교', region: '전북·광주·전남', gun: '나군', majors: '경찰학과·소방안전·관광경영·물리치료·간호', note: '전북 전주 소재, 경찰학과 고시반·보건 연계', cutSuneung: 4.30, cutGpa: 3.85, recruitTotal: 960, recruitGun: 460, comp3: [4.6, 5.0, 5.4], compNote: '전주 소재 경찰·보건 계열 중심 상승.', bonusSubjects: ['정치와법', '사회문화', '생윤', '생물1', '물리학1', '화학1'], bonusRule: '경찰·보건 계열 관련 사탐·과탐 이수 및 성적 가산/우대 확인', reqDocs: ['수능 성적통지표', '학교생활기록부', '진로·봉사·출결 확인서류'] },
+      { id: 'woosuk_da', univ: '우석대학교', region: '전북·광주·전남', gun: '다군', majors: '경찰행정·한의예·약학·간호·물리치료·체육', note: '전북 완주·전주권, 경찰행정 및 보건·한의약 운영', cutSuneung: 4.85, cutGpa: 4.45, recruitTotal: 780, recruitGun: 350, comp3: [4.1, 4.4, 4.7], compNote: '최근 3년 4점대 경쟁률 유지.', bonusSubjects: ['정치와법', '사회문화', '생윤', '생물1', '화학1', '물리학1'], bonusRule: '계열별 선택과목 가산 및 전형별 반영과목 확인', reqDocs: ['수능 성적통지표', '학교생활기록부', '실기·면접 안내문(해당 학과)'] },
+      { id: 'wonkwang_na', univ: '원광대학교', region: '전북·광주·전남', gun: '나군', majors: '경찰행정·의예·치의예·한의예·약학·간호', note: '전북 익산 소재, 의치한약·경찰행정 운영', cutSuneung: 4.25, cutGpa: 3.80, recruitTotal: 1120, recruitGun: 530, comp3: [4.5, 4.8, 5.1], compNote: '최근 3년 4.5:1 → 5.1:1 추이.', bonusSubjects: ['생물1', '생물2', '화학1', '화학2', '정치와법', '사회문화', '생윤'], bonusRule: '의약·보건 및 경찰행정 계열 관련 선택과목 반영 확인', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
+      { id: 'jnu_ga', univ: '전남대학교', region: '전북·광주·전남', gun: '가군', majors: '의예·치의예·약학·수의예·간호·공학·경영', note: '광주·여수 거점국립대', cutSuneung: 3.05, cutGpa: 2.65, recruitTotal: 1520, recruitGun: 740, comp3: [4.4, 4.7, 4.9], compNote: '최근 3년 4점대 후반 안정적 유지.', bonusSubjects: ['미적', '기하', '물리학1', '화학1', '생물1', '지구과학1'], bonusRule: '자연·공학·의약 계열 미적/기하 및 과탐 가산점 적용', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
+
+      { id: 'cnu_ga', univ: '충남대학교', region: '대전·충청', gun: '가군', majors: '의예·약학·수의예·간호·컴퓨터·경영·공과', note: '대전 거점국립대, 과탐·미적/기하 가산', cutSuneung: 2.90, cutGpa: 2.65, recruitTotal: 1410, recruitGun: 680, comp3: [4.7, 5.0, 5.2], compNote: '최근 3년 5:1 안팎 유지.', bonusSubjects: ['미적', '기하', '물리학1', '화학1', '생물1', '지구과학1'], bonusRule: '자연·공학·의약 계열 미적/기하 및 과탐 가산점 반영', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
+      { id: 'sch_na', univ: '순천향대학교', region: '대전·충청', gun: '나군', majors: '경찰행정·의예·간호·임상병리·AI빅데이터', note: '충남 아산 소재, 경찰행정·보건 강점', cutSuneung: 3.45, cutGpa: 3.15, recruitTotal: 1090, recruitGun: 510, comp3: [5.5, 5.9, 6.2], compNote: '경찰행정·보건 계열 5~6:1대 기록.', bonusSubjects: ['정치와법', '사회문화', '생윤', '생물1', '화학1'], bonusRule: '경찰행정·보건 계열 선택과목 연계 가산·우대 확인', reqDocs: ['수능 성적통지표', '학교생활기록부', '면접 준비자료'] },
+      { id: 'konkuk_g_da', univ: '건국대학교(글로컬)', region: '대전·충청', gun: '다군', majors: '경찰학과·의예·간호·바이오·디자인', note: '충북 충주 소재', cutSuneung: 3.90, cutGpa: 3.55, recruitTotal: 890, recruitGun: 410, comp3: [5.2, 5.5, 5.8], compNote: '최근 3년 5점대 중후반 추이.', bonusSubjects: ['정치와법', '사회문화', '생윤', '생물1', '화학1'], bonusRule: '경찰·보건·바이오 계열 선택과목 가산 확인', reqDocs: ['수능 성적통지표', '학교생활기록부', '계열별 반영 기준표'] },
+
+      { id: 'knu_ga', univ: '경북대학교', region: '대구·부산·영남', gun: '가군', majors: '의예·치의예·약학·수의예·간호·컴퓨터·전자', note: '대구 거점국립대', cutSuneung: 2.75, cutGpa: 2.45, recruitTotal: 1640, recruitGun: 790, comp3: [4.8, 5.1, 5.3], compNote: '최근 3년 5:1 수준 지속.', bonusSubjects: ['미적', '기하', '물리학1', '화학1', '생물1', '지구과학1'], bonusRule: '자연·공학·의약 계열 미적/기하 및 과탐 가산점 반영', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
+      { id: 'pnu_ga', univ: '부산대학교', region: '대구·부산·영남', gun: '가군', majors: '의예·치의예·한의예·약학·기계공학·간호·경영', note: '부산 거점국립대', cutSuneung: 2.70, cutGpa: 2.40, recruitTotal: 1590, recruitGun: 760, comp3: [4.6, 4.9, 5.1], compNote: '최근 3년 4.6:1 → 5.1:1 안정적 흐름.', bonusSubjects: ['미적', '기하', '물리학1', '화학1', '생물1', '지구과학1'], bonusRule: '자연·공학·의약 계열 미적/기하 및 과탐 가산점 반영', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
+      { id: 'kmu_na', univ: '계명대학교', region: '대구·부산·영남', gun: '나군', majors: '경찰행정·의예·약학·간호·경영·공과', note: '대구 소재', cutSuneung: 3.70, cutGpa: 3.35, recruitTotal: 1250, recruitGun: 580, comp3: [4.4, 4.7, 4.9], compNote: '최근 3년 4점대 후반 유지.', bonusSubjects: ['정치와법', '사회문화', '생윤', '생물1', '화학1'], bonusRule: '계열별 선택과목 가산 및 전형 기준 확인', reqDocs: ['수능 성적통지표', '학교생활기록부', '계열별 반영표'] },
+      { id: 'dongui_da', univ: '동의대학교', region: '대구·부산·영남', gun: '다군', majors: '경찰행정·한의예·간호·물리치료·경영', note: '부산 소재', cutSuneung: 4.20, cutGpa: 3.85, recruitTotal: 980, recruitGun: 440, comp3: [4.2, 4.5, 4.8], compNote: '최근 3년 4점대 중후반 추이.', bonusSubjects: ['정치와법', '사회문화', '생윤', '생물1', '물리학1'], bonusRule: '경찰행정·보건 계열 선택과목 반영 확인', reqDocs: ['수능 성적통지표', '학교생활기록부', '계열별 반영표'] },
+
+      { id: 'knu_gangwon_ga', univ: '강원대학교', region: '강원·제주', gun: '가군', majors: '수의예·약학·간호·컴퓨터·경영·사범', note: '강원 춘천·삼척 거점국립대', cutSuneung: 3.35, cutGpa: 3.05, recruitTotal: 1340, recruitGun: 620, comp3: [4.3, 4.6, 4.8], compNote: '최근 3년 4점대 중후반 유지.', bonusSubjects: ['미적', '기하', '물리학1', '화학1', '생물1', '지구과학1'], bonusRule: '자연·수의·약학 계열 미적/기하 및 과탐 가산점 적용', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] },
+      { id: 'jeju_na', univ: '제주대학교', region: '강원·제주', gun: '나군', majors: '의예·수의예·약학·간호·관광·경영', note: '제주 거점국립대', cutSuneung: 3.55, cutGpa: 3.25, recruitTotal: 870, recruitGun: 410, comp3: [4.1, 4.4, 4.6], compNote: '최근 3년 4점대 중반 유지.', bonusSubjects: ['미적', '기하', '생물1', '화학1', '지구과학1'], bonusRule: '자연·의약·수의 계열 선택과목 가산 반영', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] }
     ];
 
     var state = {
       track: 'hum',
       suneung: { kor: 2, math: 2, eng: 2, tam1: 2, tam2: 2, hist: 1 },
+      suneungChoice: { kor: '화작', math: '미적', tam1: '생윤', tam2: '사회문화' },
       gpaBySubject: { kor: 2.30, math: 2.30, eng: 2.30, satan: 2.30, gwatan: 2.30 },
+      gpaChoice: { satan: '생윤', gwatan: '생물1' },
+      openDropdown: null, // 'sun_kor', 'sun_math', 'sun_tam1', 'sun_tam2', 'gpa_satan', 'gpa_gwatan'
       portfolio: [],
       modalUnivId: null
     };
 
     var evaluatedCache = [];
+
+    function getSelectedSubjectList() {
+      var list = [];
+      if (state.suneungChoice.kor) list.push(state.suneungChoice.kor);
+      if (state.suneungChoice.math) list.push(state.suneungChoice.math);
+      if (state.suneungChoice.tam1) list.push(state.suneungChoice.tam1);
+      if (state.suneungChoice.tam2) list.push(state.suneungChoice.tam2);
+      if (state.gpaChoice.satan) list.push(state.gpaChoice.satan);
+      if (state.gpaChoice.gwatan) list.push(state.gpaChoice.gwatan);
+      return list;
+    }
+
+    function hasBonusForUniv(u, selectedList) {
+      var matched = [];
+      for (var i = 0; i < selectedList.length; i++) {
+        var sub = selectedList[i];
+        if (u.bonusSubjects && u.bonusSubjects.indexOf(sub) !== -1 && matched.indexOf(sub) === -1) {
+          matched.push(sub);
+        }
+      }
+      return matched;
+    }
 
     function setTrack(t) {
       state.track = t;
@@ -352,27 +404,94 @@
       recalculateAll();
     }
 
+    function toggleDropdown(code) {
+      state.openDropdown = (state.openDropdown === code) ? null : code;
+      renderSuneungGrid();
+      renderGpaSubjectGrid();
+    }
+
+    function pickSuneungChoice(key, val) {
+      state.suneungChoice[key] = val;
+      state.openDropdown = null;
+      renderSuneungGrid();
+      recalculateAll();
+    }
+
+    function pickGpaChoice(key, val) {
+      state.gpaChoice[key] = val;
+      state.openDropdown = null;
+      renderGpaSubjectGrid();
+      recalculateAll();
+    }
+
     function renderSuneungGrid() {
       var grid = document.getElementById('suneung-grid');
       grid.innerHTML = '';
+
       SUNEUNG_SUBJECTS.forEach(function(sub) {
-        var cur = state.suneung[sub.key];
+        var curGrade = state.suneung[sub.key];
         var btns = '';
         for (var g = 1; g <= 9; g++) {
-          var active = cur === g;
-          btns += '<button type="button" onclick="setSuneungGrade(\'' + sub.key + '\', ' + g + ')" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full text-xs font-extrabold transition cursor-pointer ' +
+          var active = curGrade === g;
+          btns += '<button type="button" onclick="setSuneungGrade(\'' + sub.key + '\', ' + g + ')" class="w-7 h-7 sm:w-7 sm:h-7 rounded-full text-xs font-extrabold transition cursor-pointer ' +
             (active ? 'bg-blue-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-blue-50') + '">' +
             g +
           '</button>';
         }
+
+        var choiceHtml = '';
+        if (sub.choices && sub.choices.length > 0) {
+          var picked = state.suneungChoice[sub.key] || sub.defaultChoice;
+          var ddCode = 'sun_' + sub.key;
+          var isOpen = state.openDropdown === ddCode;
+          var btnText = (sub.key === 'tam1' || sub.key === 'tam2')
+            ? ('사탐/과탐선택: ' + picked)
+            : ('선택과목: ' + picked);
+
+          choiceHtml +=
+            '<button type="button" onclick="toggleDropdown(\'' + ddCode + '\')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white border border-blue-200 hover:border-blue-400 text-xs font-extrabold text-blue-900 transition cursor-pointer">' +
+              '<span class="truncate">' + btnText + '</span>' +
+              '<span class="text-[10px] text-blue-600 ml-1">' + (isOpen ? '▴ 닫기' : '▾ 선택') + '</span>' +
+            '</button>';
+
+          if (isOpen) {
+            choiceHtml += '<div class="rounded-xl border border-blue-200 bg-white p-1.5 space-y-2 shadow-xs">';
+            if (sub.key === 'tam1' || sub.key === 'tam2') {
+              choiceHtml += '<p class="text-[10px] font-black text-slate-400 px-1">사탐 선택</p><div class="flex flex-wrap gap-1">';
+              SATAN_OPTIONS.forEach(function(opt) {
+                var act = picked === opt;
+                choiceHtml += '<button type="button" onclick="pickSuneungChoice(\'' + sub.key + '\', \'' + opt + '\')" class="px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer ' +
+                  (act ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-blue-50') + '">' + opt + '</button>';
+              });
+              choiceHtml += '</div><p class="text-[10px] font-black text-slate-400 px-1 pt-1 border-t border-slate-100">과탐 선택</p><div class="flex flex-wrap gap-1">';
+              GWATAN_OPTIONS.forEach(function(opt) {
+                var act = picked === opt;
+                choiceHtml += '<button type="button" onclick="pickSuneungChoice(\'' + sub.key + '\', \'' + opt + '\')" class="px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer ' +
+                  (act ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-indigo-50') + '">' + opt + '</button>';
+              });
+              choiceHtml += '</div>';
+            } else {
+              choiceHtml += '<div class="flex flex-wrap gap-1">';
+              sub.choices.forEach(function(opt) {
+                var act = picked === opt;
+                choiceHtml += '<button type="button" onclick="pickSuneungChoice(\'' + sub.key + '\', \'' + opt + '\')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer ' +
+                  (act ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-blue-50') + '">' + opt + '</button>';
+              });
+              choiceHtml += '</div>';
+            }
+            choiceHtml += '</div>';
+          }
+        }
+
         var box = document.createElement('div');
-        box.className = 'rounded-2xl border border-slate-200 p-3.5 bg-slate-50/60 space-y-2.5';
+        box.className = 'rounded-2xl border border-slate-200 p-3.5 bg-slate-50/70 space-y-2';
         box.innerHTML =
           '<div class="flex items-center justify-between">' +
             '<span class="text-xs sm:text-sm font-extrabold text-slate-900">' + sub.label + '</span>' +
-            '<span class="text-xs font-extrabold text-blue-600">' + cur + '등급</span>' +
+            '<span class="text-xs font-extrabold text-blue-600">' + curGrade + '등급</span>' +
           '</div>' +
-          '<div class="flex items-center justify-between gap-1">' + btns + '</div>';
+          choiceHtml +
+          '<div class="flex items-center justify-between gap-0.5 pt-0.5">' + btns + '</div>';
         grid.appendChild(box);
       });
     }
@@ -393,8 +512,34 @@
     function renderGpaSubjectGrid() {
       var grid = document.getElementById('gpa-subject-grid');
       grid.innerHTML = '';
+
       GPA_SUBJECTS.forEach(function(sub) {
         var val = state.gpaBySubject[sub.key] || 0;
+        var pickHtml = '';
+
+        if (sub.pickType === 'satan' || sub.pickType === 'gwatan') {
+          var pickedSub = state.gpaChoice[sub.key] || sub.defaultPick;
+          var ddCode = 'gpa_' + sub.key;
+          var isOpen = state.openDropdown === ddCode;
+          var btnTitle = sub.pickType === 'satan' ? ('사탐선택: ' + pickedSub) : ('과탐선택: ' + pickedSub);
+
+          pickHtml +=
+            '<button type="button" onclick="toggleDropdown(\'' + ddCode + '\')" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:border-emerald-400 text-xs font-extrabold text-emerald-950 transition cursor-pointer">' +
+              '<span class="truncate">' + btnTitle + '</span>' +
+              '<span class="text-[10px] text-emerald-700 ml-1">' + (isOpen ? '▴ 닫기' : '▾ 선택') + '</span>' +
+            '</button>';
+
+          if (isOpen) {
+            pickHtml += '<div class="rounded-xl border border-emerald-200 bg-white p-1.5 flex flex-wrap gap-1 shadow-xs">';
+            sub.options.forEach(function(opt) {
+              var act = pickedSub === opt;
+              pickHtml += '<button type="button" onclick="pickGpaChoice(\'' + sub.key + '\', \'' + opt + '\')" class="px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer ' +
+                (act ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-emerald-50') + '">' + opt + '</button>';
+            });
+            pickHtml += '</div>';
+          }
+        }
+
         var box = document.createElement('div');
         box.className = 'rounded-2xl bg-white border border-emerald-200/80 p-3 space-y-2 shadow-2xs';
         box.innerHTML =
@@ -402,6 +547,7 @@
             '<span class="text-xs font-extrabold text-slate-900">' + sub.label + '</span>' +
             '<span class="text-[11px] font-black text-emerald-700">' + (val > 0 ? (val.toFixed(2) + '등급') : '0(미입력)') + '</span>' +
           '</div>' +
+          pickHtml +
           '<div class="flex items-center gap-1">' +
             '<button type="button" onclick="stepSubjectGpa(\'' + sub.key + '\', -0.10)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-[11px] font-extrabold text-slate-700 cursor-pointer">-0.1</button>' +
             '<input type="number" step="0.01" min="0" max="' + MAX_GPA_GRADE + '" value="' + val.toFixed(2) + '" onchange="setSubjectGpaDirect(\'' + sub.key + '\', this.value)" class="w-full rounded-xl border border-slate-300 focus:border-emerald-600 focus:outline-none px-1.5 py-1 text-center text-xs sm:text-sm font-black text-slate-900 tabular-nums" />' +
@@ -458,6 +604,10 @@
         var w = state.track === 'hum' ? sub.weightHum : sub.weightNat;
         sum += s[sub.key] * w;
       });
+      // 자연계에서 미적/기하 선택 시 미세 가산 보정(-0.04 등급 유리)
+      if (state.track === 'nat' && (state.suneungChoice.math === '미적' || state.suneungChoice.math === '기하')) {
+        sum = Math.max(1.00, sum - 0.04);
+      }
       return sum;
     }
 
@@ -477,15 +627,18 @@
     function recalculateAll() {
       var sunAvg = computeSuneungAvg();
       var gpaInfo = computeGpaAvg();
+      var selectedSubs = getSelectedSubjectList();
+
+      document.getElementById('suneung-bonus-summary').textContent =
+        '국어(' + state.suneungChoice.kor + ') · 수학(' + state.suneungChoice.math + ') · 탐구(' + state.suneungChoice.tam1 + '/' + state.suneungChoice.tam2 + ') · 내신탐구(' + state.gpaChoice.satan + '/' + state.gpaChoice.gwatan + ')';
 
       document.getElementById('gpa-avg-pill').textContent =
         gpaInfo.count > 0 ? ('내신 평균: ' + gpaInfo.avg.toFixed(2) + '등급 (' + gpaInfo.count + '과목)') : '내신 0(미입력)';
 
-      // 수능·내신 함께 반영 시 종합 지표(내신 입력 시 수능 75% + 내신 25%, 미입력 시 수능 100%)
       var combinedVal = gpaInfo.count > 0 ? (sunAvg * 0.75 + gpaInfo.avg * 0.25) : sunAvg;
       document.getElementById('combined-grade-display').textContent = combinedVal.toFixed(2);
       document.getElementById('combined-sub-desc').textContent =
-        '수능 ' + sunAvg.toFixed(2) + '등급 · 내신 ' + (gpaInfo.count > 0 ? (gpaInfo.avg.toFixed(2) + '등급') : '미입력');
+        '수능 ' + sunAvg.toFixed(2) + ' · 내신 ' + (gpaInfo.count > 0 ? gpaInfo.avg.toFixed(2) : '미입력');
       document.getElementById('portfolio-subline').textContent =
         (state.track === 'hum' ? '인문계' : '자연계') + ' · 수능 ' + sunAvg.toFixed(2) + ' · 내신 ' + (gpaInfo.count > 0 ? gpaInfo.avg.toFixed(2) : '0.00');
 
@@ -494,10 +647,13 @@
       var stgF = document.getElementById('strategy-filter').value;
 
       var evaluated = UNIVERSITIES.map(function(u) {
-        var sunDiff = u.cutSuneung - sunAvg;
+        var matchedBonus = hasBonusForUniv(u, selectedSubs);
+        var bonusAdj = matchedBonus.length > 0 ? 0.06 : 0;
+
+        var sunDiff = (u.cutSuneung + bonusAdj) - sunAvg;
         var effectiveDiff = sunDiff;
         if (gpaInfo.count > 0) {
-          var gpaDiff = u.cutGpa - gpaInfo.avg;
+          var gpaDiff = (u.cutGpa + bonusAdj) - gpaInfo.avg;
           effectiveDiff = sunDiff * 0.75 + gpaDiff * 0.25;
         }
 
@@ -506,7 +662,7 @@
         else if (effectiveDiff >= -0.20) strategy = '적정';
         else if (effectiveDiff >= -0.75) strategy = '소신·상향';
 
-        return { u: u, sunDiff: sunDiff, strategy: strategy };
+        return { u: u, sunDiff: sunDiff, strategy: strategy, matchedBonus: matchedBonus };
       });
 
       evaluatedCache = evaluated;
@@ -534,7 +690,7 @@
         if (regF !== 'all' && ev.u.region !== regF) return false;
         if (stgF !== 'all' && ev.strategy !== stgF) return false;
         if (kw) {
-          var hay = (ev.u.univ + ' ' + ev.u.majors + ' ' + ev.u.region + ' ' + ev.u.note).toLowerCase();
+          var hay = (ev.u.univ + ' ' + ev.u.majors + ' ' + ev.u.region + ' ' + ev.u.note + ' ' + ev.u.bonusRule).toLowerCase();
           if (hay.indexOf(kw) === -1) return false;
         }
         return true;
@@ -582,10 +738,17 @@
                 ? 'bg-emerald-100 text-emerald-800'
                 : (ev.strategy === '적정' ? 'bg-blue-100 text-blue-800' : (ev.strategy === '소신·상향' ? 'bg-rose-100 text-rose-800' : 'bg-slate-200 text-slate-700'));
 
+              var bonusTag = ev.matchedBonus.length > 0
+                ? '<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 text-[10px] font-extrabold">가산(' + ev.matchedBonus.slice(0, 2).join(',') + ')</span>'
+                : '';
+
               gunsHtml +=
                 '<div onclick="openUnivModal(\'' + u.id + '\')" class="rounded-xl bg-white border border-slate-200 hover:border-blue-400 p-3 transition cursor-pointer space-y-1.5 shadow-2xs">' +
-                  '<div class="flex items-center justify-between gap-1">' +
-                    '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ' + stgBadge + '">' + ev.strategy + '</span>' +
+                  '<div class="flex items-center justify-between gap-1 flex-wrap">' +
+                    '<div class="flex items-center gap-1">' +
+                      '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ' + stgBadge + '">' + ev.strategy + '</span>' +
+                      bonusTag +
+                    '</div>' +
                     '<button type="button" onclick="event.stopPropagation(); togglePortfolio(\'' + u.id + '\')" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md cursor-pointer ' +
                       (inPort ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-600 hover:bg-slate-200') + '">' +
                       (inPort ? '★ 담김' : '☆ 담기') +
@@ -606,7 +769,7 @@
       });
 
       document.getElementById('total-matched-label').textContent =
-        '총 ' + totalShown + '개 대학 추천 (지역별 · 가/나/다군 구분 · 카드 클릭 시 3년 경쟁률 & 올해 모집인원 팝업)';
+        '총 ' + totalShown + '개 대학 추천 (지역별·가나다군 구분 · 카드 클릭 시 가산점 대학·3년 경쟁률·모집인원 팝업)';
 
       renderPortfolio();
     }
@@ -618,11 +781,7 @@
       var u = ev.u;
       var sunAvg = computeSuneungAvg();
       var gpaInfo = computeGpaAvg();
-
-      var subSummary = GPA_SUBJECTS.map(function(s) {
-        var v = state.gpaBySubject[s.key] || 0;
-        return s.label.replace(' 내신', '') + ' ' + (v > 0 ? v.toFixed(2) : '-');
-      }).join(' / ');
+      var selectedSubs = getSelectedSubjectList();
 
       document.getElementById('modal-strategy-badge').textContent = ev.strategy;
       document.getElementById('modal-region-badge').textContent = u.region;
@@ -633,10 +792,42 @@
       document.getElementById('modal-recruit-total').textContent = '총 ' + u.recruitTotal + '명 선발';
       document.getElementById('modal-recruit-gun').textContent = u.gun + ' 배정 참고 인원: 약 ' + u.recruitGun + '명';
 
-      document.getElementById('modal-suneung-compare').textContent =
-        '수능 기준 ' + u.cutSuneung.toFixed(2) + '등급 / 내 수능 ' + sunAvg.toFixed(2) + '등급';
-      document.getElementById('modal-gpa-compare').textContent =
-        '내신 기준 ' + u.cutGpa.toFixed(2) + '등급 / 내 평균 ' + (gpaInfo.count > 0 ? gpaInfo.avg.toFixed(2) : '미입력') + ' (' + subSummary + ')';
+      document.getElementById('modal-selected-subjects').textContent =
+        '정시: ' + state.suneungChoice.kor + '·' + state.suneungChoice.math + '·' + state.suneungChoice.tam1 + '/' + state.suneungChoice.tam2 +
+        ' / 내신: 사탐(' + state.gpaChoice.satan + ')·과탐(' + state.gpaChoice.gwatan + ')';
+      document.getElementById('modal-score-compare').textContent =
+        '수능 ' + sunAvg.toFixed(2) + ' (기준 ' + u.cutSuneung.toFixed(2) + ') · 내신 ' + (gpaInfo.count > 0 ? gpaInfo.avg.toFixed(2) : '미입력') + ' (기준 ' + u.cutGpa.toFixed(2) + ')';
+
+      // 해당 대학 가산점 여부
+      var bonusBadge = document.getElementById('modal-this-univ-bonus-badge');
+      var bonusDetail = document.getElementById('modal-this-univ-bonus-detail');
+      if (ev.matchedBonus.length > 0) {
+        bonusBadge.textContent = '가산점 적용 (' + ev.matchedBonus.join(', ') + ')';
+        bonusDetail.textContent = u.univ + '에서 선택하신 [' + ev.matchedBonus.join(', ') + '] 과목이 가산/우대 대상에 포함됩니다. 기준: ' + u.bonusRule;
+      } else {
+        bonusBadge.textContent = '직접 가산 미적용';
+        bonusDetail.textContent = u.bonusRule + ' (현재 선택과목과 직접 매칭되는 가산 항목은 없으며, 지원 전형별 반영 기준을 확인하세요.)';
+      }
+
+      // 현재 선택과목 기준으로 가산점이 있는 전체 대학 칩 목록
+      var bonusListEl = document.getElementById('modal-bonus-univ-list');
+      bonusListEl.innerHTML = '';
+      var bonusUnivs = evaluatedCache.filter(function(item) { return item.matchedBonus.length > 0; });
+      if (bonusUnivs.length === 0) {
+        bonusListEl.innerHTML = '<span class="text-xs text-slate-500">선택과목에 해당하는 가산점 대학이 없습니다.</span>';
+      } else {
+        bonusUnivs.forEach(function(item) {
+          var chip = document.createElement('button');
+          chip.type = 'button';
+          chip.onclick = function() { openUnivModal(item.u.id); };
+          chip.className = 'px-2.5 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer transition ' +
+            (item.u.id === u.id
+              ? 'bg-violet-700 text-white'
+              : 'bg-white border border-violet-200 text-violet-900 hover:bg-violet-100');
+          chip.textContent = item.u.univ + ' (' + item.u.gun + ' · ' + item.matchedBonus.slice(0, 2).join(',') + ')';
+          bonusListEl.appendChild(chip);
+        });
+      }
 
       document.getElementById('modal-comp-2024').textContent = u.comp3[0].toFixed(1) + ' : 1';
       document.getElementById('modal-comp-2025').textContent = u.comp3[1].toFixed(1) + ' : 1';
@@ -726,7 +917,7 @@
         alert('먼저 대학 카드에서 [☆ 담기]로 대학을 담아주세요.');
         return;
       }
-      var lines = ['[수능애 지역별·가나다군 지원 포트폴리오]', document.getElementById('portfolio-subline').textContent, ''];
+      var lines = ['[수능애 선택과목 가산·지역별/가나다군 포트폴리오]', document.getElementById('portfolio-subline').textContent, ''];
       state.portfolio.forEach(function(id, i) {
         var ev = evaluatedCache.find(function(x) { return x.u.id === id; });
         if (!ev) return;
@@ -734,7 +925,7 @@
         lines.push((i + 1) + '. [' + u.region + ' · ' + u.gun + '] ' + u.univ + ' (' + ev.strategy + ')');
         lines.push('   - 올해 뽑는 인원: 총 ' + u.recruitTotal + '명 (' + u.gun + ' 약 ' + u.recruitGun + '명)');
         lines.push('   - 최근 3년 경쟁률: ' + u.comp3[0] + ':1 → ' + u.comp3[1] + ':1 → ' + u.comp3[2] + ':1');
-        lines.push('   - 필요 자료: ' + u.reqDocs.join(' / '));
+        lines.push('   - 가산점 과목 매칭: ' + (ev.matchedBonus.length > 0 ? ev.matchedBonus.join(', ') : '없음'));
       });
       var text = lines.join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
