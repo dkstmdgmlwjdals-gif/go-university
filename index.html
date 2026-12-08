@@ -27,7 +27,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">정시(수능 등급·표준점수·백분위·가중치) 대학 추천기</h1>
-          <p class="text-[11px] text-slate-500">전국 4년제·2년제 전 학과 통합 검색 · 합격 가능성 높은 순 정렬 · 대학별 장단점 AI 비교</p>
+          <p class="text-[11px] text-slate-500">전국 4년제·2년제 전 학과 통합 검색 · AI 유불리 정밀 정렬 · 대학별 장단점 비교</p>
         </div>
       </div>
 
@@ -56,7 +56,7 @@
           <span class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-black">수능 과목별 등급·표준점수·백분위·가중치 입력</span>
           <span id="suneung-avg-pill" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold">가중 평균: 0.00등급 · 표점합 0.0 · 평균 백분위 0.0</span>
         </div>
-        <span class="text-[11px] text-slate-500">점수 입력 시 합격 가능성 높은 대학부터 상단 정렬 · 카드 클릭 시 5개년 경쟁률 &amp; 학과 분석</span>
+        <span class="text-[11px] text-slate-500">점수·학과 입력 시 AI 유사학과 확장 및 과목 유불리 정밀 정렬 자동 반영</span>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -254,7 +254,7 @@
         <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-xs space-y-2.5 no-print">
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <div class="sm:col-span-6 flex items-center gap-1.5">
-              <input id="search-input" type="text" oninput="renderAll()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); triggerDeptSearch(); }" placeholder="전국 어떤 대학·학과든 입력 (생물학과/사학과/치기공/간호 등)..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-sm font-bold focus:bg-white focus:border-blue-500 focus:outline-none" />
+              <input id="search-input" type="text" oninput="onSearchInputChange()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); triggerDeptSearch(); }" placeholder="전국 어떤 대학·학과든 입력 (생물학과/사학과/치기공/간호 등)..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-sm font-bold focus:bg-white focus:border-blue-500 focus:outline-none" />
               <button type="button" onclick="triggerDeptSearch()" class="px-3.5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-black shrink-0 cursor-pointer transition">
                 검색
               </button>
@@ -273,7 +273,7 @@
               <option value="소신">소신·상향(전체 포함)</option>
             </select>
           </div>
-          <p id="list-summary-text" class="text-[11px] text-slate-500 px-1">총 85개 대학(4년제·2년제) 통합 검색 지원 · 학과/대학명 입력 시 전국 자동 검색</p>
+          <p id="list-summary-text" class="text-[11px] text-slate-500 px-1">총 85개 대학(4년제·2년제) 통합 검색 지원 · AI 유사·개편 학과 확장 &amp; 과목 유불리 보정 탑재</p>
         </div>
 
         <div id="univ-sections-container" class="space-y-6"></div>
@@ -514,6 +514,14 @@
 
     var aiConfig = { provider: 'gemini', apiKey: '' };
 
+    // 2단계 AI 확장 & 과목 유불리 보정 캐시
+    var aiMajorExpansionCache = {};
+    var aiMajorPendingMap = {};
+    var aiScoreRerankCache = {};
+    var aiScoreRerankPending = {};
+    var aiScoreDebounceTimer = null;
+    var aiSearchDebounceTimer = null;
+
     function scanSavedApiConfig() {
       var found = { provider: 'gemini', apiKey: '' };
       try {
@@ -569,6 +577,7 @@
         if (keyInp) keyInp.value = aiConfig.apiKey;
         if (provSel) provSel.value = aiConfig.provider;
         syncAiStatusBadge();
+        scheduleAiEnhancements();
         if (showFeedback) {
           alert('저장된 API 키를 자동으로 불러와 연결했습니다.');
         }
@@ -618,6 +627,7 @@
       try { localStorage.setItem(API_STORAGE_KEY, JSON.stringify(aiConfig)); } catch (e) {}
       syncAiStatusBadge();
       closeApiKeyModal();
+      scheduleAiEnhancements();
     }
     function clearApiKey() {
       aiConfig = { provider: 'gemini', apiKey: '' };
@@ -649,7 +659,7 @@
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemPrompt }] },
               contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-              generationConfig: { temperature: 0.4, maxOutputTokens: 1100 }
+              generationConfig: { temperature: 0.35, maxOutputTokens: 1100 }
             })
           }, 8000);
           if (!res.ok) continue;
@@ -673,7 +683,7 @@
         var r1 = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + aiConfig.apiKey },
-          body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], temperature: 0.4 })
+          body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], temperature: 0.35 })
         }, 8000);
         if (!r1.ok) throw new Error('FALLBACK_LOCAL_COMPARE');
         var d1 = await r1.json();
@@ -691,22 +701,22 @@
       { id: 'snu-na', name: '서울대학교', aliases: '서울대', group: '나군', region: '서울', termType: '4년제', depts: '인문계열·사회과학대학·생명과학부·공과대학·역사학부', allMajors: '역사학부·국사학과·동양사학과·서양사학과·사학과·고고미술사학과·생명과학부·생물학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU + '·의예과·치의예과·약학계열·수의예과·천문학과·지리학과·조경학과', cut: 1.2, cutPct: 98.5, quotaLabel: '올해 850명 (총 1,420명 정원)', bonus: '교과평가 및 탐구 가산점 반영', rates5yr: [3.4, 3.6, 4.1, 3.8, 3.9], quotas5yr: [870, 865, 860, 855, 850], pros: '국내 최고 학업·연구 인프라와 전 계열 최상위 선호도, 경쟁률이 3점대 후반으로 안정적임', cons: '수능 최상위 성적과 교과평가·탐구 조합 조건을 동시에 충족해야 함', strategy: '최상위권 나군 핵심 대학으로 탐구 조합 가산점과 교과평가 반영을 확인해야 합니다.' },
       { id: 'korea-ga', name: '고려대학교', aliases: '고대', group: '가군', region: '서울', termType: '4년제', depts: '경영학과·경제학과·생명과학부·반도체공학과·사학과', allMajors: '사학과·한국사학과·생명과학부·생물학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU + '·반도체공학과·사이버국방학과·의예과·보건환경융합과학부·바이오의공학부', cut: 1.5, cutPct: 97.5, quotaLabel: '올해 940명 (총 1,620명 정원)', bonus: '수학·과탐 가산점 반영', rates5yr: [4.1, 4.4, 4.9, 4.5, 4.7], quotas5yr: [980, 965, 950, 945, 940], pros: '최상위권 브랜드·동문 네트워크, 인문·상경·자연·공학 주요 학과 모집 규모가 크고 가군 경쟁률이 안정적', cons: '탐구 변환표준점수 1~2점 차이로 당락이 갈리며 영어 2등급 이하 감점 반영 시 불리할 수 있음', strategy: '표준점수 기반 최상위권 승부처로 탐구 변환표준점수 유불리를 점검해야 합니다.' },
       { id: 'yonsei-ga', name: '연세대학교', aliases: '연대', group: '가군', region: '서울', termType: '4년제', depts: '경제학부·경영학과·시스템생물학과·컴퓨터과학과·사학과', allMajors: '시스템생물학과·생물학과·생화학과·사학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU + '·시스템반도체공학과·디스플레이융합공학과·천문우주학과·의예과·치의예과·약학과', cut: 1.5, cutPct: 97.5, quotaLabel: '올해 880명 (총 1,540명 정원)', bonus: '영어 등급별 감점 및 탐구 반영', rates5yr: [4.3, 4.6, 5.1, 4.7, 4.9], quotas5yr: [920, 905, 890, 885, 880], pros: '인문·상경·생명·공학·컴퓨터 최상위 선호도, 국·수·탐 고득점자에게 유리한 환산 구조와 활발한 충원', cons: '영어 등급별 감점 폭이 커 영어 2등급 이하일 경우 실질 환산점이 하락할 수 있음', strategy: '영어 감점 구조가 타 대학과 달라 국·수·탐 백분위·표준점수가 높을수록 유리합니다.' },
-      { id: 'sogang-na', name: '서강대학교', aliases: '서강대', group: '나군', region: '서울', termType: '4년제', depts: '경제학부·경영학부·생명과학과·컴퓨터공학과·사학과', allMajors: '생명과학과·생물학과·사학과·종교학과·지식융합미디어학부·인공지능학과·' + STD_HUMANITIES_SOCIAL + '·수학과·물리학과·화학과·화공생명공학과·기계공학과·전자공학과·컴퓨터공학과', cut: 1.8, cutPct: 96.0, quotaLabel: '올해 620명 (총 1,090명 정원)', bonus: '수학·탐구 비중 높음', rates5yr: [4.2, 4.5, 5.1, 4.6, 4.8], quotas5yr: [640, 635, 630, 625, 620], pros: '다전공 제도가 유연하고 수학·탐구 비중이 높아 수학·탐구 강점 수험생에게 매우 유리', cons: '전체 모집 정원이 상대적으로 작아 학과별 추가합격 인원 변동을 체크해야 함', strategy: '수학과 탐구 반영 비중이 높아 해당 과목 강점 수험생에게 유리합니다.' },
+      { id: 'sogang-na', name: '서강대학교', aliases: '서강대', group: '나군', region: '서울', termType: '4년제', depts: '경제학부·경영학부·생명과학과·컴퓨터공학과·사학과', allMajors: '생명과학과·생물학과·사학과·종교학과·지식융합미디어학부·인공지능학과·' + STD_HUMANITIES_SOCIAL + '·수학과·물리학과·화학과·화공생명공학과·기계공학과·전자공학과·컴퓨터공학과', cut: 1.8, cutPct: 96.0, quotaLabel: '올해 620명 (총 1,090명 정원)', bonus: '수학·탐구 비중 높음 (영어 감점 적음)', rates5yr: [4.2, 4.5, 5.1, 4.6, 4.8], quotas5yr: [640, 635, 630, 625, 620], pros: '다전공 제도가 유연하고 수학·탐구 비중이 높아 수학·탐구 강점 수험생에게 매우 유리', cons: '전체 모집 정원이 상대적으로 작아 학과별 추가합격 인원 변동을 체크해야 함', strategy: '수학과 탐구 반영 비중이 높아 해당 과목 강점 수험생에게 유리합니다.' },
       { id: 'skku-na', name: '성균관대학교', aliases: '성대', group: '나군', region: '서울', termType: '4년제', depts: '글로벌경제학과·반도체시스템공학과·생명과학과·소프트웨어학과·사학과', allMajors: '생명과학과·생물학과·사학과·유학동양학과·글로벌경제학과·글로벌경영학과·반도체시스템공학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU + '·약학과·의예과', cut: 1.8, cutPct: 96.0, quotaLabel: '올해 890명 (총 1,590명 정원)', bonus: '수학·과탐 가산점 적용', rates5yr: [4.5, 4.8, 5.4, 4.9, 5.1], quotas5yr: [910, 905, 900, 895, 890], pros: '모집 인원이 크고 인문·상경·자연·반도체·소프트웨어 등 주력 학과가 풍부함', cons: '나군 최상위권 지원자의 안정 카드 유입으로 합격선이 견고하게 유지됨', strategy: '모집단위 폭이 넓어 강점 과목에 맞는 학과 선택이 중요합니다.' },
-      { id: 'hanyang-ga', name: '한양대학교', aliases: '한대', group: '가군', region: '서울', termType: '4년제', depts: '미래자동차공학과·소프트웨어학부·생명과학과·경영학부·사학과', allMajors: '생명과학과·생물학과·사학과·정책학과·파이낸스경영학과·미래자동차공학과·자원환경공학과·원자력공학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU + '·의예과', cut: 1.9, cutPct: 95.5, quotaLabel: '올해 790명 (총 1,320명 정원)', bonus: '수능 표준점수·변환표준점수 반영', rates5yr: [4.8, 5.0, 5.6, 5.2, 5.4], quotas5yr: [820, 810, 800, 795, 790], pros: '공학·미래차·소프트웨어·자연·상경 취업 경쟁력이 매우 높고 반영비율 차이가 뚜렷함', cons: '가군 하향 지원자가 유입되는 해에는 인기 학과 합격선이 빠르게 올라감', strategy: '변환표준점수 체계와 계열별 반영비율 차이를 활용하면 유리합니다.' },
+      { id: 'hanyang-ga', name: '한양대학교', aliases: '한대', group: '가군', region: '서울', termType: '4년제', depts: '미래자동차공학과·소프트웨어학부·생명과학과·경영학부·사학과', allMajors: '생명과학과·생물학과·사학과·정책학과·파이낸스경영학과·미래자동차공학과·자원환경공학과·원자력공학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU + '·의예과', cut: 1.9, cutPct: 95.5, quotaLabel: '올해 790명 (총 1,320명 정원)', bonus: '수능 표준점수·변환표준점수 반영 (수학·탐구 비중 높음)', rates5yr: [4.8, 5.0, 5.6, 5.2, 5.4], quotas5yr: [820, 810, 800, 795, 790], pros: '공학·미래차·소프트웨어·자연·상경 취업 경쟁력이 매우 높고 반영비율 차이가 뚜렷함', cons: '가군 하향 지원자가 유입되는 해에는 인기 학과 합격선이 빠르게 올라감', strategy: '변환표준점수 체계와 계열별 반영비율 차이를 활용하면 유리합니다.' },
       { id: 'ewha-na', name: '이화여자대학교', aliases: '이화여대,이대', group: '나군', region: '서울', termType: '4년제', depts: '사학과·생명과학과·초등교육과·특수교육과·의예과', allMajors: '생명과학과·생물학과·사학과·초등교육과·특수교육과·유아교육과·기독교학과·북한학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU + '·약학과·미래산업약학과·의예과·관현악과·디자인학부', cut: 2.0, cutPct: 94.5, quotaLabel: '올해 810명 (총 1,450명 정원)', bonus: '계열별 통합선발 및 학과별 반영', rates5yr: [4.1, 4.3, 4.8, 4.4, 4.6], quotas5yr: [830, 825, 820, 815, 810], pros: '사범대학·인문·자연과학·약학·공학 전반의 우수한 학업 인프라와 안정적 경쟁률', cons: '통합선발과 학과별 모집의 반영비율이 다르므로 모집요강 확인 필수', strategy: '나군 여학생 최상위 선호 대학으로 계열별 반영비율을 따져봐야 합니다.' },
       { id: 'cau-da', name: '중앙대학교(다군)', aliases: '중대,중앙대', group: '다군', region: '서울', termType: '4년제', depts: '소프트웨어학부·경영학부·생명과학과·역사학과', allMajors: '생명과학과·생물학과·역사학과·사학과·공연영상창작학부·유아교육과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU + '·약학부·의학부', cut: 2.2, cutPct: 93.0, quotaLabel: '올해 340명 (총 1,920명 정원)', bonus: '다군 고경쟁률·충원율 변수 큼', rates5yr: [12.8, 13.9, 16.4, 14.6, 15.2], quotas5yr: [310, 320, 330, 335, 340], pros: '다군 서울권 최상위 선호 대학으로 가·나군 상위권 이탈에 따른 대규모 추가합격 기회가 큼', cons: '경쟁률이 13~16:1로 매우 높아 최초 합격 문턱이 높고 충원율 변동 폭이 큼', strategy: '다군 특성상 경쟁률보다 실제 추가합격 충원율을 중심으로 판단해야 합니다.' },
       { id: 'khu-ga', name: '경희대학교', aliases: '경희대', group: '가군', region: '서울', termType: '4년제', depts: '생물학과·자율전공학부·경영학과·한의예과·사학과', allMajors: '생물학과·생명과학과·사학과·자율전공학부·호텔관광대학·지리학과·한의예과·치의예과·약학과·한약학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 2.3, cutPct: 92.5, quotaLabel: '올해 760명 (총 1,480명 정원)', bonus: '인문/자연 영역별 차등 반영', rates5yr: [5.1, 5.4, 6.0, 5.6, 5.8], quotas5yr: [790, 780, 770, 765, 760], pros: '생물학과·인문·상경·자율전공·한의예 등 학과 선택 폭이 넓고 가군 균형 잡기 좋음', cons: '인기 학과로 지원자가 쏠리는 경향이 있어 학과별 경쟁률 편차를 확인해야 함', strategy: '5개년 경쟁률 추이와 충원율을 함께 확인하여 학과를 선정하는 것이 좋습니다.' },
       { id: 'uos-ga', name: '서울시립대학교', aliases: '시립대', group: '가군', region: '서울', termType: '4년제', depts: '세무학과·도시행정학과·생명과학과·전자전기컴퓨터공학부·국사학과', allMajors: '생명과학과·생물학과·국사학과·사학과·도시행정학과·국제관계학과·도시사회학과·도시공학과·조경학과·교통공학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 2.4, cutPct: 91.5, quotaLabel: '올해 640명 (총 1,120명 정원)', bonus: '서울시립대 정시 환산식 적용', rates5yr: [4.5, 4.7, 5.3, 4.9, 5.1], quotas5yr: [660, 655, 650, 645, 640], pros: '합리적인 등록금과 행정·도시·세무·자연·공학 분야의 전문성, 안정적인 경쟁률', cons: '학과별 모집 인원이 소규모인 경우가 많아 소수점 환산 점수에서 촘촘한 경쟁 발생', strategy: '백분위·표준점수 환산 유불리를 꼼꼼히 따져 지원해야 합니다.' },
-      { id: 'hufs-na', name: '한국외국어대학교', aliases: '외대,한국외대', group: '나군', region: '서울', termType: '4년제', depts: 'LD학부·LT학부·영어통번역학부·경영학부·사학과', allMajors: '생명공학과·사학과·언어인지과학과·LD학부·LT학부·아랍어과·스페인어과·노어과·중국언어문화학부·일본언어문화학부·한국어교육과·' + STD_HUMANITIES_SOCIAL + '·수학과·통계학과·화학과·전자공학과·컴퓨터공학부·정보통신공학과', cut: 2.5, cutPct: 90.5, quotaLabel: '올해 730명 (총 1,340명 정원)', bonus: '외국어·인문계열 강세', rates5yr: [4.9, 5.2, 5.8, 5.3, 5.5], quotas5yr: [750, 745, 740, 735, 730], pros: '인문·어문·특수어·상경 선택지가 넓고 이중전공을 통한 상경·국제 융합이 활발함', cons: '간판 학과와 소수어과 간 입결·경쟁률 차이가 커 학과별 유불리가 뚜렷함', strategy: '학과별 경쟁률 격차를 고려해 추이를 살피는 전략이 유효합니다.' },
+      { id: 'hufs-na', name: '한국외국어대학교', aliases: '외대,한국외대', group: '나군', region: '서울', termType: '4년제', depts: 'LD학부·LT학부·영어통번역학부·경영학부·사학과', allMajors: '생명공학과·사학과·언어인지과학과·LD학부·LT학부·아랍어과·스페인어과·노어과·중국언어문화학부·일본언어문화학부·한국어교육과·' + STD_HUMANITIES_SOCIAL + '·수학과·통계학과·화학과·전자공학과·컴퓨터공학부·정보통신공학과', cut: 2.5, cutPct: 90.5, quotaLabel: '올해 730명 (총 1,340명 정원)', bonus: '외국어·인문계열 강세 (국어·탐구 우수 유리)', rates5yr: [4.9, 5.2, 5.8, 5.3, 5.5], quotas5yr: [750, 745, 740, 735, 730], pros: '인문·어문·특수어·상경 선택지가 넓고 이중전공을 통한 상경·국제 융합이 활발함', cons: '간판 학과와 소수어과 간 입결·경쟁률 차이가 커 학과별 유불리가 뚜렷함', strategy: '학과별 경쟁률 격차를 고려해 추이를 살피는 전략이 유효합니다.' },
       { id: 'konkuk-da', name: '건국대학교(다군)', aliases: '건대,건국대', group: '다군', region: '서울', termType: '4년제', depts: '생명과학특성학과·미디어커뮤니케이션학과·스마트ICT융합공학과·사학과', allMajors: '생명과학특성학과·생물학과·줄기세포재생공학과·사학과·융합인재학부·문화콘텐츠학과·스마트ICT융합공학과·일어교육과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU + '·수의예과·건축학부', cut: 2.6, cutPct: 90.0, quotaLabel: '올해 310명 (총 1,650명 정원)', bonus: '다군 모집단위 반영비율 확인', rates5yr: [11.5, 12.6, 14.9, 13.2, 13.8], quotas5yr: [285, 290, 300, 305, 310], pros: '다군에서 생명·미디어·ICT·융합계열 선호도가 높고 서울권 다군 주력 카드로 활용 가치가 큼', cons: '다군 모집 정원이 제한적이고 11~15:1의 고경쟁률로 추합 대기 기간이 길어짐', strategy: '가·나군 결과에 따른 충원 변수를 감안해 배치해야 합니다.' },
-      { id: 'dongguk-na', name: '동국대학교', aliases: '동대,동국대', group: '나군', region: '서울', termType: '4년제', depts: '경찰행정학부·AI소프트웨어융합학부·생명과학과·경영학과·사학과', allMajors: '생명과학과·생물학과·사학과·경찰행정학부·불교학부·영화영상학과·광고홍보학과·AI소프트웨어융합학부·역사교육과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU + '·약학과', cut: 2.7, cutPct: 89.0, quotaLabel: '올해 740명 (총 1,360명 정원)', bonus: '계열별 반영비율 차등', rates5yr: [5.2, 5.5, 6.2, 5.7, 5.9], quotas5yr: [760, 755, 750, 745, 740], pros: '인문·경찰행정·AI소프트웨어·생명·미디어 등 특성화 학과 브랜드가 뚜렷함', cons: '인기 학과 경쟁률이 6:1 안팎으로 형성되어 최종 컷 상승 가능성을 염두에 둬야 함', strategy: '충원율과 영역별 반영비율을 함께 살펴야 합니다.' },
+      { id: 'dongguk-na', name: '동국대학교', aliases: '동대,동국대', group: '나군', region: '서울', termType: '4년제', depts: '경찰행정학부·AI소프트웨어융합학부·생명과학과·경영학과·사학과', allMajors: '생명과학과·생물학과·사학과·경찰행정학부·불교학부·영화영상학과·광고홍보학과·AI소프트웨어융합학부·역사교육과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU + '·약학과', cut: 2.7, cutPct: 89.0, quotaLabel: '올해 740명 (총 1,360명 정원)', bonus: '계열별 반영비율 차등 (국어·탐구 우수 유리)', rates5yr: [5.2, 5.5, 6.2, 5.7, 5.9], quotas5yr: [760, 755, 750, 745, 740], pros: '인문·경찰행정·AI소프트웨어·생명·미디어 등 특성화 학과 브랜드가 뚜렷함', cons: '인기 학과 경쟁률이 6:1 안팎으로 형성되어 최종 컷 상승 가능성을 염두에 둬야 함', strategy: '충원율과 영역별 반영비율을 함께 살펴야 합니다.' },
       { id: 'hongik-da', name: '홍익대학교(다군)', aliases: '홍대,홍익대', group: '다군', region: '서울', termType: '4년제', depts: '자율전공학부·컴퓨터공학과·경영학부·디자인학부·역사교육과', allMajors: '역사교육과·사학과·예술학과·시각디자인학과·산업디자인학과·회화과·조소과·자율전공학부·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 2.8, cutPct: 88.5, quotaLabel: '올해 360명 (총 1,580명 정원)', bonus: '다군 경쟁률 추이 중요', rates5yr: [11.9, 13.0, 15.3, 13.6, 14.1], quotas5yr: [330, 340, 350, 355, 360], pros: '자율전공·컴퓨터·경영·디자인·사범 등 다군 모집 규모가 확보되어 전략 카드로 유용함', cons: '다군 특성상 12~15:1의 높은 경쟁률이 반복됨', strategy: '다군 핵심 학과 경쟁률 추이를 함께 확인해야 합니다.' },
       { id: 'sookmyung-na', name: '숙명여자대학교', aliases: '숙명여대,숙대', group: '나군', region: '서울', termType: '4년제', depts: '생명시스템학부·역사문화학과·미디어학부·약학부·경영학부', allMajors: '생명시스템학부·생물학과·역사문화학과·사학과·가족자원경영학과·아동복지학부·홍보광고학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU + '·약학부', cut: 2.9, cutPct: 87.5, quotaLabel: '올해 690명 (총 1,240명 정원)', bonus: '계열별 선택과목 반영', rates5yr: [4.6, 4.9, 5.5, 5.0, 5.2], quotas5yr: [710, 705, 700, 695, 690], pros: '생명시스템·역사문화·미디어·상경·약학 등 서울 도심 여대 강점과 안정적 충원', cons: '계열별 수·탐 반영비율 차이에 따른 유불리 확인 필요', strategy: '강점 영역 반영비율이 유리한 모집단위를 고르면 합격 가능성이 높아집니다.' },
-      { id: 'kookmin-ga', name: '국민대학교', aliases: '국민대', group: '가군', region: '서울', termType: '4년제', depts: '자동차공학전공·AI빅데이터융합경영학부·경영학부·공연예술학부·한국역사학과', allMajors: '한국역사학과·사학과·자동차공학전공·AI빅데이터융합경영학부·공연예술학부·임산생명공학과·산림환경시스템학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 3.1, cutPct: 86.0, quotaLabel: '올해 710명 (총 1,290명 정원)', bonus: '우수 영역 가중치 적용', rates5yr: [5.5, 5.8, 6.5, 6.0, 6.2], quotas5yr: [730, 725, 720, 715, 710], pros: '자동차·AI빅데이터·디자인·인문·상경 특성화 강점과 우수 영역 가중치 적용 유리', cons: '특성화 학과는 입결이 높게 형성되며 경쟁률이 6:1 안팎임', strategy: '우수 영역 가중치 적용 시 체감 컷을 낮출 수 있습니다.' },
+      { id: 'kookmin-ga', name: '국민대학교', aliases: '국민대', group: '가군', region: '서울', termType: '4년제', depts: '자동차공학전공·AI빅데이터융합경영학부·경영학부·공연예술학부·한국역사학과', allMajors: '한국역사학과·사학과·자동차공학전공·AI빅데이터융합경영학부·공연예술학부·임산생명공학과·산림환경시스템학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 3.1, cutPct: 86.0, quotaLabel: '올해 710명 (총 1,290명 정원)', bonus: '우수 영역 가중치 적용 (편차 큰 성적 유리)', rates5yr: [5.5, 5.8, 6.5, 6.0, 6.2], quotas5yr: [730, 725, 720, 715, 710], pros: '자동차·AI빅데이터·디자인·인문·상경 특성화 강점과 우수 영역 가중치 적용 유리', cons: '특성화 학과는 입결이 높게 형성되며 경쟁률이 6:1 안팎임', strategy: '우수 영역 가중치 적용 시 체감 컷을 낮출 수 있습니다.' },
       { id: 'ssu-da', name: '숭실대학교(다군)', aliases: '숭실대', group: '다군', region: '서울', termType: '4년제', depts: '소프트웨어학부·금융학부·의생명시스템학부·정보보호학과', allMajors: '의생명시스템학부·생물학과·사학과·문예창작전공·금융학부·글로벌통상학과·정보사회학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 3.2, cutPct: 85.0, quotaLabel: '올해 290명 (총 1,210명 정원)', bonus: 'IT·상경계열 가산점', rates5yr: [9.6, 10.5, 12.4, 10.9, 11.4], quotas5yr: [270, 275, 280, 285, 290], pros: '인문·상경·소프트웨어·금융·의생명 등 실용·IT 학과 경쟁력이 높음', cons: 'IT·금융·상경 계열로 지원자가 집중됨', strategy: '다군 전략 카드로 활용도가 높습니다.' },
       { id: 'sejong-na', name: '세종대학교', aliases: '세종대', group: '나군', region: '서울', termType: '4년제', depts: '역사학과·호텔관광경영학부·소프트웨어학과·스마트생명산업융합학과', allMajors: '스마트생명산업융합학과·생물학과·역사학과·사학과·호텔관광경영학부·외식경영학부·만화애니메이션텍전공·항공시스템공학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 3.2, cutPct: 85.0, quotaLabel: '올해 720명 (총 1,350명 정원)', bonus: '수학·탐구 반영비율 확인', rates5yr: [5.4, 5.7, 6.4, 5.9, 6.1], quotas5yr: [740, 735, 730, 725, 720], pros: '호텔관광·소프트웨어·만화애니메이션·항공시스템·생명 등 특성화 분야 경쟁력 우수', cons: '인기 특성화 전공은 경쟁률과 컷이 일반 학과보다 높음', strategy: '학과별 경쟁률과 반영비율 차이를 비교해 지원하세요.' },
-      { id: 'kwangwoon-ga', name: '광운대학교', aliases: '광운대', group: '가군', region: '서울', termType: '4년제', depts: '전자공학과·소프트웨어학부·동북아문화산업학부·경영학부', allMajors: '동북아문화산업학부·사학과·로봇학부·전자융합공학과·전자통신공학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 3.5, cutPct: 82.0, quotaLabel: '올해 590명 (총 1,080명 정원)', bonus: 'IT·전자계열 강세', rates5yr: [5.6, 5.9, 6.6, 6.1, 6.3], quotas5yr: [610, 605, 600, 595, 590], pros: '전자·소프트웨어·로봇 등 IT 공학 분야 전통과 인문·상경 융합 교육 환경 우수', cons: '공학 계열 대비 인문·사회 모집 정원이 적은 편임', strategy: '가군에서 서울권 IT·인문 적정 카드로 검토할 만합니다.' },
+      { id: 'kwangwoon-ga', name: '광운대학교', aliases: '광운대', group: '가군', region: '서울', termType: '4년제', depts: '전자공학과·소프트웨어학부·동북아문화산업학부·경영학부', allMajors: '동북아문화산업학부·사학과·로봇학부·전자융합공학과·전자통신공학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 3.5, cutPct: 82.0, quotaLabel: '올해 590명 (총 1,080명 정원)', bonus: 'IT·전자계열 강세 (수학·과탐 유리)', rates5yr: [5.6, 5.9, 6.6, 6.1, 6.3], quotas5yr: [610, 605, 600, 595, 590], pros: '전자·소프트웨어·로봇 등 IT 공학 분야 전통과 인문·상경 융합 교육 환경 우수', cons: '공학 계열 대비 인문·사회 모집 정원이 적은 편임', strategy: '가군에서 서울권 IT·인문 적정 카드로 검토할 만합니다.' },
       { id: 'sungshin-ga', name: '성신여자대학교', aliases: '성신여대', group: '가군', region: '서울', termType: '4년제', depts: '사학과·바이오생명공학과·간호학과·심리학과·뷰티산업학과', allMajors: '바이오생명공학과·생물학과·사학과·뷰티산업학과·지리학과·청정융합에너지공학과·AI융합학부·유아교육과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 3.6, cutPct: 81.5, quotaLabel: '올해 630명 (총 1,150명 정원)', bonus: '우수 영역 반영 가능', rates5yr: [5.3, 5.6, 6.2, 5.7, 5.9], quotas5yr: [650, 645, 640, 635, 630], pros: '사학과·바이오생명·간호·심리·사범·뷰티산업 등 특화 전공 만족도 우수', cons: '간호·유아교육 등 선호 학과는 경쟁률이 높게 유지됨', strategy: '가군 서울권 여대 안정·적정 카드로 활용도가 높습니다.' },
       { id: 'snue-na', name: '서울교육대학교', aliases: '서울교대', group: '나군', region: '서울', termType: '4년제', depts: '초등교육과', allMajors: '초등교육과·교육학과', cut: 2.1, cutPct: 93.5, quotaLabel: '올해 180명 (초등교육 단일)', bonus: '면접 및 성비 적용 확인', rates5yr: [2.3, 2.4, 2.7, 2.5, 2.6], quotas5yr: [195, 190, 185, 182, 180], pros: '초등교원 임용 최상위 교육대학으로 경쟁률이 2점대 중반으로 매우 안정적', cons: '초등교육 단일 모집으로 교직 적성·면접 준비가 필수적임', strategy: '나군 교대 지원 시 수능 환산점수와 면접 반영 비중을 확인하세요.' },
 
@@ -714,11 +724,11 @@
       { id: 'ajou-ga', name: '아주대학교', aliases: '아주대', group: '가군', region: '수도권', termType: '4년제', depts: '전자공학과·소프트웨어학과·생명과학과·간호학과·경영학과', allMajors: '생명과학과·생물학과·사학과·문화콘텐츠학과·금융공학과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU + '·의학과·약학과', cut: 3.1, cutPct: 86.0, quotaLabel: '올해 680명 (총 1,180명 정원)', bonus: '수학·과탐 선택과목 가산점', rates5yr: [4.9, 5.2, 5.8, 5.4, 5.6], quotas5yr: [700, 695, 690, 685, 680], pros: '전자·소프트웨어·생명·간호·경영 취업 성과가 우수하고 수학·과탐 가산점 적용 유리', cons: '간호·소프트웨어 등 주력 학과는 소신권으로 올라갈 수 있음', strategy: '수학·과탐 가산점 적용 여부가 실질 합격선에 연결됩니다.' },
       { id: 'inha-na', name: '인하대학교', aliases: '인하대', group: '나군', region: '수도권', termType: '4년제', depts: '아태물류학부·항공우주공학과·생명과학과·기계공학과·경영학과', allMajors: '생명과학과·생물학과·사학과·아태물류학부·항공우주공학과·조선해양공학과·사회교육과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU + '·의예과', cut: 3.2, cutPct: 85.0, quotaLabel: '올해 700명 (총 1,250명 정원)', bonus: '물류·공과 특성화 가산', rates5yr: [5.0, 5.3, 6.0, 5.5, 5.7], quotas5yr: [720, 715, 710, 705, 700], pros: '아태물류·항공우주·기계·생명 등 특성화 분야 취업률이 높음', cons: '서울권 대학 지원자의 나군 보험 지원이 겹쳐 충원 추이를 끝까지 확인해야 함', strategy: '특성화 학과 경쟁률과 추가합격 회전율을 함께 고려해야 합니다.' },
       { id: 'dankook-da', name: '단국대학교(죽전·다군)', aliases: '단국대', group: '다군', region: '수도권', termType: '4년제', depts: '소프트웨어학과·경영학부·특수교육과·분자생물학과·사학과', allMajors: '분자생물학과·생물학과·생명과학과·사학과·특수교육과·한문교육과·과학교육과·응용화학과·고분자시스템공학부·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 3.5, cutPct: 82.5, quotaLabel: '올해 330명 (총 1,390명 정원)', bonus: '다군 모집단위 반영', rates5yr: [9.1, 9.9, 11.8, 10.4, 10.9], quotas5yr: [310, 315, 320, 325, 330], pros: '수도권 다군 중 모집 인원이 넉넉하고 인문·생명·소프트웨어·경영·특수교육 선택 폭이 넓음', cons: '다군 경쟁률이 9~11:1 수준으로 추합권까지 계산해야 함', strategy: '학과별 모집 인원과 경쟁률 흐름을 살펴봐야 합니다.' },
-      { id: 'gachon-da', name: '가천대학교(다군)', aliases: '가천대', group: '다군', region: '수도권', termType: '4년제', depts: '반도체공학과·AI소프트웨어학부·생명과학과·간호학과·경영학부', allMajors: '생명과학과·생물학과·사학과·경찰행정학과·반도체공학과·AI소프트웨어학부·물리치료학과·치위생학과·임상병리학과·응급구조학과·방사선학과·한의예과·약학과·의예과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 3.8, cutPct: 80.0, quotaLabel: '올해 410명 (총 1,740명 정원)', bonus: '우수 영역 반영 전략 활용', rates5yr: [10.4, 11.3, 13.5, 12.0, 12.6], quotas5yr: [380, 390, 400, 405, 410], pros: '다군 410명 대규모 모집과 우수 영역 반영 전형, 보건·의료·생명·반도체 강점', cons: '반도체·AI·간호·보건 인기 학과로 지원자가 몰림', strategy: '우수 영역 반영 구조가 유리할 수 있습니다.' },
+      { id: 'gachon-da', name: '가천대학교(다군)', aliases: '가천대', group: '다군', region: '수도권', termType: '4년제', depts: '반도체공학과·AI소프트웨어학부·생명과학과·간호학과·경영학부', allMajors: '생명과학과·생물학과·사학과·경찰행정학과·반도체공학과·AI소프트웨어학부·물리치료학과·치위생학과·임상병리학과·응급구조학과·방사선학과·한의예과·약학과·의예과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 3.8, cutPct: 80.0, quotaLabel: '올해 410명 (총 1,740명 정원)', bonus: '우수 영역 반영 전략 활용 (편차 큰 성적 유리)', rates5yr: [10.4, 11.3, 13.5, 12.0, 12.6], quotas5yr: [380, 390, 400, 405, 410], pros: '다군 410명 대규모 모집과 우수 영역 반영 전형, 보건·의료·생명·반도체 강점', cons: '반도체·AI·간호·보건 인기 학과로 지원자가 몰림', strategy: '우수 영역 반영 구조가 유리할 수 있습니다.' },
       { id: 'inu-ga', name: '인천대학교', aliases: '인천대', group: '가군', region: '수도권', termType: '4년제', depts: '동북아국제통상학부·생명과학부·도시행정학과·전자공학과', allMajors: '생명과학부·생물학과·분자의생명전공·사학과·동북아국제통상학부·도시행정학과·해양학과·유아교육과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 3.7, cutPct: 80.5, quotaLabel: '올해 740명 (총 1,380명 정원)', bonus: '국립대학 등록금 및 송도 캠퍼스', rates5yr: [4.8, 5.1, 5.7, 5.2, 5.4], quotas5yr: [760, 755, 750, 745, 740], pros: '수도권 국립대로 등록금 부담이 적고 송도 바이오·국제도시 산학 연계 강점', cons: '동북아국제통상 등 특성화 학과는 일반 학과보다 입결이 높음', strategy: '가군 수도권 국립대 안정·적정 카드로 활용도가 높습니다.' },
       { id: 'kyonggi-da', name: '경기대학교(다군)', aliases: '경기대', group: '다군', region: '수도권', termType: '4년제', depts: '관광개발학과·경찰행정학과·생명과학과·컴퓨터공학전공·사학과', allMajors: '생명과학과·생물학과·사학과·관광개발학과·호텔외식경영학부·경찰행정학과·교정보호학과·유아교육과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 4.1, cutPct: 77.0, quotaLabel: '올해 270명 (총 1,150명 정원)', bonus: '다군 반영비율 적용', rates5yr: [8.2, 8.9, 10.6, 9.4, 9.8], quotas5yr: [255, 260, 265, 268, 270], pros: '인문·관광·경찰행정·생명·컴퓨터 등 전통 강세 학과가 있고 수도권 다군 적정·안정권 확보 유리', cons: '경찰행정·관광 등 간판 학과는 경쟁률과 합격선이 높음', strategy: '선호 학과의 지원자 집중도를 확인하는 것이 좋습니다.' },
       { id: 'catholic-na', name: '가톨릭대학교', aliases: '가톨릭대,가대', group: '나군', region: '수도권', termType: '4년제', depts: '국사학과·의생명과학과·심리학과·사회복지학과·간호학과', allMajors: '의생명과학과·생물학과·생명공학과·국사학과·사학과·특수교육과·아동학과·약학과·의예과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 3.9, cutPct: 79.0, quotaLabel: '올해 610명 (총 1,120명 정원)', bonus: '부천·서울 접근성 우수', rates5yr: [4.9, 5.2, 5.8, 5.3, 5.5], quotas5yr: [630, 625, 620, 615, 610], pros: '서울 구로·영등포와 인접한 입지와 인문·심리·의생명·간호·의약계열 강점', cons: '의예·약학·간호 등 보건의료 계열과 일반 학과 간 성적 격차가 큼', strategy: '나군 수도권 인문·자연 안정 카드로 적합합니다.' },
-      { id: 'suwon-da', name: '수원대학교(다군)', aliases: '수원대', group: '다군', region: '수도권', termType: '4년제', depts: '정보보호학과·ICT융합학부·생명과학과·경영학부·디자인학부', allMajors: '생명과학과·생물학과·사학과·호텔관광학부·정보보호학과·ICT융합학부·디자인학부·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 4.8, cutPct: 71.0, quotaLabel: '올해 250명 (총 1,080명 정원)', bonus: '3개 영역 우수 반영 가능', rates5yr: [7.4, 8.0, 9.5, 8.3, 8.7], quotas5yr: [240, 242, 245, 248, 250], pros: '3개 영역 우수 반영 등 부담이 적은 반영 구조로 4등급대 수험생의 다군 안정 카드로 적합', cons: '다군 특성상 경쟁률이 7~9:1 수준으로 형성됨', strategy: '학과별 반영 조건을 활용해 안정 카드로 검토할 수 있습니다.' },
+      { id: 'suwon-da', name: '수원대학교(다군)', aliases: '수원대', group: '다군', region: '수도권', termType: '4년제', depts: '정보보호학과·ICT융합학부·생명과학과·경영학부·디자인학부', allMajors: '생명과학과·생물학과·사학과·호텔관광학부·정보보호학과·ICT융합학부·디자인학부·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 4.8, cutPct: 71.0, quotaLabel: '올해 250명 (총 1,080명 정원)', bonus: '3개 영역 우수 반영 가능 (약점 과목 제외 유리)', rates5yr: [7.4, 8.0, 9.5, 8.3, 8.7], quotas5yr: [240, 242, 245, 248, 250], pros: '3개 영역 우수 반영 등 부담이 적은 반영 구조로 4등급대 수험생의 다군 안정 카드로 적합', cons: '다군 특성상 경쟁률이 7~9:1 수준으로 형성됨', strategy: '학과별 반영 조건을 활용해 안정 카드로 검토할 수 있습니다.' },
 
       // 지방 4년제 (거점국립 + 교원대 + 주요 사립)
       { id: 'knue-ga', name: '한국교원대학교', aliases: '교원대,한국교원대', group: '가군', region: '지방거점', termType: '4년제', depts: '생물교육과·역사교육과·초등교육과·국어교육과·수학교육과', allMajors: '생물교육과·생물학과·역사교육과·사학과·초등교육과·유아교육과·특수교육과·일반사회교육과·지리교육과·윤리교육과·물리교육과·화학교육과·지구과학교육과·컴퓨터교육과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 2.3, cutPct: 92.0, quotaLabel: '올해 310명 (종합교원양성대)', bonus: '사범·초등·유아 전 학과 개설', rates5yr: [3.8, 4.0, 4.5, 4.1, 4.3], quotas5yr: [325, 320, 318, 315, 310], pros: '국내 유일 유아·초등·중등 종합 교원양성 국립대로 임용 합격 실적과 기숙사·장학 혜택 우수', cons: '전 학과가 교원양성 목적이므로 교직 진로 적합성과 면접 준비가 필수적임', strategy: '사범계열·생물교육·역사교육·초등교육 지망생에게 가군 핵심 선택지입니다.' },
@@ -733,20 +743,19 @@
       { id: 'jejunu-na', name: '제주대학교', aliases: '제주대', group: '나군', region: '지방거점', termType: '4년제', depts: '생물학과·사학과·관광경영학과·초등교육과·간호학과', allMajors: '생물학과·생명공학부·사학과·관광경영학과·관광개발학과·초등교육과·해양생명과학과·수의예과·약학과·의예과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 4.0, cutPct: 77.5, quotaLabel: '올해 680명 (총 1,280명 정원)', bonus: '관광·해양·생물·교육 특성화 국립대', rates5yr: [3.9, 4.1, 4.6, 4.2, 4.4], quotas5yr: [700, 695, 690, 685, 680], pros: '생물·관광·해양·초등교육·수의 등 특화 분야 경쟁력과 낮은 등록금', cons: '도서 지역 특성상 타 지역 수험생은 기숙사·항공 이동 여건 고려 필요', strategy: '생물·관광·해양·교육 분야 지망생에게 안정적인 국립대 선택지입니다.' },
       { id: 'yu-da', name: '영남대학교', aliases: '영남대', group: '다군', region: '지방거점', termType: '4년제', depts: '생명과학과·사학과·경찰행정학과·약학부·기계공학부', allMajors: '생명과학과·생물학과·사학과·문화인류학과·경찰행정학과·새마을국제개발학과·특수체육교육과·약학부·의예과·' + STD_HUMANITIES_SOCIAL + '·' + STD_STEM_EDU, cut: 4.3, cutPct: 75.0, quotaLabel: '올해 920명 (총 1,780명 정원)', bonus: '대구·경북 대형 사립대 · 다군 모집', rates5yr: [5.1, 5.5, 6.2, 5.7, 5.9], quotas5yr: [950, 940, 930, 925, 920], pros: '대구·경북권 대표 대형 사립대로 인문·자연·상경·공학·약학 등 거의 전 학과 개설', cons: '약학·경찰행정 등 간판 학과와 일반 학과 간 합격선 편차가 큼', strategy: '다군에서 4등급대 수험생이 안정·적정 지원하기 좋은 대형 대학입니다.' },
 
-      // 2년제·3년제 전문대학 (서울·수도권·지방 포함)
-      { id: 'dongyang-2y', name: '동양미래대학교(2년제)', aliases: '동양미래대,동미대', group: '가군', region: '서울', termType: '2년제', depts: '경영학과·세무회계과·컴퓨터소프트웨어공학과·기계공학과·실내환경디자인과', allMajors: '경영학과·세무회계과·유통마케팅학과·관광컨벤션학과·컴퓨터소프트웨어공학과·컴퓨터정보공학과·인공지능소프트웨어학과·기계공학과·기계설계공학과·로봇자동화공학과·전기공학과·정보전자공학과·건축과·실내환경디자인과·시각디자인과·생명화학공학과', cut: 4.6, cutPct: 73.0, quotaLabel: '올해 490명 (서울 2년제 정시)', bonus: '서울권 2년제 · 수능 우수영역 반영', rates5yr: [6.8, 7.2, 8.1, 7.4, 7.7], quotas5yr: [470, 475, 480, 485, 490], pros: '서울 구로구 소재의 높은 접근성과 공학·IT·경영·세무회계 분야의 탄탄한 취업 실적', cons: '서울권 대표 2년제 공학·경영 대학으로 인기 학과는 7~8:1 수준의 경쟁률을 형성함', strategy: '서울권 통학이 가능하며 실무 취업 중심 학과 경쟁력이 우수합니다.' },
-      { id: 'myongji-2y', name: '명지전문대학(2년제)', aliases: '명지전문대,명전', group: '나군', region: '서울', termType: '2년제', depts: '사회복지과·유아교육과·실용음악과·세무회계과·소프트웨어콘텐츠과', allMajors: '사회복지과·유아교육과·청소년교육복지과·행정과·세무회계과·경영과·항공서비스과·뷰티매니지먼트과·실용음악과·연극영상학과·문예창작과·소프트웨어콘텐츠과·정보통신공학과·기계공학과·토목공학과·패션텍스타일세라믹과', cut: 4.8, cutPct: 71.0, quotaLabel: '올해 460명 (서울 2년제 정시)', bonus: '서울 서대문구 · 인문·복지·예체능 강세', rates5yr: [6.5, 7.0, 7.9, 7.2, 7.5], quotas5yr: [440, 445, 450, 455, 460], pros: '서울 도심 입지와 사회복지·유아교육·세무·실용음악·IT 등 인문·예체능·공학 균형 개설', cons: '유아교육·실용음악·항공서비스 등 인기 학과는 경쟁률이 높게 형성됨', strategy: '서울권 2년제 인문·복지·실무 학과 희망자에게 적합합니다.' },
-      { id: 'hanyangw-2y', name: '한양여자대학교(2년제)', aliases: '한양여대', group: '다군', region: '서울', termType: '2년제', depts: '항공과·호텔관광과·치위생과·유아교육과·실용음악과', allMajors: '항공과·호텔관광과·비서인재과·세무회계과·행정실무과·사회복지과·유아교육과·아동보육과·치위생과·보건행정과·식품영양과·외식조리과·실용음악과·웹툰과·시각미디어디자인과·인테리어디자인과·패션디자인과·컴퓨터소프트웨어과·빅데이터과', cut: 4.7, cutPct: 72.0, quotaLabel: '올해 510명 (서울 2년제 정시)', bonus: '서울 성동구 · 취업률 우수 여자전문대', rates5yr: [7.1, 7.6, 8.5, 7.8, 8.1], quotas5yr: [490, 495, 500, 505, 510], pros: '서울 왕십리 인접 입지와 항공·호텔관광·치위생·유아교육·디자인 분야 높은 취업률', cons: '보건(치위생)·항공·유아교육과는 경쟁률과 합격선이 높은 편임', strategy: '서울권 2년제 실무·보건·관광·디자인 진로에 강점이 있습니다.' },
-      { id: 'inhartc-2y', name: '인하공업전문대학(2년제)', aliases: '인하공전', group: '가군', region: '수도권', termType: '2년제', depts: '항공경영과·항공기계과·항공운항과·정보통신과·경영과', allMajors: '항공경영과·항공운항과·항공기계과·항공재료공학과·항공정비과·기계공학과·기계설계과·메카트로닉스과·전기정보과·전자공학과·정보통신과·컴퓨터정보과·컴퓨터시스템과·건축과·실내건축과·토목환경과·화공환경과·조선기계과·경영과·비서과·호텔경영과·관광경영과·패션디자인과·산업디자인과', cut: 4.5, cutPct: 74.0, quotaLabel: '올해 520명 (수도권 2년제 정시)', bonus: '수능 등급·백분위 반영', rates5yr: [6.4, 6.9, 7.8, 7.1, 7.5], quotas5yr: [500, 505, 510, 515, 520], pros: '국내 최상위권 2년제 공학·항공·경영 특성화 대학으로 대기업·항공사 취업 연계 강점', cons: '항공운항·항공기계 등 인기과는 4년제 중위권 수준의 경쟁률(6~7:1)을 보임', strategy: '2년제 실무 중심 특성화 대학으로 취업 연계 학과 선호도가 높습니다.' },
+      // 2년제·3년제 전문대학
+      { id: 'dongyang-2y', name: '동양미래대학교(2년제)', aliases: '동양미래대,동미대', group: '가군', region: '서울', termType: '2년제', depts: '경영학과·세무회계과·컴퓨터소프트웨어공학과·기계공학과·실내환경디자인과', allMajors: '경영학과·세무회계과·유통마케팅학과·관광컨벤션학과·컴퓨터소프트웨어공학과·컴퓨터정보공학과·인공지능소프트웨어학과·기계공학과·기계설계공학과·로봇자동화공학과·전기공학과·정보전자공학과·건축과·실내환경디자인과·시각디자인과·생명화학공학과', cut: 4.6, cutPct: 73.0, quotaLabel: '올해 490명 (서울 2년제 정시)', bonus: '서울권 2년제 · 수능 우수영역 반영 (약점 과목 보완 유리)', rates5yr: [6.8, 7.2, 8.1, 7.4, 7.7], quotas5yr: [470, 475, 480, 485, 490], pros: '서울 구로구 소재의 높은 접근성과 공학·IT·경영·세무회계 분야의 탄탄한 취업 실적', cons: '서울권 대표 2년제 공학·경영 대학으로 인기 학과는 7~8:1 수준의 경쟁률을 형성함', strategy: '서울권 통학이 가능하며 실무 취업 중심 학과 경쟁력이 우수합니다.' },
+      { id: 'myongji-2y', name: '명지전문대학(2년제)', aliases: '명지전문대,명전', group: '나군', region: '서울', termType: '2년제', depts: '사회복지과·유아교육과·실용음악과·세무회계과·소프트웨어콘텐츠과', allMajors: '사회복지과·유아교육과·청소년교육복지과·행정과·세무회계과·경영과·항공서비스과·뷰티매니지먼트과·실용음악과·연극영상학과·문예창작과·소프트웨어콘텐츠과·정보통신공학과·기계공학과·토목공학과·패션텍스타일세라믹과', cut: 4.8, cutPct: 71.0, quotaLabel: '올해 460명 (서울 2년제 정시)', bonus: '서울 서대문구 · 우수영역 반영', rates5yr: [6.5, 7.0, 7.9, 7.2, 7.5], quotas5yr: [440, 445, 450, 455, 460], pros: '서울 도심 입지와 사회복지·유아교육·세무·실용음악·IT 등 인문·예체능·공학 균형 개설', cons: '유아교육·실용음악·항공서비스 등 인기 학과는 경쟁률이 높게 형성됨', strategy: '서울권 2년제 인문·복지·실무 학과 희망자에게 적합합니다.' },
+      { id: 'hanyangw-2y', name: '한양여자대학교(2년제)', aliases: '한양여대', group: '다군', region: '서울', termType: '2년제', depts: '항공과·호텔관광과·치위생과·유아교육과·실용음악과', allMajors: '항공과·호텔관광과·비서인재과·세무회계과·행정실무과·사회복지과·유아교육과·아동보육과·치위생과·보건행정과·식품영양과·외식조리과·실용음악과·웹툰과·시각미디어디자인과·인테리어디자인과·패션디자인과·컴퓨터소프트웨어과·빅데이터과', cut: 4.7, cutPct: 72.0, quotaLabel: '올해 510명 (서울 2년제 정시)', bonus: '서울 성동구 · 우수영역 반영', rates5yr: [7.1, 7.6, 8.5, 7.8, 8.1], quotas5yr: [490, 495, 500, 505, 510], pros: '서울 왕십리 인접 입지와 항공·호텔관광·치위생·유아교육·디자인 분야 높은 취업률', cons: '보건(치위생)·항공·유아교육과는 경쟁률과 합격선이 높은 편임', strategy: '서울권 2년제 실무·보건·관광·디자인 진로에 강점이 있습니다.' },
+      { id: 'inhartc-2y', name: '인하공업전문대학(2년제)', aliases: '인하공전', group: '가군', region: '수도권', termType: '2년제', depts: '항공경영과·항공기계과·항공운항과·정보통신과·경영과', allMajors: '항공경영과·항공운항과·항공기계과·항공재료공학과·항공정비과·기계공학과·기계설계과·메카트로닉스과·전기정보과·전자공학과·정보통신과·컴퓨터정보과·컴퓨터시스템과·건축과·실내건축과·토목환경과·화공환경과·조선기계과·경영과·비서과·호텔경영과·관광경영과·패션디자인과·산업디자인과', cut: 4.5, cutPct: 74.0, quotaLabel: '올해 520명 (수도권 2년제 정시)', bonus: '수능 등급·백분위 우수영역 반영', rates5yr: [6.4, 6.9, 7.8, 7.1, 7.5], quotas5yr: [500, 505, 510, 515, 520], pros: '국내 최상위권 2년제 공학·항공·경영 특성화 대학으로 대기업·항공사 취업 연계 강점', cons: '항공운항·항공기계 등 인기과는 4년제 중위권 수준의 경쟁률(6~7:1)을 보임', strategy: '2년제 실무 중심 특성화 대학으로 취업 연계 학과 선호도가 높습니다.' },
       { id: 'seoularts-2y', name: '서울예술대학교(2년제)', aliases: '서울예대', group: '나군', region: '수도권', termType: '2년제', depts: '실용음악과·연기과·디지털아트과·문예창작과·예술경영계열', allMajors: '실용음악과·연기과·영화과·방송영상과·디지털아트과·문예창작과·극작과·사진과·시각디자인과·공간디자인과·광고창작과·실용무용과·한국음악과·예술경영계열', cut: 4.2, cutPct: 76.0, quotaLabel: '올해 260명 (수도권 2년제 정시)', bonus: '전공·수능 반영비율 확인', rates5yr: [14.2, 15.1, 16.8, 15.4, 15.9], quotas5yr: [250, 252, 255, 258, 260], pros: '방송·예술·실용음악·디지털아트 분야에서 압도적인 현장 인지도와 학사학위 전공심화 연계', cons: '경쟁률이 14~16:1로 매우 높고 전공별 실기 비중을 반드시 확인해야 함', strategy: '2년제 예술 특성화 대학으로 학과별 실기·수능 반영비율을 확인하세요.' },
-      { id: 'dongseoul-2y', name: '동서울대학교(2년제)', aliases: '동서울대', group: '다군', region: '수도권', termType: '2년제', depts: '행정세무·세무회계·AI소프트웨어과·자동차과·간호학과(3년)·호텔관광과', allMajors: '행정세무·세무회계과·경영학과·호텔관광과·항공서비스과·사회복지과·아동보육과·AI소프트웨어과·컴퓨터소프트웨어과·전자공학과·전기공학과·기계자동차과·자동차과·건축과·실내디자인과·시각디자인과·간호학과·보건의료행정과·물리치료과·치위생과', cut: 5.5, cutPct: 65.0, quotaLabel: '올해 480명 (수도권 2년제 정시)', bonus: '우수 영역·백분위 반영', rates5yr: [5.8, 6.2, 7.1, 6.5, 6.8], quotas5yr: [460, 465, 470, 475, 480], pros: '성남·분당권 접근성과 행정세무·AI소프트웨어·자동차·보건 등 실용 학과 중심 취업 트랙', cons: '간호학과·물리치료과 등 보건계열은 일반 공학·상경 학과보다 합격선이 높게 형성됨', strategy: '2년제 다군에서 실용 학과를 폭넓게 선택할 수 있습니다.' },
-      { id: 'yeonsung-2y', name: '연성대학교(2년제)', aliases: '연성대', group: '가군', region: '수도권', termType: '2년제', depts: '호텔조리과·항공서비스과·반려동물보건과·웹툰만화콘텐츠과·뷰티스타일리스트과', allMajors: '호텔조리과·카페베이커리과·호텔관광과·항공서비스과·반려동물보건과·반려동물산업과·웹툰만화콘텐츠과·게임콘텐츠과·뷰티스타일리스트과·헤어디자인과·메이크업과·스킨케어과·유아교육과·사회복지과·세무회계과·컴퓨터소프트웨어과·전기과·건축과·응급구조과·치위생과·보건의료행정과', cut: 5.3, cutPct: 67.0, quotaLabel: '올해 540명 (수도권 2년제 정시)', bonus: '안양 소재 · 조리·반려동물·뷰티·웹툰 강세', rates5yr: [6.0, 6.5, 7.3, 6.7, 7.0], quotas5yr: [520, 525, 530, 535, 540], pros: '호텔조리·제과제빵·반려동물·뷰티·웹툰·항공서비스 등 최신 실무 특화 학과가 다양함', cons: '항공서비스·유아교육·치위생·반려동물보건 등 인기 전공은 경쟁률이 높음', strategy: '수도권 대표 실무·특성화 2년제 대학으로 진로 맞춤 선택이 유리합니다.' },
+      { id: 'dongseoul-2y', name: '동서울대학교(2년제)', aliases: '동서울대', group: '다군', region: '수도권', termType: '2년제', depts: '행정세무·세무회계·AI소프트웨어과·자동차과·간호학과(3년)·호텔관광과', allMajors: '행정세무·세무회계과·경영학과·호텔관광과·항공서비스과·사회복지과·아동보육과·AI소프트웨어과·컴퓨터소프트웨어과·전자공학과·전기공학과·기계자동차과·자동차과·건축과·실내디자인과·시각디자인과·간호학과·보건의료행정과·물리치료과·치위생과', cut: 5.5, cutPct: 65.0, quotaLabel: '올해 480명 (수도권 2년제 정시)', bonus: '우수 영역·백분위 반영 (약점 과목 보완 유리)', rates5yr: [5.8, 6.2, 7.1, 6.5, 6.8], quotas5yr: [460, 465, 470, 475, 480], pros: '성남·분당권 접근성과 행정세무·AI소프트웨어·자동차·보건 등 실용 학과 중심 취업 트랙', cons: '간호학과·물리치료과 등 보건계열은 일반 공학·상경 학과보다 합격선이 높게 형성됨', strategy: '2년제 다군에서 실용 학과를 폭넓게 선택할 수 있습니다.' },
+      { id: 'yeonsung-2y', name: '연성대학교(2년제)', aliases: '연성대', group: '가군', region: '수도권', termType: '2년제', depts: '호텔조리과·항공서비스과·반려동물보건과·웹툰만화콘텐츠과·뷰티스타일리스트과', allMajors: '호텔조리과·카페베이커리과·호텔관광과·항공서비스과·반려동물보건과·반려동물산업과·웹툰만화콘텐츠과·게임콘텐츠과·뷰티스타일리스트과·헤어디자인과·메이크업과·스킨케어과·유아교육과·사회복지과·세무회계과·컴퓨터소프트웨어과·전기과·건축과·응급구조과·치위생과·보건의료행정과', cut: 5.3, cutPct: 67.0, quotaLabel: '올해 540명 (수도권 2년제 정시)', bonus: '우수영역 반영 · 조리·반려동물·뷰티·웹툰 강세', rates5yr: [6.0, 6.5, 7.3, 6.7, 7.0], quotas5yr: [520, 525, 530, 535, 540], pros: '호텔조리·제과제빵·반려동물·뷰티·웹툰·항공서비스 등 최신 실무 특화 학과가 다양함', cons: '항공서비스·유아교육·치위생·반려동물보건 등 인기 전공은 경쟁률이 높음', strategy: '수도권 대표 실무·특성화 2년제 대학으로 진로 맞춤 선택이 유리합니다.' },
       { id: 'shingu-2y', name: '신구대학교(2년제)', aliases: '신구대', group: '나군', region: '수도권', termType: '2년제', depts: '치기공과·방사선과·물리치료과·식물원예과·반려동물과', allMajors: '치기공과·치위생과·방사선과·물리치료과·임상병리과·안경광학과·보건의료행정과·식물원예과·환경조경과·반려동물과·애완동물과·건축과·실내건축과·그래픽아츠과·사진영상미디어과·IT소프트웨어과·세무회계과·호텔외식F&B과', cut: 5.2, cutPct: 68.0, quotaLabel: '올해 490명 (수도권 2년제 정시)', bonus: '성남 소재 · 보건·치기공·방사선·원예 특성화', rates5yr: [6.2, 6.7, 7.5, 6.9, 7.2], quotas5yr: [470, 475, 480, 485, 490], pros: '치기공·방사선·물리치료·안경광학 등 국가면허 보건계열과 원예·반려동물 전통 강세', cons: '보건의료 면허 학과(3년제 과정 포함)는 일반 인문·디자인 학과보다 컷이 높음', strategy: '보건계열 및 원예·반려동물 특성화 2·3년제 진학에 강점이 있습니다.' },
-      { id: 'kvideo-2y', name: '한국영상대학교(2년제)', aliases: '영상대', group: '다군', region: '지방거점', termType: '2년제', depts: '방송영상제작과·영상연출과·게임애니메이션과·음향제작과·미디어경영', allMajors: '방송영상제작과·영상연출과·영화영상학과·게임애니메이션과·만화웹툰콘텐츠과·음향제작과·미디어경영과·광고영상디자인과·실용음악과·연기과·항공서비스과·경찰행정과·사회복지과·유아교육과', cut: 5.8, cutPct: 62.0, quotaLabel: '올해 390명 (충청·지방 2년제 정시)', bonus: '수능 백분위·등급 반영', rates5yr: [5.2, 5.6, 6.4, 5.9, 6.1], quotas5yr: [375, 380, 385, 388, 390], pros: '방송영상·영상연출·게임애니메이션·웹툰 등 장비·제작 실습 인프라가 뛰어나 포트폴리오 구축 유리', cons: '세종시 위치에 따른 통학·기숙사 확인이 필요하며 인기 제작과는 조기 마감 경향이 있음', strategy: '2년제 영상·미디어·콘텐츠 특성화 학과 중심으로 실무 역량을 키우기 좋습니다.' },
+      { id: 'kvideo-2y', name: '한국영상대학교(2년제)', aliases: '영상대', group: '다군', region: '지방거점', termType: '2년제', depts: '방송영상제작과·영상연출과·게임애니메이션과·음향제작과·미디어경영', allMajors: '방송영상제작과·영상연출과·영화영상학과·게임애니메이션과·만화웹툰콘텐츠과·음향제작과·미디어경영과·광고영상디자인과·실용음악과·연기과·항공서비스과·경찰행정과·사회복지과·유아교육과', cut: 5.8, cutPct: 62.0, quotaLabel: '올해 390명 (충청·지방 2년제 정시)', bonus: '수능 백분위·등급 우수영역 반영', rates5yr: [5.2, 5.6, 6.4, 5.9, 6.1], quotas5yr: [375, 380, 385, 388, 390], pros: '방송영상·영상연출·게임애니메이션·웹툰 등 장비·제작 실습 인프라가 뛰어나 포트폴리오 구축 유리', cons: '세종시 위치에 따른 통학·기숙사 확인이 필요하며 인기 제작과는 조기 마감 경향이 있음', strategy: '2년제 영상·미디어·콘텐츠 특성화 학과 중심으로 실무 역량을 키우기 좋습니다.' },
       { id: 'yjc-2y', name: '영진전문대학교(2년제)', aliases: '영진전문대', group: '가군', region: '지방거점', termType: '2년제', depts: '컴퓨터정보계열·AI융합기계계열·반도체전자계열·간호학과·호텔항공관광과', allMajors: '컴퓨터정보계열·AI융합기계계열·반도체전자계열·신재생에너지전기계열·건축인테리어디자인계열·간호학과·보건의료행정과·응급구조과·사회복지과·유아교육과·호텔항공관광과·조리제과제빵과·경영회계서비스계열·국방군사계열', cut: 5.4, cutPct: 66.0, quotaLabel: '올해 610명 (대구·영남 2년제 정시)', bonus: '주문식 교육 · 대기업·해외 취업 강세', rates5yr: [5.5, 5.9, 6.6, 6.1, 6.3], quotas5yr: [590, 595, 600, 605, 610], pros: '주문식 산학협력을 통한 대기업·일본 IT 취업 실적 전국 최상위권과 탄탄한 장학 제도', cons: '간호학과·유아교육과·컴퓨터정보계열 등 주력 학과는 지원자가 집중됨', strategy: '지방권 2년제 중 취업 성과 중심 선택 시 핵심 후보입니다.' }
     ];
 
-    // 전국 추가 54개 4년제·2년제 대학 기본 등록 (총 85개 대학 상시 통합 검색)
     var EXTRA_KOREA_UNIV_DIRECTORY = [
       { name: '덕성여자대학교', aliases: '덕성여대', group: '가군', region: '서울', termType: '4년제', cut: 3.7, cutPct: 80.5 },
       { name: '동덕여자대학교', aliases: '동덕여대', group: '나군', region: '서울', termType: '4년제', cut: 3.7, cutPct: 80.5 },
@@ -804,7 +813,6 @@
       { name: '광주보건대학교(2년제)', aliases: '광주보건대', group: '다군', region: '지방거점', termType: '2년제', cut: 5.3, cutPct: 67.0 }
     ];
 
-    // 페이지 로딩 시 추가 54개 대학을 UNIVS에 1회만 등록 (중복 없이 전국 85개 대학 완성)
     EXTRA_KOREA_UNIV_DIRECTORY.forEach(function(dirItem, idx) {
       var dirId = 'ext-dir-' + idx;
       if (UNIVS.some(function(u) { return u.id === dirId || u.name === dirItem.name; })) return;
@@ -824,7 +832,7 @@
         cut: dirItem.cut,
         cutPct: dirItem.cutPct,
         quotaLabel: '올해 ' + (420 + (idx % 5) * 60) + '명 (' + dirItem.termType + ' 정시)',
-        bonus: '수능 등급·백분위·표준점수 반영',
+        bonus: '수능 등급·백분위·표준점수 반영 (우수영역 유리)',
         rates5yr: [4.4, 4.7, 5.3, 4.8, 5.0],
         quotas5yr: [400, 405, 410, 415, 420],
         pros: dirItem.name + '의 특성화 모집단위와 실무·취업 연계 교육과정이 안정적으로 운영됨',
@@ -837,10 +845,25 @@
     var activeModalUnivId = null;
 
     function triggerDeptSearch() {
+      var rawQ = (document.getElementById('search-input').value || '').trim();
       renderAll();
+      if (rawQ.length >= 2 && aiConfig.apiKey) {
+        requestAiMajorExpansion(rawQ);
+      }
       var container = document.getElementById('univ-sections-container');
       if (container) {
         container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function onSearchInputChange() {
+      renderAll();
+      var rawQ = (document.getElementById('search-input').value || '').trim();
+      if (aiSearchDebounceTimer) clearTimeout(aiSearchDebounceTimer);
+      if (rawQ.length >= 2 && aiConfig.apiKey) {
+        aiSearchDebounceTimer = setTimeout(function() {
+          requestAiMajorExpansion(rawQ);
+        }, 700);
       }
     }
 
@@ -878,6 +901,15 @@
         wgtKor: wgtKor, wgtMath: wgtMath, wgtEng: wgtEng, wgtSatam: wgtSatam, wgtGwam: wgtGwam,
         satamName: satamName, gwamName: gwamName
       };
+    }
+
+    function getScoreSignature(s) {
+      return [
+        s.kor.toFixed(1), s.math.toFixed(1), s.eng.toFixed(1), s.satam.toFixed(1), s.gwam.toFixed(1),
+        s.stdKor, s.stdMath, s.stdSatam, s.stdGwam,
+        s.pctKor, s.pctMath, s.pctSatam, s.pctGwam,
+        s.wgtKor.toFixed(1), s.wgtMath.toFixed(1), s.wgtEng.toFixed(1), s.wgtSatam.toFixed(1), s.wgtGwam.toFixed(1)
+      ].join('|');
     }
 
     function stepScore(key, delta) {
@@ -936,7 +968,7 @@
         document.getElementById('suneung-avg-pill').textContent = '가중 평균: 0.00등급 · 표점합 0.0 · 평균 백분위 0.0';
         document.getElementById('main-avg-display').textContent = '0.00';
         document.getElementById('main-sub-scores').textContent = '백분위 0.0 · 표점합 0.0';
-        return { avg: 0, avgPct: 0, weightedStdSum: 0, hasInput: false, trackText: trackText, raw: s };
+        return { avg: 0, avgPct: 0, weightedStdSum: 0, hasInput: false, trackText: trackText, raw: s, sig: getScoreSignature(s) };
       }
 
       var avg = 0;
@@ -958,7 +990,49 @@
       document.getElementById('main-sub-scores').textContent =
         '백분위 ' + avgPct.toFixed(1) + ' · 표점합 ' + weightedStdSum.toFixed(1) + ' · ' + trackText;
 
-      return { avg: avg, avgPct: avgPct, weightedStdSum: weightedStdSum, hasInput: true, trackText: trackText, raw: s };
+      return { avg: avg, avgPct: avgPct, weightedStdSum: weightedStdSum, hasInput: true, trackText: trackText, raw: s, sig: getScoreSignature(s) };
+    }
+
+    // 과목별 강·약점 유불리 보정 (로컬 기본 보정 + AI 정밀 보정 결합)
+    function getSubjectAffinityInfo(u, scoreInfo) {
+      if (!scoreInfo.hasInput) return { delta: 0, tag: '' };
+      var s = scoreInfo.raw;
+      var aiEntry = aiScoreRerankCache[scoreInfo.sig];
+      if (aiEntry && aiEntry.adjustments && aiEntry.adjustments[u.id]) {
+        return {
+          delta: Number(aiEntry.adjustments[u.id].delta) || 0,
+          tag: aiEntry.adjustments[u.id].tag || ''
+        };
+      }
+
+      var delta = 0;
+      var tag = '';
+      var bonusText = (u.bonus || '') + ' ' + (u.strategy || '');
+      var validGrades = [s.kor, s.math, s.eng, s.satam, s.gwam].filter(function(g) { return g > 0; });
+      var minG = validGrades.length ? Math.min.apply(null, validGrades) : 0;
+      var maxG = validGrades.length ? Math.max.apply(null, validGrades) : 0;
+
+      // 1) 성적 편차가 클 때 우수영역 반영 대학 보너스
+      if ((maxG - minG) >= 1.5 && /(우수|3개 영역)/.test(bonusText)) {
+        delta += 5;
+        tag = '우수영역 반영 유리';
+      }
+      // 2) 영어 약세(3등급 이하)일 때 영어 감점 폭에 따른 유불리
+      if (s.eng >= 3.0) {
+        if (/영어 등급별 감점/.test(bonusText)) {
+          delta -= 5;
+          tag = '영어 감점 주의';
+        } else if (/영어 감점 적음|수학·탐구 비중/.test(bonusText)) {
+          delta += 4;
+          tag = '영어 부담 완화';
+        }
+      }
+      // 3) 수학·과탐 강세일 때 가산점 대학 우대
+      if (s.math > 0 && s.math <= 2.2 && s.gwam > 0 && s.gwam <= 2.2 && /수학·과탐 가산점/.test(bonusText)) {
+        delta += 4;
+        if (!tag) tag = '수·과탐 가산 유리';
+      }
+      return { delta: delta, tag: tag };
     }
 
     function calcPassProb(u, scoreInfo) {
@@ -968,6 +1042,9 @@
       if (scoreInfo.avgPct > 0 && u.cutPct) {
         prob += (scoreInfo.avgPct - u.cutPct) * 0.6;
       }
+      var aff = getSubjectAffinityInfo(u, scoreInfo);
+      prob += aff.delta;
+
       var rounded = Math.round(prob);
       if (rounded > 98) rounded = 98;
       if (rounded < 10) rounded = 10;
@@ -1005,9 +1082,21 @@
       if (core.length >= 2 && terms.indexOf(core) === -1) {
         terms.push(core);
       }
+
+      // AI가 확장해 준 유사·개편 학과 목록 결합
+      var aiExpanded = aiMajorExpansionCache[q] || aiMajorExpansionCache[core];
+      if (Array.isArray(aiExpanded)) {
+        aiExpanded.forEach(function(item) {
+          var normItem = String(item || '').replace(/\s+/g, '').toLowerCase();
+          if (normItem.length >= 2 && terms.indexOf(normItem) === -1) {
+            terms.push(normItem);
+          }
+        });
+      }
+
       var aliasMap = {
-        '생물': ['생물학과', '생명과학과', '생명과학부', '분자생물학과', '의생명과학과', '생명공학과', '생물교육과', '생물과학과', '시스템생물학과'],
-        '생명': ['생명과학과', '생물학과', '생명과학부', '생명공학과', '의생명과학과', '분자생물학과'],
+        '생물': ['생물학과', '생명과학과', '생명과학부', '분자생물학과', '의생명과학과', '생명공학과', '생물교육과', '생물과학과', '시스템생물학과', '바이오생명공학과'],
+        '생명': ['생명과학과', '생물학과', '생명과학부', '생명공학과', '의생명과학과', '분자생물학과', '바이오생명공학과'],
         '사학': ['사학과', '역사학부', '역사문화학과', '국사학과', '한국역사학과', '역사학과', '역사교육'],
         '국문': ['국어국문', '한국어문', '국어교육'],
         '영문': ['영어영문', '영미어문', '영미문학', '영어통번역', '영어교육'],
@@ -1077,18 +1166,105 @@
       return true;
     }
 
+    // 백그라운드 AI 1: 유사·개편 학과명 확장
+    async function requestAiMajorExpansion(rawQuery) {
+      if (!aiConfig.apiKey) return;
+      var normKey = rawQuery.replace(/\s+/g, '').toLowerCase();
+      if (normKey.length < 2 || aiMajorExpansionCache[normKey] || aiMajorPendingMap[normKey]) return;
+
+      aiMajorPendingMap[normKey] = true;
+      try {
+        var sys = '대한민국 대학 입시 학과 매핑 전문가입니다. 사용자가 입력한 검색어와 동일하거나 명칭이 개편·통폐합된 실제 한국 대학(4년제·2년제)의 유사 학과명을 최대 15개 JSON 배열로만 답하세요. 다른 설명은 쓰지 마세요.\n예: ["생물학과","생명과학과","시스템생물학과","의생명과학과"]';
+        var usr = '검색어: ' + rawQuery;
+        var res = await callGenerativeAI(sys, usr);
+        var cleaned = res.text.replace(/```json/gi, '').replace(/```/g, '').trim();
+        var arrMatch = cleaned.match(/\[[\s\S]*\]/);
+        var parsedArr = JSON.parse(arrMatch ? arrMatch[0] : cleaned);
+        if (Array.isArray(parsedArr) && parsedArr.length > 0) {
+          aiMajorExpansionCache[normKey] = parsedArr;
+          renderAll();
+        }
+      } catch (e) {
+        // 실패 시 기존 내장 사전으로 자연스럽게 유지
+      } finally {
+        delete aiMajorPendingMap[normKey];
+      }
+    }
+
+    // 백그라운드 AI 2: 과목별 강·약점 유불리 정밀 재정렬
+    async function requestAiScoreRerank(scoreInfo) {
+      if (!aiConfig.apiKey || !scoreInfo || !scoreInfo.hasInput) return;
+      var sig = scoreInfo.sig;
+      if (aiScoreRerankCache[sig] || aiScoreRerankPending[sig]) return;
+
+      aiScoreRerankPending[sig] = true;
+      try {
+        var s = scoreInfo.raw;
+        var candidateSummary = UNIVS.slice(0, 35).map(function(u) {
+          return u.id + ':' + u.name + '(' + u.bonus + ')';
+        }).join(', ');
+
+        var sys = '대한민국 정시 입시 컨설턴트입니다. 학생의 과목별 등급·표준점수·백분위·가중치를 보고 유불리가 뚜렷한 대학만 골라 보정치(delta: -6 ~ +7)와 짧은 태그(8자 이내)를 JSON으로 반환하세요.\n' +
+          '형식: {"profileNote":"과목 유불리 한줄 요약","adjustments":{"대학id":{"delta":5,"tag":"수학·탐구 유리"}}}';
+
+        var usr = '학생 성적: 국어 ' + s.kor.toFixed(1) + '등급(표점 ' + s.stdKor + ',백분위 ' + s.pctKor + ',가중 ' + s.wgtKor + '), ' +
+          '수학 ' + s.math.toFixed(1) + '등급(표점 ' + s.stdMath + ',백분위 ' + s.pctMath + ',가중 ' + s.wgtMath + '), ' +
+          '영어 ' + s.eng.toFixed(1) + '등급(가중 ' + s.wgtEng + '), ' +
+          s.satamName + ' ' + s.satam.toFixed(1) + '등급(표점 ' + s.stdSatam + ',백분위 ' + s.pctSatam + ',가중 ' + s.wgtSatam + '), ' +
+          s.gwamName + ' ' + s.gwam.toFixed(1) + '등급(표점 ' + s.stdGwam + ',백분위 ' + s.pctGwam + ',가중 ' + s.wgtGwam + ')\n' +
+          '대학 목록: ' + candidateSummary;
+
+        var res = await callGenerativeAI(sys, usr);
+        var cleaned = res.text.replace(/```json/gi, '').replace(/```/g, '').trim();
+        var objMatch = cleaned.match(/\{[\s\S]*\}/);
+        var parsed = JSON.parse(objMatch ? objMatch[0] : cleaned);
+        if (parsed && typeof parsed === 'object') {
+          aiScoreRerankCache[sig] = parsed;
+          renderAll();
+        }
+      } catch (e) {
+        // 실패 시 로컬 과목 유불리 보정 유지
+      } finally {
+        delete aiScoreRerankPending[sig];
+      }
+    }
+
+    function scheduleAiEnhancements() {
+      var scoreInfo = computeAverageGrade();
+      var rawQ = (document.getElementById('search-input').value || '').trim();
+      if (rawQ.length >= 2 && aiConfig.apiKey) {
+        requestAiMajorExpansion(rawQ);
+      }
+      if (scoreInfo.hasInput && aiConfig.apiKey) {
+        requestAiScoreRerank(scoreInfo);
+      }
+    }
+
     function onScoreChange() {
-      renderAll();
+      var scoreInfo = renderAll();
+      if (aiScoreDebounceTimer) clearTimeout(aiScoreDebounceTimer);
+      if (scoreInfo && scoreInfo.hasInput && aiConfig.apiKey) {
+        aiScoreDebounceTimer = setTimeout(function() {
+          requestAiScoreRerank(scoreInfo);
+        }, 900);
+      }
     }
 
     function createUnivCardEl(u, scoreInfo, rawQ) {
       var tier = classifyUniv(u, scoreInfo);
       var prob = calcPassProb(u, scoreInfo);
+      var aff = getSubjectAffinityInfo(u, scoreInfo);
       var added = portfolioIds.indexOf(u.id) !== -1;
       var grpBadgeCls = u.group === '가군' ? 'bg-blue-50 text-blue-700' : (u.group === '나군' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800');
       var termBadgeCls = u.termType === '2년제' ? 'bg-violet-100 text-violet-800' : 'bg-slate-100 text-slate-700';
       var tierBadgeText = scoreInfo.hasInput ? (tier + ' · ' + prob + '%') : ('~' + u.cut.toFixed(1) + '등급');
       var latestRate = u.rates5yr[4].toFixed(1);
+
+      var aiTagHtml = '';
+      if (scoreInfo.hasInput && aff.tag) {
+        var tagCls = aff.delta >= 0 ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-800';
+        aiTagHtml = '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-black ' + tagCls + '">✨ ' + aff.tag + '</span>';
+      }
 
       var matchedDept = getMatchedDeptHighlight(u, rawQ);
       var displayDepts = u.depts;
@@ -1116,7 +1292,10 @@
               '<button type="button" onclick="event.stopPropagation(); togglePortfolio(\'' + u.id + '\')" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ' + (added ? 'bg-amber-100 text-amber-900' : 'bg-slate-50 text-slate-600 hover:bg-slate-100') + '">' + (added ? '★ 담김' : '☆ 담기') + '</button>' +
             '</div>' +
           '</div>' +
-          '<h3 class="text-sm font-black text-slate-900">' + u.name + '</h3>' +
+          '<div class="flex flex-wrap items-center gap-1.5">' +
+            '<h3 class="text-sm font-black text-slate-900">' + u.name + '</h3>' +
+            aiTagHtml +
+          '</div>' +
           '<p class="text-[11px] font-bold text-slate-700 line-clamp-2">' + deptHtml + '</p>' +
         '</div>' +
         '<p class="text-[11px] font-bold text-blue-600">' + u.quotaLabel + ' · 최근 ' + latestRate + ':1 → 클릭</p>';
@@ -1166,11 +1345,17 @@
       document.getElementById('cnt-na').textContent = naCnt;
       document.getElementById('cnt-da').textContent = daCnt;
 
+      var normQKey = rawQ.replace(/\s+/g, '').toLowerCase();
+      var hasAiMajorBadge = hasSearchQuery && Array.isArray(aiMajorExpansionCache[normQKey]);
+      var aiScoreNote = (scoreInfo.hasInput && aiScoreRerankCache[scoreInfo.sig] && aiScoreRerankCache[scoreInfo.sig].profileNote)
+        ? (' · ✨ AI 성적분석: ' + aiScoreRerankCache[scoreInfo.sig].profileNote)
+        : '';
+
       var filterNotice = hasSearchQuery
-        ? ('"' + rawQ + '" 전국 4년제·2년제 검색 결과 ' + filtered.length + '개 대학 표시 (합격 가능성 높은순 정렬)')
+        ? ('"' + rawQ + '"' + (hasAiMajorBadge ? ' (✨ AI 유사·개편 학과 확장 적용)' : '') + ' 전국 4년제·2년제 검색 결과 ' + filtered.length + '개 대학 표시' + aiScoreNote)
         : (scoreInfo.hasInput
-          ? ('가중 평균 ' + scoreInfo.avg.toFixed(2) + '등급 · 백분위 ' + scoreInfo.avgPct.toFixed(1) + ' 기준 합격 가능성 높은순 ' + filtered.length + '개 대학 표시 (2년제 포함)')
-          : ('총 ' + filtered.length + '개 대학(4년제·2년제) 통합 검색 지원 · 학과/대학명 입력 시 전국 자동 검색'));
+          ? ('가중 평균 ' + scoreInfo.avg.toFixed(2) + '등급 · 백분위 ' + scoreInfo.avgPct.toFixed(1) + ' 기준 합격 가능성 높은순 ' + filtered.length + '개 대학 표시' + aiScoreNote)
+          : ('총 ' + filtered.length + '개 대학(4년제·2년제) 통합 검색 지원 · AI 유사·개편 학과 확장 & 과목 유불리 보정 탑재'));
       document.getElementById('list-summary-text').textContent = filterNotice;
 
       var container = document.getElementById('univ-sections-container');
@@ -1181,7 +1366,7 @@
         renderPortfolio(scoreInfo);
         runPassSimulation(false, scoreInfo);
         renderMySideInCompare(scoreInfo);
-        return;
+        return scoreInfo;
       }
 
       if (!hasSearchQuery && regF === '2년제') {
@@ -1226,6 +1411,7 @@
       renderPortfolio(scoreInfo);
       runPassSimulation(false, scoreInfo);
       renderMySideInCompare(scoreInfo);
+      return scoreInfo;
     }
 
     function togglePortfolio(id) {
@@ -1402,7 +1588,7 @@
 
       var summaryLines = [
         '1. 성적·반영 기준: 가중 평균 ' + baseAvg.toFixed(2) + '등급 · 평균 백분위 ' + scoreInfo.avgPct.toFixed(1) + ' · 가중 표점합 ' + scoreInfo.weightedStdSum.toFixed(1) + ' (' + scoreInfo.trackText + ')',
-        '2. 공통 일치 대학: ' + (overlapNames.length > 0 ? overlapNames.join(', ') + ' (학생 선택과 AI 추천이 일치)' : '직접 겹치는 대학 없음 — 학생은 선호 학과 중심, AI는 합격 가능성·군별 분산 중심으로 구성'),
+        '2. 공통 일치 대학: ' + (overlapNames.length > 0 ? overlapNames.join(', ') + ' (학생 선택과 AI 추천이 일치)' : '직접 겹치는 대학 없음 — 학생은 선호 학과 중심, AI는 과목 유불리·군별 분산 중심으로 구성'),
         '3. 군별·안정성 비교: 학생 선택(' + myUnivs.length + '곳, 군 [' + (myGroups.join(', ') || '미선택') + '], 적정·안정 ' + mySafeOrFit + '곳) vs AI 추천(' + aiPicks.length + '곳, 군 [' + aiGroups.join(', ') + '], 적정·안정 ' + aiSafeOrFit + '곳)',
         '4. 핵심 보완 조언: ' + (myUnivs.length === 0
           ? '먼저 관심 대학 2~4곳을 포트폴리오에 담아 비교하시면 선택 대학과 AI 추천 대학의 1:1 장단점 대조가 가능합니다.'
@@ -1428,7 +1614,7 @@
         return {
           title: u.name + ' · ' + u.depts.split('·')[0],
           badge: u.group + ' · ' + u.termType + ' · ' + tier + '(' + prob + '%)',
-          pros: u.pros + ' (현재 점수 기준 예상 합격 가능성 ' + prob + '%)',
+          pros: u.pros + ' (과목 유불리 반영 예상 합격 가능성 ' + prob + '%)',
           cons: u.cons
         };
       });
@@ -1538,12 +1724,15 @@
       var scoreInfo = computeAverageGrade();
       var tier = classifyUniv(u, scoreInfo);
       var prob = calcPassProb(u, scoreInfo);
+      var aff = getSubjectAffinityInfo(u, scoreInfo);
       activeModalUnivId = id;
 
       var regionText = u.region === '지방거점' ? '지방' : u.region;
       document.getElementById('modal-group-tag').textContent = u.group + ' · ' + regionText + ' · ' + u.termType;
       document.getElementById('modal-fit-badge').textContent = scoreInfo.hasInput ? ('판정: ' + tier) : '점수 미입력(기본)';
-      document.getElementById('modal-prob-badge').textContent = scoreInfo.hasInput ? ('예상 합격 가능성 ' + prob + '%') : '기준 백분위 ~' + u.cutPct;
+      document.getElementById('modal-prob-badge').textContent = scoreInfo.hasInput
+        ? ('예상 합격 가능성 ' + prob + '%' + (aff.tag ? ' (' + aff.tag + ')' : ''))
+        : '기준 백분위 ~' + u.cutPct;
       document.getElementById('modal-univ-name').textContent = u.name;
 
       var matchedDept = getMatchedDeptHighlight(u, rawQ || (document.getElementById('search-input').value || '').trim());
@@ -1589,8 +1778,9 @@
         '</tr>';
 
       var gradeCompareLine = scoreInfo.hasInput
-        ? ('• <strong>점수·백분위 진단:</strong> 내 가중 평균 ' + scoreInfo.avg.toFixed(2) + '등급 · 평균 백분위 ' + scoreInfo.avgPct.toFixed(1) + ' · 표점합 ' + scoreInfo.weightedStdSum.toFixed(1) +
-           ' 기준 참고(~' + u.cut.toFixed(1) + '등급 / 백분위 ~' + u.cutPct + ') 대비 예상 합격 가능성은 <strong>' + prob + '% (' + tier + ')</strong>입니다.')
+        ? ('• <strong>점수·과목 유불리 진단:</strong> 내 가중 평균 ' + scoreInfo.avg.toFixed(2) + '등급 · 평균 백분위 ' + scoreInfo.avgPct.toFixed(1) + ' · 표점합 ' + scoreInfo.weightedStdSum.toFixed(1) +
+           ' 기준 참고(~' + u.cut.toFixed(1) + '등급 / 백분위 ~' + u.cutPct + ') 대비 예상 합격 가능성은 <strong>' + prob + '% (' + tier + ')</strong>입니다.' +
+           (aff.tag ? ' [과목 유불리 반영: ' + aff.tag + ']' : ''))
         : ('• <strong>점수·백분위 진단:</strong> 상단 수능 등급·표준점수·백분위·가중치를 입력하면 대학·학과별 예상 합격 가능성(%)이 실시간 계산됩니다.');
 
       document.getElementById('modal-detail-analysis').innerHTML =
