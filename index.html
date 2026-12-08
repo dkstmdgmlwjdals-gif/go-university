@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>수능애 정시·과목별내신 대학분석기 · 시작 등급 0 세팅</title>
+  <title>수능애 정시·과목별내신 대학분석기 · AI 100점 포트폴리오 평가</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
@@ -27,8 +27,8 @@
           정시
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">정시(수능·과목별내신) 대학 추천기</h1>
-          <p class="text-[11px] text-slate-500">시작 등급 0 세팅 · 선택과목 가산점 반영 · 지역별/가나다군 추천 &amp; 팝업</p>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">정시(수능·과목별내신) 대학 추천 &amp; AI 100점 평가기</h1>
+          <p class="text-[11px] text-slate-500">시작 등급 0 세팅 · 선택과목 가산점 반영 · 지역별/가나다군 추천 · AI 포트폴리오 100점 평가</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -144,7 +144,7 @@
       </div>
     </section>
 
-    <!-- 3. 지역별 & 가·나·다군 구분 추천 + 포트폴리오 -->
+    <!-- 3. 지역별 & 가·나·다군 구분 추천 + 우측 포트폴리오 & AI 100점 평가 창 -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div class="lg:col-span-8 space-y-5 no-print">
         <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
@@ -174,30 +174,106 @@
         <div id="regional-gun-container" class="space-y-5"></div>
       </div>
 
-      <!-- 우측 나만의 지원 포트폴리오 -->
-      <aside class="lg:col-span-4 rounded-3xl bg-[#0F172A] text-white p-5 sm:p-6 shadow-xl sticky top-20 space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="text-base sm:text-lg font-extrabold">★ 나만의 지원 포트폴리오</h2>
-              <span id="portfolio-count" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black">0</span>
+      <!-- 우측 컬럼: 나만의 지원 포트폴리오 + AI 100점 평가 창 -->
+      <div class="lg:col-span-4 space-y-5 sticky top-20">
+        <!-- 나만의 지원 포트폴리오 -->
+        <aside class="rounded-3xl bg-[#0F172A] text-white p-5 sm:p-6 shadow-xl space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base sm:text-lg font-extrabold">★ 나만의 지원 포트폴리오</h2>
+                <span id="portfolio-count" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black">0</span>
+              </div>
+              <p id="portfolio-subline" class="text-[11px] text-slate-400 mt-0.5">수능 0.00 · 내신 0.00</p>
             </div>
-            <p id="portfolio-subline" class="text-[11px] text-slate-400 mt-0.5">수능 0.00 · 내신 0.00</p>
+            <button type="button" onclick="clearPortfolio()" class="text-[11px] text-slate-400 hover:text-white underline cursor-pointer no-print">초기화</button>
           </div>
-          <button type="button" onclick="clearPortfolio()" class="text-[11px] text-slate-400 hover:text-white underline cursor-pointer no-print">초기화</button>
-        </div>
 
-        <div id="portfolio-list" class="min-h-[220px] max-h-[420px] overflow-y-auto space-y-2.5 pr-1"></div>
+          <div id="portfolio-list" class="min-h-[170px] max-h-[300px] overflow-y-auto space-y-2.5 pr-1"></div>
 
-        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800 no-print">
-          <button type="button" onclick="copyPortfolioText()" class="py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold transition cursor-pointer">
-            카톡/텍스트 복사
-          </button>
-          <button type="button" onclick="window.print()" class="py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold transition cursor-pointer">
-            인쇄 / PDF 저장
-          </button>
-        </div>
-      </aside>
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800 no-print">
+            <button type="button" onclick="copyPortfolioText()" class="py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold transition cursor-pointer">
+              카톡/텍스트 복사
+            </button>
+            <button type="button" onclick="window.print()" class="py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold transition cursor-pointer">
+              인쇄 / PDF 저장
+            </button>
+          </div>
+        </aside>
+
+        <!-- ==================== AI 포트폴리오 종합 평가 (100점 기준) 창 ==================== -->
+        <section id="ai-evaluation-card" class="rounded-3xl bg-white border-2 border-indigo-200 p-5 sm:p-6 shadow-lg space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-[10px] font-black tracking-wide">AI 입시 전략 진단</span>
+              <h3 class="text-base sm:text-lg font-black text-slate-900 mt-1">🤖 AI 포트폴리오 평가 (100점)</h3>
+            </div>
+            <div class="text-right">
+              <div class="flex items-baseline justify-end gap-0.5">
+                <span id="ai-total-score" class="text-3xl font-black text-indigo-600 tabular-nums">0</span>
+                <span class="text-xs font-extrabold text-slate-500">/ 100점</span>
+              </div>
+              <span id="ai-grade-badge" class="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-extrabold">평가 대기</span>
+            </div>
+          </div>
+
+          <!-- 총점 프로그레스 바 -->
+          <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+            <div id="ai-total-bar" class="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+
+          <!-- 4대 세부 평가 지표 -->
+          <div id="ai-subscores-box" class="space-y-2.5 text-xs pt-1">
+            <div>
+              <div class="flex justify-between font-bold text-slate-700 mb-1">
+                <span>① 성적 적합도 (40점)</span>
+                <span id="ai-sub1-val" class="font-black text-slate-900">0 / 40</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div id="ai-sub1-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-bold text-slate-700 mb-1">
+                <span>② 가·나·다군 분산 배치 (25점)</span>
+                <span id="ai-sub2-val" class="font-black text-slate-900">0 / 25</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div id="ai-sub2-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-bold text-slate-700 mb-1">
+                <span>③ 안정·적정 리스크 균형 (20점)</span>
+                <span id="ai-sub3-val" class="font-black text-slate-900">0 / 20</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div id="ai-sub3-bar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-bold text-slate-700 mb-1">
+                <span>④ 선택과목 가산점 활용 (15점)</span>
+                <span id="ai-sub4-val" class="font-black text-slate-900">0 / 15</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div id="ai-sub4-bar" class="h-full bg-violet-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI 종합 진단 코멘트 -->
+          <div class="rounded-2xl bg-indigo-50/80 border border-indigo-100 p-3.5 space-y-1">
+            <p class="text-[11px] font-black text-indigo-950">💡 AI 종합 전략 코멘트</p>
+            <p id="ai-feedback-text" class="text-xs text-slate-700 leading-relaxed">
+              위에서 수능·내신 등급을 입력하고 대학 카드의 [☆ 담기]를 눌러 포트폴리오를 구성하면 AI가 100점 기준으로 합격 가능성과 군별 균형을 즉시 채점합니다.
+            </p>
+          </div>
+        </section>
+      </div>
     </section>
   </main>
 
@@ -337,7 +413,6 @@
       { id: 'jeju_na', univ: '제주대학교', region: '강원·제주', gun: '나군', majors: '의예·수의예·약학·간호·관광·경영', note: '제주 거점국립대', cutSuneung: 3.55, cutGpa: 3.25, recruitTotal: 870, recruitGun: 410, comp3: [4.1, 4.4, 4.6], compNote: '최근 3년 4점대 중반 유지.', bonusSubjects: ['미적', '기하', '생물1', '화학1', '지구과학1'], bonusRule: '자연·의약·수의 계열 선택과목 가산 반영', reqDocs: ['수능 성적통지표', '지역인재 증빙서류(해당 시)', '학교생활기록부'] }
     ];
 
-    // 처음 열었을 때 모든 등급이 0에서 시작하도록 세팅
     var state = {
       track: 'hum',
       suneung: { kor: 0, math: 0, eng: 0, tam1: 0, tam2: 0, hist: 0 },
@@ -350,6 +425,7 @@
     };
 
     var evaluatedCache = [];
+    var latestAiEval = { total: 0, gradeText: '평가 대기', comment: '' };
 
     function resetAllGradesToZero() {
       state.suneung = { kor: 0, math: 0, eng: 0, tam1: 0, tam2: 0, hist: 0 };
@@ -490,7 +566,6 @@
       });
     }
 
-    // 같은 등급 버튼을 다시 누르면 0으로 토글
     function setSuneungGrade(key, val) {
       state.suneung[key] = (state.suneung[key] === val) ? 0 : val;
       renderSuneungGrid();
@@ -663,10 +738,10 @@
         var bonusAdj = matchedBonus.length > 0 ? 0.06 : 0;
 
         var strategy = '입력대기';
+        var effectiveDiff = 0;
         if (hasAnyScore) {
           var sunDiff = (u.cutSuneung + bonusAdj) - sunInfo.avg;
           var gpaDiff = (u.cutGpa + bonusAdj) - gpaInfo.avg;
-          var effectiveDiff;
           if (sunInfo.count > 0 && gpaInfo.count > 0) effectiveDiff = sunDiff * 0.75 + gpaDiff * 0.25;
           else if (sunInfo.count > 0) effectiveDiff = sunDiff;
           else effectiveDiff = gpaDiff;
@@ -677,7 +752,7 @@
           else if (effectiveDiff >= -0.75) strategy = '소신·상향';
         }
 
-        return { u: u, strategy: strategy, matchedBonus: matchedBonus };
+        return { u: u, strategy: strategy, effectiveDiff: effectiveDiff, matchedBonus: matchedBonus };
       });
 
       evaluatedCache = evaluated;
@@ -787,6 +862,135 @@
         '총 ' + totalShown + '개 대학 표시 (등급 입력 시 판정 갱신 · 카드 클릭 시 가산점 대학·3년 경쟁률·모집인원 팝업)';
 
       renderPortfolio();
+      renderAiEvaluation(hasAnyScore);
+    }
+
+    // ==================== AI 100점 포트폴리오 종합 평가 엔진 ====================
+    function renderAiEvaluation(hasAnyScore) {
+      var totalEl = document.getElementById('ai-total-score');
+      var badgeEl = document.getElementById('ai-grade-badge');
+      var barEl = document.getElementById('ai-total-bar');
+      var feedbackEl = document.getElementById('ai-feedback-text');
+
+      var pickedItems = state.portfolio.map(function(id) {
+        return evaluatedCache.find(function(x) { return x.u.id === id; });
+      }).filter(Boolean);
+
+      if (pickedItems.length === 0) {
+        totalEl.textContent = '0';
+        badgeEl.textContent = '평가 대기';
+        badgeEl.className = 'inline-block mt-0.5 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-extrabold';
+        barEl.style.width = '0%';
+        setSubScoreUI(1, 0, 40);
+        setSubScoreUI(2, 0, 25);
+        setSubScoreUI(3, 0, 20);
+        setSubScoreUI(4, 0, 15);
+        feedbackEl.textContent = '대학 카드의 [☆ 담기]를 눌러 포트폴리오에 대학을 담으면, AI가 성적 적합도·군별 분산·안정 균형·선택과목 가산점을 합산해 100점 만점으로 평가해 드립니다.';
+        latestAiEval = { total: 0, gradeText: '평가 대기', comment: feedbackEl.textContent };
+        return;
+      }
+
+      // 1) 성적 적합도 (40점 만점)
+      var fitScoreSum = 0;
+      pickedItems.forEach(function(ev) {
+        if (!hasAnyScore) {
+          fitScoreSum += 26;
+        } else if (ev.strategy === '안정') {
+          fitScoreSum += 40;
+        } else if (ev.strategy === '적정') {
+          fitScoreSum += 36;
+        } else if (ev.strategy === '소신·상향') {
+          fitScoreSum += 27;
+        } else {
+          fitScoreSum += 16;
+        }
+      });
+      var sub1 = Math.round(fitScoreSum / pickedItems.length);
+
+      // 2) 가·나·다군 분산 배치 (25점 만점)
+      var gunMap = {};
+      pickedItems.forEach(function(ev) {
+        gunMap[ev.u.gun] = (gunMap[ev.u.gun] || 0) + 1;
+      });
+      var distinctGuns = Object.keys(gunMap).length;
+      var duplicateGuns = pickedItems.length - distinctGuns;
+      var sub2 = distinctGuns === 3 ? 25 : (distinctGuns === 2 ? 18 : 10);
+      sub2 = Math.max(5, sub2 - duplicateGuns * 4);
+
+      // 3) 안정·적정 리스크 균형 (20점 만점)
+      var safeCnt = pickedItems.filter(function(ev) { return ev.strategy === '안정'; }).length;
+      var fitCnt = pickedItems.filter(function(ev) { return ev.strategy === '적정'; }).length;
+      var reachCnt = pickedItems.filter(function(ev) { return ev.strategy === '소신·상향' || ev.strategy === '도전'; }).length;
+      var sub3 = 8;
+      if (!hasAnyScore) {
+        sub3 = 12;
+      } else {
+        if (safeCnt >= 1) sub3 += 7;
+        if (fitCnt >= 1) sub3 += 5;
+        if (safeCnt === 0 && reachCnt === pickedItems.length) sub3 = 6;
+      }
+      sub3 = Math.min(20, sub3);
+
+      // 4) 선택과목 가산점 활용 (15점 만점)
+      var bonusUnivCnt = pickedItems.filter(function(ev) { return ev.matchedBonus.length > 0; }).length;
+      var sub4 = Math.round((bonusUnivCnt / pickedItems.length) * 15);
+      if (bonusUnivCnt >= 1 && sub4 < 8) sub4 = 8;
+
+      var total = Math.min(100, sub1 + sub2 + sub3 + sub4);
+
+      var gradeText = 'C등급 (보완 필요)';
+      var gradeClass = 'inline-block mt-0.5 px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[11px] font-extrabold';
+      if (total >= 90) {
+        gradeText = 'S등급 (최우수 전략)';
+        gradeClass = 'inline-block mt-0.5 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-extrabold';
+      } else if (total >= 80) {
+        gradeText = 'A등급 (우수 조합)';
+        gradeClass = 'inline-block mt-0.5 px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[11px] font-extrabold';
+      } else if (total >= 65) {
+        gradeText = 'B등급 (양호 · 미세조정)';
+        gradeClass = 'inline-block mt-0.5 px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-extrabold';
+      }
+
+      totalEl.textContent = String(total);
+      badgeEl.textContent = gradeText;
+      badgeEl.className = gradeClass;
+      barEl.style.width = total + '%';
+
+      setSubScoreUI(1, sub1, 40);
+      setSubScoreUI(2, sub2, 25);
+      setSubScoreUI(3, sub3, 20);
+      setSubScoreUI(4, sub4, 15);
+
+      var tips = [];
+      if (!hasAnyScore) {
+        tips.push('현재 성적이 0으로 미입력 상태이므로, 위에서 실제 수능·내신 등급을 입력하면 더 정밀하게 판정됩니다.');
+      } else {
+        if (safeCnt === 0) tips.push('안정 카드가 0장입니다. 1개 군에는 [안정] 대학을 배치해 합격 안전판을 확보하는 것이 좋습니다.');
+        else tips.push('안정(' + safeCnt + ')·적정(' + fitCnt + ')·소신/도전(' + reachCnt + ') 비율이 잡혀 있습니다.');
+      }
+
+      if (duplicateGuns > 0) {
+        tips.push('같은 모집군에 중복 담은 대학이 ' + duplicateGuns + '건 있습니다. 정시는 가·나·다군 각 1개교씩 지원해야 합니다.');
+      } else if (distinctGuns < 3) {
+        var missingGuns = GUNS_ORDER.filter(function(g) { return !gunMap[g]; });
+        tips.push('현재 ' + distinctGuns + '개 군만 선택되었습니다(' + missingGuns.join(', ') + ' 추가 추천).');
+      } else {
+        tips.push('가·나·다 3개 군이 중복 없이 깔끔하게 분산 배치되었습니다.');
+      }
+
+      if (bonusUnivCnt > 0) {
+        tips.push('선택과목 가산점이 적용되는 대학이 ' + bonusUnivCnt + '개교 포함되어 유리합니다.');
+      }
+
+      var commentText = tips.join(' ');
+      feedbackEl.textContent = commentText;
+      latestAiEval = { total: total, gradeText: gradeText, comment: commentText };
+    }
+
+    function setSubScoreUI(idx, val, maxVal) {
+      document.getElementById('ai-sub' + idx + '-val').textContent = val + ' / ' + maxVal;
+      var pct = Math.round((val / maxVal) * 100);
+      document.getElementById('ai-sub' + idx + '-bar').style.width = pct + '%';
     }
 
     function openUnivModal(univId) {
@@ -897,9 +1101,9 @@
 
       if (state.portfolio.length === 0) {
         list.innerHTML =
-          '<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-center space-y-1 my-4">' +
+          '<div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-center space-y-1 my-3">' +
             '<p class="text-xs font-bold text-slate-300">아직 담은 대학이 없습니다.</p>' +
-            '<p class="text-[11px] text-slate-500">대학 카드의 [☆ 담기] 또는 팝업에서 지원 조합을 만들어 보세요.</p>' +
+            '<p class="text-[11px] text-slate-500">대학 카드의 [☆ 담기]를 누르면 아래 AI 100점 평가 창도 함께 갱신됩니다.</p>' +
           '</div>';
         return;
       }
@@ -929,7 +1133,13 @@
         alert('먼저 대학 카드에서 [☆ 담기]로 대학을 담아주세요.');
         return;
       }
-      var lines = ['[수능애 선택과목 가산·지역별/가나다군 포트폴리오]', document.getElementById('portfolio-subline').textContent, ''];
+      var lines = [
+        '[수능애 지원 포트폴리오 & AI 100점 평가 리포트]',
+        document.getElementById('portfolio-subline').textContent,
+        'AI 종합 평가 점수: ' + latestAiEval.total + ' / 100점 (' + latestAiEval.gradeText + ')',
+        'AI 진단: ' + latestAiEval.comment,
+        ''
+      ];
       state.portfolio.forEach(function(id, i) {
         var ev = evaluatedCache.find(function(x) { return x.u.id === id; });
         if (!ev) return;
@@ -937,12 +1147,11 @@
         lines.push((i + 1) + '. [' + u.region + ' · ' + u.gun + '] ' + u.univ + ' (' + ev.strategy + ')');
         lines.push('   - 올해 뽑는 인원: 총 ' + u.recruitTotal + '명 (' + u.gun + ' 약 ' + u.recruitGun + '명)');
         lines.push('   - 최근 3년 경쟁률: ' + u.comp3[0] + ':1 → ' + u.comp3[1] + ':1 → ' + u.comp3[2] + ':1');
-        lines.push('   - 가산점 과목 매칭: ' + (ev.matchedBonus.length > 0 ? ev.matchedBonus.join(', ') : '없음'));
       });
       var text = lines.join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function() {
-          alert('포트폴리오 요약이 복사되었습니다.');
+          alert('포트폴리오 및 AI 100점 평가 요약이 복사되었습니다.');
         });
       } else {
         prompt('아래 내용을 복사해 사용하세요:', text);
