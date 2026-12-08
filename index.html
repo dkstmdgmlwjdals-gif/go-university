@@ -27,7 +27,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">정시(수능 등급·표준점수·백분위·가중치) 대학 추천기</h1>
-          <p class="text-[11px] text-slate-500">전국 4년제·2년제 전 학과 통합 검색 · AI 유불리 정밀 정렬 · 대학별 장단점 비교</p>
+          <p class="text-[11px] text-slate-500">전국 4년제·2년제 전 학과 통합 검색 · AI 유불리 정밀 정렬 · 대학별 장단점 AI 비교</p>
         </div>
       </div>
 
@@ -279,7 +279,8 @@
         <div id="univ-sections-container" class="space-y-6"></div>
       </div>
 
-      <div class="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
+      <!-- 우측 4컬럼 (sticky 제거하여 생성된 상세 비교·장단점 카드가 잘리지 않고 끝까지 스크롤됨) -->
+      <div class="lg:col-span-4 space-y-5">
         <!-- 1) 나만의 지원 포트폴리오 -->
         <section class="rounded-3xl bg-slate-950 text-white p-5 sm:p-6 shadow-md space-y-4">
           <div class="flex items-center justify-between">
@@ -333,7 +334,7 @@
         </section>
 
         <!-- 3) 심층 비교 분석: 학생 선택 대학 vs AI 추천 대학 + 대학별 장단점 -->
-        <section class="rounded-3xl bg-white border-2 border-emerald-400 p-5 shadow-xs space-y-4 no-print">
+        <section id="ai-compare-section" class="rounded-3xl bg-white border-2 border-emerald-400 p-5 shadow-xs space-y-4 no-print">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="flex items-center gap-1.5">
@@ -346,7 +347,7 @@
               <button type="button" onclick="autoLoadApiKey(true)" class="px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 text-[11px] font-black cursor-pointer">
                 🔄 키 자동불러오기
               </button>
-              <button type="button" id="btn-run-ai-compare" onclick="runAiUniversityComparison()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer shrink-0">
+              <button type="button" id="btn-run-ai-compare" onclick="runAiUniversityComparison()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-black cursor-pointer shrink-0 transition">
                 🤖 상세 비교·장단점 생성
               </button>
             </div>
@@ -509,12 +510,12 @@
 
     var GEMINI_MODEL_CANDIDATES = [
       'gemini-3.8-flash',
+      'gemini-3.6-flash',
       'gemini-3.5-flash-lite'
     ];
 
     var aiConfig = { provider: 'gemini', apiKey: '' };
 
-    // 2단계 AI 확장 & 과목 유불리 보정 캐시
     var aiMajorExpansionCache = {};
     var aiMajorPendingMap = {};
     var aiScoreRerankCache = {};
@@ -639,7 +640,7 @@
 
     async function fetchWithTimeout(url, options, timeoutMs) {
       var controller = new AbortController();
-      var timer = setTimeout(function() { controller.abort(); }, timeoutMs || 8000);
+      var timer = setTimeout(function() { controller.abort(); }, timeoutMs || 10000);
       try {
         var merged = Object.assign({}, options || {}, { signal: controller.signal });
         return await fetch(url, merged);
@@ -648,10 +649,14 @@
       }
     }
 
-    async function callGeminiFast(systemPrompt, userPrompt) {
+    async function callGeminiFast(systemPrompt, userPrompt, useJsonMode) {
       for (var i = 0; i < GEMINI_MODEL_CANDIDATES.length; i++) {
         var modelId = GEMINI_MODEL_CANDIDATES[i];
         var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(aiConfig.apiKey);
+        var genCfg = { temperature: 0.35, maxOutputTokens: 2400 };
+        if (useJsonMode) {
+          genCfg.responseMimeType = 'application/json';
+        }
         try {
           var res = await fetchWithTimeout(endpoint, {
             method: 'POST',
@@ -659,9 +664,9 @@
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemPrompt }] },
               contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-              generationConfig: { temperature: 0.35, maxOutputTokens: 1100 }
+              generationConfig: genCfg
             })
-          }, 8000);
+          }, 10000);
           if (!res.ok) continue;
           var data = await res.json();
           var textOut = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
@@ -677,19 +682,19 @@
       throw new Error('FALLBACK_LOCAL_COMPARE');
     }
 
-    async function callGenerativeAI(systemPrompt, userPrompt) {
+    async function callGenerativeAI(systemPrompt, userPrompt, useJsonMode) {
       if (!aiConfig.apiKey) throw new Error('FALLBACK_LOCAL_COMPARE');
       if (aiConfig.provider === 'openai') {
         var r1 = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + aiConfig.apiKey },
           body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], temperature: 0.35 })
-        }, 8000);
+        }, 10000);
         if (!r1.ok) throw new Error('FALLBACK_LOCAL_COMPARE');
         var d1 = await r1.json();
         return { text: d1.choices[0].message.content.trim(), modelUsed: 'gpt-4o-mini' };
       } else {
-        return await callGeminiFast(systemPrompt, userPrompt);
+        return await callGeminiFast(systemPrompt, userPrompt, useJsonMode);
       }
     }
 
@@ -993,7 +998,6 @@
       return { avg: avg, avgPct: avgPct, weightedStdSum: weightedStdSum, hasInput: true, trackText: trackText, raw: s, sig: getScoreSignature(s) };
     }
 
-    // 과목별 강·약점 유불리 보정 (로컬 기본 보정 + AI 정밀 보정 결합)
     function getSubjectAffinityInfo(u, scoreInfo) {
       if (!scoreInfo.hasInput) return { delta: 0, tag: '' };
       var s = scoreInfo.raw;
@@ -1012,12 +1016,10 @@
       var minG = validGrades.length ? Math.min.apply(null, validGrades) : 0;
       var maxG = validGrades.length ? Math.max.apply(null, validGrades) : 0;
 
-      // 1) 성적 편차가 클 때 우수영역 반영 대학 보너스
       if ((maxG - minG) >= 1.5 && /(우수|3개 영역)/.test(bonusText)) {
         delta += 5;
         tag = '우수영역 반영 유리';
       }
-      // 2) 영어 약세(3등급 이하)일 때 영어 감점 폭에 따른 유불리
       if (s.eng >= 3.0) {
         if (/영어 등급별 감점/.test(bonusText)) {
           delta -= 5;
@@ -1027,7 +1029,6 @@
           tag = '영어 부담 완화';
         }
       }
-      // 3) 수학·과탐 강세일 때 가산점 대학 우대
       if (s.math > 0 && s.math <= 2.2 && s.gwam > 0 && s.gwam <= 2.2 && /수학·과탐 가산점/.test(bonusText)) {
         delta += 4;
         if (!tag) tag = '수·과탐 가산 유리';
@@ -1083,7 +1084,6 @@
         terms.push(core);
       }
 
-      // AI가 확장해 준 유사·개편 학과 목록 결합
       var aiExpanded = aiMajorExpansionCache[q] || aiMajorExpansionCache[core];
       if (Array.isArray(aiExpanded)) {
         aiExpanded.forEach(function(item) {
@@ -1166,7 +1166,6 @@
       return true;
     }
 
-    // 백그라운드 AI 1: 유사·개편 학과명 확장
     async function requestAiMajorExpansion(rawQuery) {
       if (!aiConfig.apiKey) return;
       var normKey = rawQuery.replace(/\s+/g, '').toLowerCase();
@@ -1174,9 +1173,9 @@
 
       aiMajorPendingMap[normKey] = true;
       try {
-        var sys = '대한민국 대학 입시 학과 매핑 전문가입니다. 사용자가 입력한 검색어와 동일하거나 명칭이 개편·통폐합된 실제 한국 대학(4년제·2년제)의 유사 학과명을 최대 15개 JSON 배열로만 답하세요. 다른 설명은 쓰지 마세요.\n예: ["생물학과","생명과학과","시스템생물학과","의생명과학과"]';
+        var sys = '대한민국 대학 입시 학과 매핑 전문가입니다. 사용자가 입력한 검색어와 동일하거나 명칭이 개편·통폐합된 실제 한국 대학(4년제·2년제)의 유사 학과명을 최대 15개 JSON 배열로만 답하세요.\n예: ["생물학과","생명과학과","시스템생물학과","의생명과학과"]';
         var usr = '검색어: ' + rawQuery;
-        var res = await callGenerativeAI(sys, usr);
+        var res = await callGenerativeAI(sys, usr, true);
         var cleaned = res.text.replace(/```json/gi, '').replace(/```/g, '').trim();
         var arrMatch = cleaned.match(/\[[\s\S]*\]/);
         var parsedArr = JSON.parse(arrMatch ? arrMatch[0] : cleaned);
@@ -1185,13 +1184,11 @@
           renderAll();
         }
       } catch (e) {
-        // 실패 시 기존 내장 사전으로 자연스럽게 유지
       } finally {
         delete aiMajorPendingMap[normKey];
       }
     }
 
-    // 백그라운드 AI 2: 과목별 강·약점 유불리 정밀 재정렬
     async function requestAiScoreRerank(scoreInfo) {
       if (!aiConfig.apiKey || !scoreInfo || !scoreInfo.hasInput) return;
       var sig = scoreInfo.sig;
@@ -1214,7 +1211,7 @@
           s.gwamName + ' ' + s.gwam.toFixed(1) + '등급(표점 ' + s.stdGwam + ',백분위 ' + s.pctGwam + ',가중 ' + s.wgtGwam + ')\n' +
           '대학 목록: ' + candidateSummary;
 
-        var res = await callGenerativeAI(sys, usr);
+        var res = await callGenerativeAI(sys, usr, true);
         var cleaned = res.text.replace(/```json/gi, '').replace(/```/g, '').trim();
         var objMatch = cleaned.match(/\{[\s\S]*\}/);
         var parsed = JSON.parse(objMatch ? objMatch[0] : cleaned);
@@ -1223,7 +1220,6 @@
           renderAll();
         }
       } catch (e) {
-        // 실패 시 로컬 과목 유불리 보정 유지
       } finally {
         delete aiScoreRerankPending[sig];
       }
@@ -1554,7 +1550,7 @@
       var box = document.getElementById(containerId);
       if (!box) return;
       if (!items || items.length === 0) {
-        box.innerHTML = '<p class="text-[11px] text-slate-400 bg-slate-50 rounded-2xl border border-slate-200 p-3">해당 대학 목록이 없습니다. 상단에서 대학을 담은 뒤 비교 버튼을 눌러 주세요.</p>';
+        box.innerHTML = '<p class="text-[11px] text-slate-500 bg-slate-50 rounded-2xl border border-slate-200 p-3">현재 담은 대학이 없습니다. 좌측 대학 카드에서 <strong>[☆ 담기]</strong>를 눌러 관심 대학을 담으면 학생 선택 대학별 장점·단점도 이곳에 함께 표시됩니다.</p>';
         return;
       }
 
@@ -1591,10 +1587,10 @@
         '2. 공통 일치 대학: ' + (overlapNames.length > 0 ? overlapNames.join(', ') + ' (학생 선택과 AI 추천이 일치)' : '직접 겹치는 대학 없음 — 학생은 선호 학과 중심, AI는 과목 유불리·군별 분산 중심으로 구성'),
         '3. 군별·안정성 비교: 학생 선택(' + myUnivs.length + '곳, 군 [' + (myGroups.join(', ') || '미선택') + '], 적정·안정 ' + mySafeOrFit + '곳) vs AI 추천(' + aiPicks.length + '곳, 군 [' + aiGroups.join(', ') + '], 적정·안정 ' + aiSafeOrFit + '곳)',
         '4. 핵심 보완 조언: ' + (myUnivs.length === 0
-          ? '먼저 관심 대학 2~4곳을 포트폴리오에 담아 비교하시면 선택 대학과 AI 추천 대학의 1:1 장단점 대조가 가능합니다.'
+          ? '먼저 좌측에서 관심 대학 2~4곳을 [☆ 담기]로 포트폴리오에 담아 비교하시면 선택 대학과 AI 추천 대학의 1:1 장단점 대조가 가능합니다.'
           : (mySafeOrFit === 0
             ? '학생 선택 포트폴리오가 소신·상향 위주이므로 AI가 제안한 적정·안정권 대학 중 1~2곳을 보험 카드로 조합하는 것이 안전합니다.'
-            : '학생 선택에 적정·안정권이 확보되어 있으므로, AI 추천 대학의 학과 경쟁률과 반영비율 장단점을 비교해 최종 3장(가·나·다군)을 확정하세요.'))
+            : '학생 선택에 적정·안정권이 확보되어 있으므로, 아래 각 대학별 장점·단점을 비교해 최종 3장(가·나·다군)을 확정하세요.'))
       ];
 
       var myCards = myUnivs.map(function(u) {
@@ -1633,6 +1629,7 @@
 
       var scoreInfo = computeAverageGrade();
       var btn = document.getElementById('btn-run-ai-compare');
+      var modeTag = document.getElementById('ai-compare-mode-tag');
       var aiListBox = document.getElementById('compare-ai-list');
       var summaryBox = document.getElementById('compare-summary-box');
 
@@ -1656,7 +1653,7 @@
 
       var localReport = buildDetailedLocalComparison(myUnivs, aiPicks, scoreInfo, baseAvg);
 
-      function applyReport(aiListStrings, summaryText, myCardsArr, aiCardsArr) {
+      function applyReport(aiListStrings, summaryText, myCardsArr, aiCardsArr, badgeLabel) {
         if (Array.isArray(aiListStrings) && aiListStrings.length > 0) {
           aiListBox.innerHTML = aiListStrings.map(function(txt, i) {
             return '<div class="font-bold">' + (i + 1) + '. ' + txt + '</div>';
@@ -1674,16 +1671,24 @@
         summaryBox.textContent = summaryText || localReport.summary;
         renderProsConsCards('my-pros-cons-box', myCardsArr && myCardsArr.length > 0 ? myCardsArr : localReport.myCards, 'my');
         renderProsConsCards('ai-pros-cons-box', aiCardsArr && aiCardsArr.length > 0 ? aiCardsArr : localReport.aiCards, 'ai');
+        if (modeTag && badgeLabel) {
+          modeTag.textContent = badgeLabel;
+        }
+      }
+
+      // 1단계: 클릭 즉시(0.01초) 기본 상세 비교 및 장단점 카드를 화면에 바로 출력하고 결과 영역으로 스크롤
+      applyReport(null, null, null, null, aiConfig.apiKey ? '⏳ AI 심층 보강 중...' : '✅ 비교·장단점 생성 완료');
+      if (summaryBox && summaryBox.scrollIntoView) {
+        summaryBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
       if (!aiConfig.apiKey) {
-        applyReport(null, null, null, null);
         return;
       }
 
-      var origText = btn.textContent;
+      // 2단계: API 키가 연결된 경우 백그라운드에서 AI 정밀 비교·장단점을 받아 자연스럽게 업그레이드
       btn.disabled = true;
-      btn.textContent = '⏳ 상세 비교 중...';
+      btn.textContent = '⏳ AI 심층 보강 중...';
 
       try {
         var sys = '대한민국 정시 입시 컨설턴트입니다(4년제·2년제 포함). 반드시 아래 JSON 형식으로만 답하세요.\n' +
@@ -1701,7 +1706,7 @@
           '학생 선택 포트폴리오: ' + (mySelectedText.length > 0 ? mySelectedText.join(', ') : '없음') + '\n' +
           '학생이 선택한 각 대학과 AI가 추천한 각 대학의 장점과 단점을 각각 구체적으로 작성해 주세요.';
 
-        var aiRes = await callGenerativeAI(sys, usr);
+        var aiRes = await callGenerativeAI(sys, usr, true);
         var cleaned = aiRes.text.replace(/```json/gi, '').replace(/```/g, '').trim();
         var jsonMatch = cleaned.match(/\{[\s\S]*\}/);
         var parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
@@ -1709,12 +1714,12 @@
         var aiListArr = Array.isArray(parsed.aiUniversities) ? parsed.aiUniversities : null;
         var myPc = Array.isArray(parsed.myProsCons) ? parsed.myProsCons : null;
         var aiPc = Array.isArray(parsed.aiProsCons) ? parsed.aiProsCons : null;
-        applyReport(aiListArr, parsed.comparison || null, myPc, aiPc);
+        applyReport(aiListArr, parsed.comparison || null, myPc, aiPc, '🟢 AI 정밀 분석 완료');
       } catch (err) {
-        applyReport(null, null, null, null);
+        if (modeTag) modeTag.textContent = '✅ 맞춤 비교·장단점 완료';
       } finally {
         btn.disabled = false;
-        btn.textContent = origText;
+        btn.textContent = '🤖 상세 비교·장단점 생성';
       }
     }
 
