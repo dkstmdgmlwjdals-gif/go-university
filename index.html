@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>정시(수능·과목별내신) 대학 추천기</title>
+  <title>정시(수능 등급·표준점수·백분위·가중치) 대학 추천기</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
@@ -26,8 +26,8 @@
           정시
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">정시(수능·과목별내신) 대학 추천기</h1>
-          <p class="text-[11px] text-slate-500">시작 등급 0 세팅 · 선택과목 가산점 반영 · 최근 5개년 경쟁률 &amp; 합격 시뮬레이션</p>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">정시(수능 등급·표준점수·백분위·가중치) 대학 추천기</h1>
+          <p class="text-[11px] text-slate-500">4년제·2년제 통합 · 합격 가능성 높은 순 정렬 · 학과별 안내 &amp; 최근 5개년 경쟁률</p>
         </div>
       </div>
 
@@ -49,58 +49,101 @@
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- ==================== 1. 수능 과목별 등급·표준점수·백분위·가중치 입력 ==================== -->
     <section class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4 no-print">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-3 py-1 rounded-full bg-emerald-500 text-white text-xs font-black">과목별 학교내신등급 입력 (시작 0.00)</span>
-          <span id="naesin-avg-pill" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold">내신 평균: 0.00등급 (미입력)</span>
+          <span class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-black">수능 과목별 등급·표준점수·백분위·가중치 입력</span>
+          <span id="suneung-avg-pill" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold">가중 평균: 0.00등급 · 표점합 0.0 · 평균 백분위 0.0</span>
         </div>
-        <span class="text-[11px] text-slate-500">대학 카드 클릭 시 최근 5개년 경쟁률·모집인원·상세 분석 팝업</span>
+        <span class="text-[11px] text-slate-500">점수 입력 시 합격 가능성 높은 대학부터 상단 정렬 · 카드 클릭 시 5개년 경쟁률 &amp; 학과 분석</span>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <!-- 국어 수능 -->
         <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-700">국어 내신</span>
-            <span id="disp-kor-top" class="text-xs font-black text-slate-500 tabular-nums">0.00</span>
+            <span class="text-xs font-extrabold text-slate-800">국어 수능</span>
+            <span id="disp-kor-top" class="text-xs font-black text-blue-700 tabular-nums">0.00등급</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="stepScore('kor', -0.1)" class="px-2.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-0.1</button>
-            <input id="inp-kor" type="number" step="0.1" min="0" max="9" value="0.00" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-2 text-sm font-black tabular-nums" />
-            <button type="button" onclick="stepScore('kor', 0.1)" class="px-2.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+0.1</button>
+            <button type="button" onclick="stepScore('kor', -0.1)" class="px-2 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-0.1</button>
+            <input id="inp-kor" type="number" step="0.1" min="0" max="9" value="0.00" oninput="onScoreChange()" placeholder="등급" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1.5 text-sm font-black tabular-nums" />
+            <button type="button" onclick="stepScore('kor', 0.1)" class="px-2 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+0.1</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1 pt-0.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">표준점수</label>
+              <input id="std-kor" type="number" step="1" min="0" max="200" value="0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-white border border-slate-200 py-1 text-xs font-extrabold tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-blue-600 mb-0.5">백분위</label>
+              <input id="pct-kor" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-blue-50/60 border border-blue-200 py-1 text-xs font-extrabold text-blue-900 tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-indigo-600 mb-0.5">가중치</label>
+              <input id="wgt-kor" type="number" step="0.1" min="0.1" max="3.0" value="1.0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-indigo-50/60 border border-indigo-200 py-1 text-xs font-extrabold text-indigo-900 tabular-nums" />
+            </div>
           </div>
         </div>
 
+        <!-- 수학 수능 -->
         <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-700">수학 내신</span>
-            <span id="disp-math-top" class="text-xs font-black text-slate-500 tabular-nums">0.00</span>
+            <span class="text-xs font-extrabold text-slate-800">수학 수능</span>
+            <span id="disp-math-top" class="text-xs font-black text-blue-700 tabular-nums">0.00등급</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="stepScore('math', -0.1)" class="px-2.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-0.1</button>
-            <input id="inp-math" type="number" step="0.1" min="0" max="9" value="0.00" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-2 text-sm font-black tabular-nums" />
-            <button type="button" onclick="stepScore('math', 0.1)" class="px-2.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+0.1</button>
+            <button type="button" onclick="stepScore('math', -0.1)" class="px-2 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-0.1</button>
+            <input id="inp-math" type="number" step="0.1" min="0" max="9" value="0.00" oninput="onScoreChange()" placeholder="등급" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1.5 text-sm font-black tabular-nums" />
+            <button type="button" onclick="stepScore('math', 0.1)" class="px-2 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+0.1</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1 pt-0.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">표준점수</label>
+              <input id="std-math" type="number" step="1" min="0" max="200" value="0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-white border border-slate-200 py-1 text-xs font-extrabold tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-blue-600 mb-0.5">백분위</label>
+              <input id="pct-math" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-blue-50/60 border border-blue-200 py-1 text-xs font-extrabold text-blue-900 tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-indigo-600 mb-0.5">가중치</label>
+              <input id="wgt-math" type="number" step="0.1" min="0.1" max="3.0" value="1.0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-indigo-50/60 border border-indigo-200 py-1 text-xs font-extrabold text-indigo-900 tabular-nums" />
+            </div>
           </div>
         </div>
 
+        <!-- 영어 수능 -->
         <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-700">영어 내신</span>
-            <span id="disp-eng-top" class="text-xs font-black text-slate-500 tabular-nums">0.00</span>
+            <span class="text-xs font-extrabold text-slate-800">영어 수능</span>
+            <span id="disp-eng-top" class="text-xs font-black text-blue-700 tabular-nums">0.00등급</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="stepScore('eng', -0.1)" class="px-2.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-0.1</button>
-            <input id="inp-eng" type="number" step="0.1" min="0" max="9" value="0.00" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-2 text-sm font-black tabular-nums" />
-            <button type="button" onclick="stepScore('eng', 0.1)" class="px-2.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+0.1</button>
+            <button type="button" onclick="stepScore('eng', -0.1)" class="px-2 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-0.1</button>
+            <input id="inp-eng" type="number" step="0.1" min="0" max="9" value="0.00" oninput="onScoreChange()" placeholder="등급" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1.5 text-sm font-black tabular-nums" />
+            <button type="button" onclick="stepScore('eng', 0.1)" class="px-2 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+0.1</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-0.5">절대평가(표점X)</label>
+              <input id="std-eng" type="number" step="1" min="0" max="200" value="0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-slate-100 border border-slate-200 py-1 text-xs font-bold text-slate-500 tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-indigo-600 mb-0.5">가중치</label>
+              <input id="wgt-eng" type="number" step="0.1" min="0.1" max="3.0" value="1.0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-indigo-50/60 border border-indigo-200 py-1 text-xs font-extrabold text-indigo-900 tabular-nums" />
+            </div>
           </div>
         </div>
 
+        <!-- 사탐 수능 -->
         <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3.5 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-700">사탐 내신</span>
-            <span id="disp-satam-top" class="text-xs font-black text-slate-500 tabular-nums">0.00</span>
+            <span class="text-xs font-extrabold text-slate-800">사탐 수능</span>
+            <span id="disp-satam-top" class="text-xs font-black text-emerald-700 tabular-nums">0.00등급</span>
           </div>
-          <select id="sel-satam" onchange="onScoreChange()" class="w-full rounded-xl bg-white border border-emerald-200 px-2.5 py-1.5 text-xs font-bold text-slate-800">
+          <select id="sel-satam" onchange="onScoreChange()" class="w-full rounded-xl bg-white border border-emerald-200 px-2 py-1 text-xs font-bold text-slate-800">
             <option value="생윤" selected>사탐선택: 생윤</option>
             <option value="윤사">사탐선택: 윤사</option>
             <option value="한지">사탐선택: 한지</option>
@@ -109,18 +152,33 @@
             <option value="정법">사탐선택: 정법</option>
           </select>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="stepScore('satam', -0.1)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-0.1</button>
-            <input id="inp-satam" type="number" step="0.1" min="0" max="9" value="0.00" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1.5 text-sm font-black tabular-nums" />
-            <button type="button" onclick="stepScore('satam', 0.1)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+0.1</button>
+            <button type="button" onclick="stepScore('satam', -0.1)" class="px-2 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-0.1</button>
+            <input id="inp-satam" type="number" step="0.1" min="0" max="9" value="0.00" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1 text-xs font-black tabular-nums" />
+            <button type="button" onclick="stepScore('satam', 0.1)" class="px-2 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+0.1</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">표준점수</label>
+              <input id="std-satam" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-white border border-emerald-200 py-1 text-xs font-extrabold tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-blue-600 mb-0.5">백분위</label>
+              <input id="pct-satam" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-blue-50/60 border border-blue-200 py-1 text-xs font-extrabold text-blue-900 tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-indigo-600 mb-0.5">가중치</label>
+              <input id="wgt-satam" type="number" step="0.1" min="0.1" max="3.0" value="1.0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-indigo-50/60 border border-indigo-200 py-1 text-xs font-extrabold text-indigo-900 tabular-nums" />
+            </div>
           </div>
         </div>
 
+        <!-- 과탐 수능 -->
         <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3.5 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-700">과탐 내신</span>
-            <span id="disp-gwam-top" class="text-xs font-black text-slate-500 tabular-nums">0.00</span>
+            <span class="text-xs font-extrabold text-slate-800">과탐 수능</span>
+            <span id="disp-gwam-top" class="text-xs font-black text-emerald-700 tabular-nums">0.00등급</span>
           </div>
-          <select id="sel-gwam" onchange="onScoreChange()" class="w-full rounded-xl bg-white border border-emerald-200 px-2.5 py-1.5 text-xs font-bold text-slate-800">
+          <select id="sel-gwam" onchange="onScoreChange()" class="w-full rounded-xl bg-white border border-emerald-200 px-2 py-1 text-xs font-bold text-slate-800">
             <option value="생물1" selected>과탐선택: 생물1</option>
             <option value="물리1">과탐선택: 물리1</option>
             <option value="화학1">과탐선택: 화학1</option>
@@ -129,25 +187,40 @@
             <option value="화학2">과탐선택: 화학2</option>
           </select>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="stepScore('gwam', -0.1)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-0.1</button>
-            <input id="inp-gwam" type="number" step="0.1" min="0" max="9" value="0.00" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1.5 text-sm font-black tabular-nums" />
-            <button type="button" onclick="stepScore('gwam', 0.1)" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+0.1</button>
+            <button type="button" onclick="stepScore('gwam', -0.1)" class="px-2 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-0.1</button>
+            <input id="inp-gwam" type="number" step="0.1" min="0" max="9" value="0.00" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1 text-xs font-black tabular-nums" />
+            <button type="button" onclick="stepScore('gwam', 0.1)" class="px-2 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+0.1</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">표준점수</label>
+              <input id="std-gwam" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-white border border-emerald-200 py-1 text-xs font-extrabold tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-blue-600 mb-0.5">백분위</label>
+              <input id="pct-gwam" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-blue-50/60 border border-blue-200 py-1 text-xs font-extrabold text-blue-900 tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-indigo-600 mb-0.5">가중치</label>
+              <input id="wgt-gwam" type="number" step="0.1" min="0.1" max="3.0" value="1.0" oninput="onScoreChange()" class="w-full text-center rounded-lg bg-indigo-50/60 border border-indigo-200 py-1 text-xs font-extrabold text-indigo-900 tabular-nums" />
+            </div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- ==================== 2. 요약 카드 행 ==================== -->
     <section class="grid grid-cols-1 md:grid-cols-12 gap-4 no-print">
       <div class="md:col-span-3 rounded-3xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white p-5 shadow-sm flex flex-col justify-between">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-indigo-100">입력 등급 평균</span>
+          <span class="text-xs font-extrabold text-indigo-100">수능 가중 평균 등급</span>
           <span id="track-badge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-black">인문계 기준</span>
         </div>
         <div class="my-2">
           <span id="main-avg-display" class="text-4xl font-black tabular-nums">0.00</span>
           <span class="text-sm font-bold text-indigo-100 ml-1">등급</span>
         </div>
-        <p id="main-sub-scores" class="text-[11px] text-indigo-100">수능 0.00 · 내신 0.00</p>
+        <p id="main-sub-scores" class="text-[11px] text-indigo-100">백분위 0.0 · 표점합 0.0</p>
       </div>
 
       <div class="md:col-span-3 rounded-3xl bg-white border border-slate-200 p-5 shadow-xs space-y-2">
@@ -175,25 +248,27 @@
       </div>
     </section>
 
+    <!-- ==================== 3. 검색/필터 + 좌측 대학 목록 / 우측 포트폴리오 ==================== -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div class="lg:col-span-8 space-y-5">
         <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-xs space-y-2 no-print">
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <input id="search-input" type="text" oninput="renderAll()" placeholder="대학명, 학과(경찰/의대/약대/교대/컴퓨터/경영 등) 검색..." class="sm:col-span-6 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-sm font-bold focus:bg-white focus:border-blue-500 focus:outline-none" />
+            <input id="search-input" type="text" oninput="renderAll()" placeholder="대학명, 학과(경찰/의대/약대/교대/컴퓨터/경영/실용음악/2년제 등) 검색..." class="sm:col-span-6 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-sm font-bold focus:bg-white focus:border-blue-500 focus:outline-none" />
             <select id="region-filter" onchange="renderAll()" class="sm:col-span-3 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs sm:text-sm font-bold">
-              <option value="전체" selected>전국 지역별 보기</option>
-              <option value="서울">서울 대학</option>
-              <option value="수도권">수도권 대학</option>
-              <option value="지방거점">지방거점국립대</option>
+              <option value="전체" selected>전국 지역·2년제 보기</option>
+              <option value="서울">서울 대학(4년제)</option>
+              <option value="수도권">수도권 대학(4년제)</option>
+              <option value="지방거점">지방거점국립대(4년제)</option>
+              <option value="2년제">전문대학(2년제)</option>
             </select>
             <select id="tier-filter" onchange="renderAll()" class="sm:col-span-3 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs sm:text-sm font-bold">
-              <option value="전체" selected>전체 전략(지원권 필터)</option>
+              <option value="전체" selected>합격가능성 높은순(전체)</option>
               <option value="안정">안정</option>
               <option value="적정">적정</option>
               <option value="소신">소신·상향(전체 포함)</option>
             </select>
           </div>
-          <p id="list-summary-text" class="text-[11px] text-slate-500 px-1">총 26개 대학 표시 (등급 입력 시 지원 가능권 자동 필터 · 카드 클릭 시 최근 5개년 경쟁률·모집인원·상세 분석 팝업)</p>
+          <p id="list-summary-text" class="text-[11px] text-slate-500 px-1">총 30개 대학(4년제·2년제) 표시 · 점수 입력 시 합격 가능성 높은 대학부터 정렬</p>
         </div>
 
         <div id="univ-sections-container" class="space-y-6"></div>
@@ -210,7 +285,7 @@
             <button type="button" onclick="clearPortfolio()" class="text-xs font-bold text-slate-400 hover:text-white cursor-pointer no-print">초기화</button>
           </div>
 
-          <p id="portfolio-sub-info" class="text-xs text-slate-400">인문계 · 수능 0.00 · 내신 0.00</p>
+          <p id="portfolio-sub-info" class="text-xs text-slate-400">인문계 · 가중 평균 0.00 · 백분위 0.0 · 표점합 0.0</p>
 
           <div id="portfolio-list-box" class="rounded-2xl bg-slate-900 border border-slate-800 p-5 min-h-[150px] flex flex-col items-center justify-center text-center space-y-1">
             <p class="text-xs font-extrabold text-slate-300">아직 담은 대학이 없습니다.</p>
@@ -278,7 +353,7 @@
             </div>
 
             <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3 space-y-1.5">
-              <p class="text-[11px] font-black text-emerald-900 border-b border-emerald-200 pb-1">🤖 AI 맞춤 추천 대학</p>
+              <p class="text-[11px] font-black text-emerald-900 border-b border-emerald-200 pb-1">🤖 AI 맞춤 추천 대학·학과</p>
               <div id="compare-ai-list" class="space-y-1 text-[11px] text-emerald-950">
                 <p class="text-emerald-700/80">[🤖 AI 추천 비교] 버튼을 누르면 생성됩니다.</p>
               </div>
@@ -286,30 +361,32 @@
           </div>
 
           <div id="compare-summary-box" class="rounded-2xl bg-slate-900 text-slate-100 p-3.5 text-[11px] leading-relaxed whitespace-pre-line">
-            과목별 등급을 입력하고 [🤖 AI 추천 비교]를 누르면, 내 포트폴리오 추천과 AI 맞춤 추천 대학의 비교분석 결과가 이곳에 표시됩니다.
+            수능 등급·표준점수·백분위·가중치를 입력하고 [🤖 AI 추천 비교]를 누르면, 내 포트폴리오 추천과 AI 맞춤 추천 대학·학과 비교분석 결과가 이곳에 표시됩니다.
           </div>
         </section>
       </div>
     </div>
   </main>
 
+  <!-- 대학 상세 팝업 모달 -->
   <div id="univ-detail-modal" onclick="if(event.target===this) closeUnivModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 my-auto">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3 gap-3">
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <span id="modal-group-tag" class="px-2.5 py-0.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-extrabold">가군 · 서울</span>
             <span id="modal-fit-badge" class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold">판정</span>
+            <span id="modal-prob-badge" class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-extrabold">합격 가능성</span>
           </div>
           <h3 id="modal-univ-name" class="text-xl sm:text-2xl font-black text-slate-900 mt-1">대학명</h3>
-          <p id="modal-univ-depts" class="text-xs text-slate-500 mt-0.5">주요 모집단위</p>
+          <p id="modal-univ-depts" class="text-xs font-bold text-blue-700 mt-0.5">주요 모집단위(학과)</p>
         </div>
         <button type="button" onclick="closeUnivModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm cursor-pointer shrink-0">✕</button>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
         <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3">
-          <p class="text-[11px] font-bold text-slate-400">참고 기준 등급</p>
+          <p class="text-[11px] font-bold text-slate-400">참고 기준 등급·백분위</p>
           <p id="modal-univ-info" class="text-sm font-black text-slate-900 mt-0.5"></p>
         </div>
         <div class="rounded-2xl bg-blue-50/70 border border-blue-200/80 p-3">
@@ -346,7 +423,7 @@
 
       <div class="rounded-2xl bg-slate-900 text-slate-100 p-4 space-y-2.5 text-xs leading-relaxed">
         <div class="flex items-center justify-between">
-          <span class="font-black text-amber-300">🔍 디테일 입시 분석 리포트</span>
+          <span class="font-black text-amber-300">🔍 디테일 입시 &amp; 학과 분석 리포트</span>
           <span id="modal-univ-bonus" class="text-[11px] font-bold text-blue-200"></span>
         </div>
         <div id="modal-detail-analysis" class="space-y-1.5 text-slate-200"></div>
@@ -359,6 +436,7 @@
     </div>
   </div>
 
+  <!-- API 키 설정 모달 -->
   <div id="api-key-modal" onclick="if(event.target===this) closeApiKeyModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3">
@@ -375,7 +453,7 @@
           </button>
         </div>
         <select id="api-provider-select" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold">
-          <option value="gemini">Google Gemini (자동 모델 폴백)</option>
+          <option value="gemini">Google Gemini (고속 Flash 모델 우선 · 지연 방지)</option>
           <option value="openai">OpenAI (gpt-4o-mini)</option>
         </select>
         <input id="api-key-input" type="password" placeholder="AIzaSy... 또는 sk-... API 키 입력" class="w-full rounded-2xl border-2 border-slate-200 px-3.5 py-2.5 text-sm font-bold" />
@@ -401,7 +479,6 @@
     ];
 
     var GEMINI_MODEL_CANDIDATES = [
-      'gemini-3.1-pro-preview',
       'gemini-3.8-flash',
       'gemini-3.5-flash-lite'
     ];
@@ -523,7 +600,7 @@
 
     async function fetchWithTimeout(url, options, timeoutMs) {
       var controller = new AbortController();
-      var timer = setTimeout(function() { controller.abort(); }, timeoutMs || 10000);
+      var timer = setTimeout(function() { controller.abort(); }, timeoutMs || 7000);
       try {
         var merged = Object.assign({}, options || {}, { signal: controller.signal });
         return await fetch(url, merged);
@@ -532,7 +609,7 @@
       }
     }
 
-    async function callGeminiWithFallback(systemPrompt, userPrompt) {
+    async function callGeminiFast(systemPrompt, userPrompt) {
       for (var i = 0; i < GEMINI_MODEL_CANDIDATES.length; i++) {
         var modelId = GEMINI_MODEL_CANDIDATES[i];
         var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(aiConfig.apiKey);
@@ -543,12 +620,10 @@
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemPrompt }] },
               contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-              generationConfig: { temperature: 0.5 }
+              generationConfig: { temperature: 0.4, maxOutputTokens: 450 }
             })
-          }, 10000);
-          if (!res.ok) {
-            continue;
-          }
+          }, 7000);
+          if (!res.ok) continue;
           var data = await res.json();
           var textOut = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
             ? data.candidates[0].content.parts[0].text
@@ -569,45 +644,52 @@
         var r1 = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + aiConfig.apiKey },
-          body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], temperature: 0.5 })
-        }, 10000);
+          body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], temperature: 0.4 })
+        }, 7000);
         if (!r1.ok) throw new Error('FALLBACK_LOCAL_COMPARE');
         var d1 = await r1.json();
         return { text: d1.choices[0].message.content.trim(), modelUsed: 'gpt-4o-mini' };
       } else {
-        return await callGeminiWithFallback(systemPrompt, userPrompt);
+        return await callGeminiFast(systemPrompt, userPrompt);
       }
     }
 
+    // 4년제 + 2년제 전문대학 통합 데이터 (cutPct: 참고 기준 백분위)
     var UNIVS = [
-      { id: 'korea-ga', name: '고려대학교', group: '가군', region: '서울', depts: '경영·정경·미디어·반도체', cut: 1.5, quotaLabel: '올해 940명 (총 1,620명 정원)', bonus: '수학·과탐 가산점 반영', rates5yr: [4.1, 4.4, 4.9, 4.5, 4.7], quotas5yr: [980, 965, 950, 945, 940], strategy: '표준점수 기반 최상위권 승부처로 탐구 변환표준점수 유불리와 영어 2등급 감점 폭을 정밀 계산해야 합니다.' },
-      { id: 'yonsei-ga', name: '연세대학교', group: '가군', region: '서울', depts: '경제·경영·신소재·컴퓨터', cut: 1.5, quotaLabel: '올해 880명 (총 1,540명 정원)', bonus: '영어 등급별 감점 및 탐구 반영', rates5yr: [4.3, 4.6, 5.1, 4.7, 4.9], quotas5yr: [920, 905, 890, 885, 880], strategy: '영어 감점 구조가 타 대학과 달라 국·수·탐 원점수·표준점수가 높을수록 유리하며, 가군 동라인 대학 간 눈치싸움이 치열합니다.' },
-      { id: 'hanyang-ga', name: '한양대학교', group: '가군', region: '서울', depts: '미래자동차·소프트웨어·정책·경영', cut: 1.9, quotaLabel: '올해 790명 (총 1,320명 정원)', bonus: '수능 표준점수·변환표준점수 반영', rates5yr: [4.8, 5.0, 5.6, 5.2, 5.4], quotas5yr: [820, 810, 800, 795, 790], strategy: '변환표준점수 체계와 학과별 반영비율(상경 vs 공학) 차이가 뚜렷해 강점 과목 매칭 시 합격 안정성이 높아집니다.' },
-      { id: 'khu-ga', name: '경희대학교', group: '가군', region: '서울', depts: '자율전공·경영·한의예·건축', cut: 2.3, quotaLabel: '올해 760명 (총 1,480명 정원)', bonus: '인문/자연 영역별 차등 반영', rates5yr: [5.1, 5.4, 6.0, 5.6, 5.8], quotas5yr: [790, 780, 770, 765, 760], strategy: '계열별 반영비율과 한의예·자율전공 등 선호 학과 쏠림이 나타나므로 5개년 평균 경쟁률보다 높은 해의 충원율을 함께 봐야 합니다.' },
-      { id: 'uos-ga', name: '서울시립대학교', group: '가군', region: '서울', depts: '세무·도시행정·전자전기·환경', cut: 2.4, quotaLabel: '올해 640명 (총 1,120명 정원)', bonus: '서울시립대 정시 환산식 적용', rates5yr: [4.5, 4.7, 5.3, 4.9, 5.1], quotas5yr: [660, 655, 650, 645, 640], strategy: '등록금 경쟁력과 세무·도시·공학계열 선호도가 높아 점수가 촘촘하게 형성되며, 동점자 처리 기준과 탐구 반영 방식을 확인해야 합니다.' },
-      { id: 'kookmin-ga', name: '국민대학교', group: '가군', region: '서울', depts: '자동차공학·AI·경영·공연예술', cut: 3.1, quotaLabel: '올해 710명 (총 1,290명 정원)', bonus: '우수 영역 가중치 적용', rates5yr: [5.5, 5.8, 6.5, 6.0, 6.2], quotas5yr: [730, 725, 720, 715, 710], strategy: '자동차·AI·디자인 등 특성화 모집단위의 경쟁률 변동폭이 크며, 영역별 반영비율 차이를 활용하면 등급 대비 체감 컷을 낮출 수 있습니다.' },
-      { id: 'ajou-ga', name: '아주대학교', group: '가군', region: '수도권', depts: '전자공학·소프트웨어·간호·경영', cut: 3.1, quotaLabel: '올해 680명 (총 1,180명 정원)', bonus: '수학·과탐 선택과목 가산점', rates5yr: [4.9, 5.2, 5.8, 5.4, 5.6], quotas5yr: [700, 695, 690, 685, 680], strategy: '수도권 공학·간호·SW 계열에서 실수요가 두터운 대학으로, 수학·과학 선택과목 가산점 적용 여부가 실질 합격선에 직접 연결됩니다.' },
-      { id: 'pusan-ga', name: '부산대학교', group: '가군', region: '지방거점', depts: '기계·전기·경영·의생명', cut: 2.9, quotaLabel: '올해 820명 (총 1,510명 정원)', bonus: '거점국립대 정시 반영비율', rates5yr: [4.1, 4.3, 4.7, 4.4, 4.5], quotas5yr: [850, 840, 830, 825, 820], strategy: '영남권 최상위 거점국립대로 5개년 경쟁률이 4점대 중반에서 안정세를 보이며, 지역 인재 및 주력 공학·경영 모집단위 충원율이 중요합니다.' },
-      { id: 'cnu-ga', name: '충남대학교', group: '가군', region: '지방거점', depts: '컴퓨터·전자·농생명·사회과학', cut: 3.3, quotaLabel: '올해 750명 (총 1,380명 정원)', bonus: '대전·충청 거점국립대 반영', rates5yr: [3.9, 4.1, 4.5, 4.2, 4.3], quotas5yr: [770, 765, 760, 755, 750], strategy: '충청권 대표 거점국립대로 경쟁률 변동이 비교적 완만하며, 컴퓨터·전자 등 인기 학과와 일반 학과 간 합격선 편차를 점검해야 합니다.' },
+      { id: 'korea-ga', name: '고려대학교', group: '가군', region: '서울', termType: '4년제', depts: '경영학과·정경계열·미디어학부·반도체공학과', cut: 1.5, cutPct: 97.5, quotaLabel: '올해 940명 (총 1,620명 정원)', bonus: '수학·과탐 가산점 반영', rates5yr: [4.1, 4.4, 4.9, 4.5, 4.7], quotas5yr: [980, 965, 950, 945, 940], strategy: '표준점수 기반 최상위권 승부처로 경영·정경·반도체 등 주요 학과별 탐구 변환표준점수 유불리를 점검해야 합니다.' },
+      { id: 'yonsei-ga', name: '연세대학교', group: '가군', region: '서울', termType: '4년제', depts: '경제학부·경영학과·신소재공학과·컴퓨터과학과', cut: 1.5, cutPct: 97.5, quotaLabel: '올해 880명 (총 1,540명 정원)', bonus: '영어 등급별 감점 및 탐구 반영', rates5yr: [4.3, 4.6, 5.1, 4.7, 4.9], quotas5yr: [920, 905, 890, 885, 880], strategy: '영어 감점 구조가 타 대학과 달라 국·수·탐 백분위·표준점수가 높을수록 유리하며 학과별 경쟁률을 비교해야 합니다.' },
+      { id: 'hanyang-ga', name: '한양대학교', group: '가군', region: '서울', termType: '4년제', depts: '미래자동차공학과·소프트웨어학부·정책학과·경영학부', cut: 1.9, cutPct: 95.5, quotaLabel: '올해 790명 (총 1,320명 정원)', bonus: '수능 표준점수·변환표준점수 반영', rates5yr: [4.8, 5.0, 5.6, 5.2, 5.4], quotas5yr: [820, 810, 800, 795, 790], strategy: '변환표준점수 체계와 상경·공학 학과별 반영비율 차이가 뚜렷해 강점 과목 매칭 시 합격 안정성이 높아집니다.' },
+      { id: 'khu-ga', name: '경희대학교', group: '가군', region: '서울', termType: '4년제', depts: '자율전공학부·경영학과·한의예과·건축학과', cut: 2.3, cutPct: 92.5, quotaLabel: '올해 760명 (총 1,480명 정원)', bonus: '인문/자연 영역별 차등 반영', rates5yr: [5.1, 5.4, 6.0, 5.6, 5.8], quotas5yr: [790, 780, 770, 765, 760], strategy: '자율전공·경영·한의예 등 학과별 쏠림이 나타나므로 5개년 경쟁률 추이와 충원율을 함께 확인해야 합니다.' },
+      { id: 'uos-ga', name: '서울시립대학교', group: '가군', region: '서울', termType: '4년제', depts: '세무학과·도시행정학과·전자전기컴퓨터공학부·환경공학부', cut: 2.4, cutPct: 91.5, quotaLabel: '올해 640명 (총 1,120명 정원)', bonus: '서울시립대 정시 환산식 적용', rates5yr: [4.5, 4.7, 5.3, 4.9, 5.1], quotas5yr: [660, 655, 650, 645, 640], strategy: '세무·도시행정·전자전기 등 선호 학과 점수가 촘촘하므로 백분위·표준점수 환산 유불리를 꼼꼼히 따져야 합니다.' },
+      { id: 'kookmin-ga', name: '국민대학교', group: '가군', region: '서울', termType: '4년제', depts: '자동차공학전공·AI빅데이터융합경영학부·경영학부·공연예술학부', cut: 3.1, cutPct: 86.0, quotaLabel: '올해 710명 (총 1,290명 정원)', bonus: '우수 영역 가중치 적용', rates5yr: [5.5, 5.8, 6.5, 6.0, 6.2], quotas5yr: [730, 725, 720, 715, 710], strategy: '자동차·AI·경영 등 모집단위별 경쟁률 변동폭이 크며 우수 영역 가중치 적용 시 체감 컷을 낮출 수 있습니다.' },
+      { id: 'ajou-ga', name: '아주대학교', group: '가군', region: '수도권', termType: '4년제', depts: '전자공학과·소프트웨어학과·간호학과·경영학과', cut: 3.1, cutPct: 86.0, quotaLabel: '올해 680명 (총 1,180명 정원)', bonus: '수학·과탐 선택과목 가산점', rates5yr: [4.9, 5.2, 5.8, 5.4, 5.6], quotas5yr: [700, 695, 690, 685, 680], strategy: '전자·소프트웨어·간호·경영 등 실수요 학과가 탄탄하며 수학·과탐 가산점 적용 여부가 중요합니다.' },
+      { id: 'pusan-ga', name: '부산대학교', group: '가군', region: '지방거점', termType: '4년제', depts: '기계공학부·전기공학부·경영학과·의생명융합학부', cut: 2.9, cutPct: 87.5, quotaLabel: '올해 820명 (총 1,510명 정원)', bonus: '거점국립대 정시 반영비율', rates5yr: [4.1, 4.3, 4.7, 4.4, 4.5], quotas5yr: [850, 840, 830, 825, 820], strategy: '기계·전기·경영 등 주력 학과 경쟁률이 4점대 중반에서 안정적이며 학과별 충원율을 함께 확인해야 합니다.' },
+      { id: 'cnu-ga', name: '충남대학교', group: '가군', region: '지방거점', termType: '4년제', depts: '컴퓨터융합학부·전자공학과·농생명계열·사회과학계열', cut: 3.3, cutPct: 84.5, quotaLabel: '올해 750명 (총 1,380명 정원)', bonus: '대전·충청 거점국립대 반영', rates5yr: [3.9, 4.1, 4.5, 4.2, 4.3], quotas5yr: [770, 765, 760, 755, 750], strategy: '컴퓨터·전자 등 인기 학과와 일반 학과 간 합격선 차이를 살피며 지원 전략을 세우는 것이 좋습니다.' },
 
-      { id: 'snu-na', name: '서울대학교', group: '나군', region: '서울', depts: '인문·사회·자연과학·공과대학', cut: 1.2, quotaLabel: '올해 850명 (총 1,420명 정원)', bonus: '교과평가 및 탐구 가산점 반영', rates5yr: [3.4, 3.6, 4.1, 3.8, 3.9], quotas5yr: [870, 865, 860, 855, 850], strategy: '최상위권 나군 핵심 대학으로 수능 점수뿐 아니라 교과평가 등급(A/B/C)과 과탐 II·과목 조합 가산점이 당락을 좌우합니다.' },
-      { id: 'sogang-na', name: '서강대학교', group: '나군', region: '서울', depts: '경제·경영·컴퓨터공학·지식융합', cut: 1.8, quotaLabel: '올해 620명 (총 1,090명 정원)', bonus: '수학·탐구 비중 높음', rates5yr: [4.2, 4.5, 5.1, 4.6, 4.8], quotas5yr: [640, 635, 630, 625, 620], strategy: '수학과 탐구 반영 비중이 높고 영어 1~2등급 간 점수 차가 크지 않아, 수학·탐구가 강한 수험생에게 매우 유리한 구조입니다.' },
-      { id: 'skku-na', name: '성균관대학교', group: '나군', region: '서울', depts: '글로벌경제·반도체·소프트웨어·경영', cut: 1.8, quotaLabel: '올해 890명 (총 1,590명 정원)', bonus: '수학·과탐 가산점 적용', rates5yr: [4.5, 4.8, 5.4, 4.9, 5.1], quotas5yr: [910, 905, 900, 895, 890], strategy: '모집 인원이 많고 반도체·SW·글로벌 계열이 포진해 있어, 군별 분산 지원 시 나군 주력 또는 적정 카드로 활용도가 높습니다.' },
-      { id: 'hufs-na', name: '한국외국어대학교', group: '나군', region: '서울', depts: 'LD·LT·영어통번역·경영', cut: 2.5, quotaLabel: '올해 730명 (총 1,340명 정원)', bonus: '외국어·인문계열 강세', rates5yr: [4.9, 5.2, 5.8, 5.3, 5.5], quotas5yr: [750, 745, 740, 735, 730], strategy: '특수어·어문 학과와 상경·융합 학과 간 경쟁률 격차가 크므로, 5개년 추이를 보고 쏠림이 적은 학과를 선별하는 전략이 유효합니다.' },
-      { id: 'dongguk-na', name: '동국대학교', group: '나군', region: '서울', depts: '경찰행정·AI소프트웨어·경영·미디어', cut: 2.7, quotaLabel: '올해 740명 (총 1,360명 정원)', bonus: '계열별 반영비율 차등', rates5yr: [5.2, 5.5, 6.2, 5.7, 5.9], quotas5yr: [760, 755, 750, 745, 740], strategy: '경찰행정·AI·미디어 등 인기도가 높은 학과는 경쟁률과 입결이 높게 형성되므로, 영역별 반영비율과 충원율을 함께 확인해야 합니다.' },
-      { id: 'inha-na', name: '인하대학교', group: '나군', region: '수도권', depts: '아태물류·항공우주·기계·경영', cut: 3.2, quotaLabel: '올해 700명 (총 1,250명 정원)', bonus: '물류·공과 특성화 가산', rates5yr: [5.0, 5.3, 6.0, 5.5, 5.7], quotas5yr: [720, 715, 710, 705, 700], strategy: '항공·물류·공과 계열 강점이 뚜렷하며, 5개년 경쟁률이 5점대 중후반에서 움직여 추가합격 회전율을 고려한 배치가 필요합니다.' },
-      { id: 'knu-na', name: '경북대학교', group: '나군', region: '지방거점', depts: '전자공학·모바일·컴퓨터·사범', cut: 3.0, quotaLabel: '올해 810명 (총 1,490명 정원)', bonus: '대구·경북 거점국립대 반영', rates5yr: [4.2, 4.4, 4.9, 4.5, 4.6], quotas5yr: [830, 825, 820, 815, 810], strategy: '모바일·전자·컴퓨터 등 IT·공학 분야 인지도가 높고 5개년 경쟁률이 4점대 중반으로 비교적 일정해 안정·적정 판단이 수월합니다.' },
+      { id: 'snu-na', name: '서울대학교', group: '나군', region: '서울', termType: '4년제', depts: '인문계열·사회과학대학·자연과학대학·공과대학', cut: 1.2, cutPct: 98.5, quotaLabel: '올해 850명 (총 1,420명 정원)', bonus: '교과평가 및 탐구 가산점 반영', rates5yr: [3.4, 3.6, 4.1, 3.8, 3.9], quotas5yr: [870, 865, 860, 855, 850], strategy: '최상위권 나군 핵심 대학으로 수능 점수 외 교과평가 및 탐구 조합 가산점이 당락에 영향을 줍니다.' },
+      { id: 'sogang-na', name: '서강대학교', group: '나군', region: '서울', termType: '4년제', depts: '경제학부·경영학부·컴퓨터공학과·지식융합미디어학부', cut: 1.8, cutPct: 96.0, quotaLabel: '올해 620명 (총 1,090명 정원)', bonus: '수학·탐구 비중 높음', rates5yr: [4.2, 4.5, 5.1, 4.6, 4.8], quotas5yr: [640, 635, 630, 625, 620], strategy: '수학과 탐구 반영 비중이 높아 해당 과목 백분위·표준점수가 강점인 수험생에게 유리합니다.' },
+      { id: 'skku-na', name: '성균관대학교', group: '나군', region: '서울', termType: '4년제', depts: '글로벌경제학과·반도체시스템공학과·소프트웨어학과·경영학과', cut: 1.8, cutPct: 96.0, quotaLabel: '올해 890명 (총 1,590명 정원)', bonus: '수학·과탐 가산점 적용', rates5yr: [4.5, 4.8, 5.4, 4.9, 5.1], quotas5yr: [910, 905, 900, 895, 890], strategy: '반도체·소프트웨어·글로벌경제 등 모집단위 폭이 넓어 강점 과목에 맞는 학과 선택이 중요합니다.' },
+      { id: 'hufs-na', name: '한국외국어대학교', group: '나군', region: '서울', termType: '4년제', depts: 'LD학부·LT학부·영어통번역학부·경영학부', cut: 2.5, cutPct: 90.5, quotaLabel: '올해 730명 (총 1,340명 정원)', bonus: '외국어·인문계열 강세', rates5yr: [4.9, 5.2, 5.8, 5.3, 5.5], quotas5yr: [750, 745, 740, 735, 730], strategy: 'LD·LT·경영 등 선호 학과와 어문 학과 간 경쟁률 격차를 고려해 학과별 추이를 봐야 합니다.' },
+      { id: 'dongguk-na', name: '동국대학교', group: '나군', region: '서울', termType: '4년제', depts: '경찰행정학부·AI소프트웨어융합학부·경영학과·미디어커뮤니케이션학부', cut: 2.7, cutPct: 89.0, quotaLabel: '올해 740명 (총 1,360명 정원)', bonus: '계열별 반영비율 차등', rates5yr: [5.2, 5.5, 6.2, 5.7, 5.9], quotas5yr: [760, 755, 750, 745, 740], strategy: '경찰행정·AI·미디어 학과는 인기도가 높아 충원율과 영역별 반영비율을 함께 살펴야 합니다.' },
+      { id: 'inha-na', name: '인하대학교', group: '나군', region: '수도권', termType: '4년제', depts: '아태물류학부·항공우주공학과·기계공학과·경영학과', cut: 3.2, cutPct: 85.0, quotaLabel: '올해 700명 (총 1,250명 정원)', bonus: '물류·공과 특성화 가산', rates5yr: [5.0, 5.3, 6.0, 5.5, 5.7], quotas5yr: [720, 715, 710, 705, 700], strategy: '아태물류·항공우주·기계 등 특성화 학과 경쟁률과 추가합격 회전율을 함께 고려해야 합니다.' },
+      { id: 'knu-na', name: '경북대학교', group: '나군', region: '지방거점', termType: '4년제', depts: '전자공학부·모바일공학과·컴퓨터학부·사범계열', cut: 3.0, cutPct: 86.5, quotaLabel: '올해 810명 (총 1,490명 정원)', bonus: '대구·경북 거점국립대 반영', rates5yr: [4.2, 4.4, 4.9, 4.5, 4.6], quotas5yr: [830, 825, 820, 815, 810], strategy: '전자·모바일·컴퓨터 등 IT·공학 학과 경쟁력이 높고 5개년 흐름이 비교적 일정합니다.' },
 
-      { id: 'cau-da', name: '중앙대학교(다군)', group: '다군', region: '서울', depts: '소프트웨어·경영·창의ICT·다군 모집단위', cut: 2.2, quotaLabel: '올해 340명 (총 1,920명 정원)', bonus: '다군 고경쟁률·충원율 변수 큼', rates5yr: [12.8, 13.9, 16.4, 14.6, 15.2], quotas5yr: [310, 320, 330, 335, 340], strategy: '다군 특성상 경쟁률이 12~16배대로 높지만 실제 합격선은 추가합격 순환에 따라 크게 움직이므로, 단순 경쟁률보다 충원율이 핵심입니다.' },
-      { id: 'konkuk-da', name: '건국대학교(다군)', group: '다군', region: '서울', depts: '미디어커뮤니케이션·스마트ICT·융합', cut: 2.6, quotaLabel: '올해 310명 (총 1,650명 정원)', bonus: '다군 모집단위 반영비율 확인', rates5yr: [11.5, 12.6, 14.9, 13.2, 13.8], quotas5yr: [285, 290, 300, 305, 310], strategy: '다군에서 상위권·중상위권 수험생이 대거 몰리는 곳으로, 가·나군 결과에 따른 연쇄 이동이 잦아 원서 접수 막판 추이 확인이 필수입니다.' },
-      { id: 'hongik-da', name: '홍익대학교(다군)', group: '다군', region: '서울', depts: '자율전공·컴퓨터·경영·디자인', cut: 2.8, quotaLabel: '올해 360명 (총 1,580명 정원)', bonus: '다군 경쟁률 추이 중요', rates5yr: [11.9, 13.0, 15.3, 13.6, 14.1], quotas5yr: [330, 340, 350, 355, 360], strategy: '자율전공·컴퓨터·경영 등 다군 핵심 카드 역할을 하며, 5개년 추이상 경쟁률이 12~15배 수준에서 형성되므로 소신/적정 구분을 명확히 해야 합니다.' },
-      { id: 'ssu-da', name: '숭실대학교(다군)', group: '다군', region: '서울', depts: '소프트웨어·금융학부·정보보호', cut: 3.2, quotaLabel: '올해 290명 (총 1,210명 정원)', bonus: 'IT·상경계열 가산점', rates5yr: [9.6, 10.5, 12.4, 10.9, 11.4], quotas5yr: [270, 275, 280, 285, 290], strategy: 'IT·금융·정보보호 학과 선호도가 높으며, 다군에서 안정 또는 적정 보험 카드로 활용하기 좋은 경쟁률·충원 구조를 보입니다.' },
-      { id: 'dankook-da', name: '단국대학교(죽전·다군)', group: '다군', region: '수도권', depts: 'SW·경영·특수교육·응용화학', cut: 3.5, quotaLabel: '올해 330명 (총 1,390명 정원)', bonus: '다군 모집단위 반영', rates5yr: [9.1, 9.9, 11.8, 10.4, 10.9], quotas5yr: [310, 315, 320, 325, 330], strategy: '수도권 다군에서 모집 인원이 비교적 확보된 편으로, 5개년 경쟁률 9~11배 흐름 속에서 학과별 입결 차이를 확인해야 합니다.' },
-      { id: 'gachon-da', name: '가천대학교(다군)', group: '다군', region: '수도권', depts: '반도체·AI·간호·경영', cut: 3.8, quotaLabel: '올해 410명 (총 1,740명 정원)', bonus: '우수 영역 반영 전략 활용', rates5yr: [10.4, 11.3, 13.5, 12.0, 12.6], quotas5yr: [380, 390, 400, 405, 410], strategy: '다군 모집 정원이 400명 내외로 커 지원자가 많이 몰리나, 우수 영역 반영 구조와 충원 인원을 함께 따지면 전략적 활용도가 높습니다.' },
-      { id: 'kyonggi-da', name: '경기대학교(다군)', group: '다군', region: '수도권', depts: '관광·경찰행정·컴퓨터·경영', cut: 4.1, quotaLabel: '올해 270명 (총 1,150명 정원)', bonus: '다군 반영비율 적용', rates5yr: [8.2, 8.9, 10.6, 9.4, 9.8], quotas5yr: [255, 260, 265, 268, 270], strategy: '다군에서 8~10배대 경쟁률을 유지하며, 관광·경찰행정·컴퓨터 등 강세 학과의 지원자 집중도를 점검해야 합니다.' },
-      { id: 'suwon-da', name: '수원대학교(다군)', group: '다군', region: '수도권', depts: '정보보호·ICT·경영·디자인', cut: 4.8, quotaLabel: '올해 250명 (총 1,080명 정원)', bonus: '3개 영역 우수 반영 가능', rates5yr: [7.4, 8.0, 9.5, 8.3, 8.7], quotas5yr: [240, 242, 245, 248, 250], strategy: '우수 영역 반영 등 상대적으로 부담이 적은 조합을 활용할 수 있어, 다군 안정·보험 카드로 검토하기에 적합한 흐름입니다.' },
-      { id: 'jbnu-ga', name: '전북대학교', group: '가군', region: '지방거점', depts: '기계·전자·수의·경영', cut: 3.4, quotaLabel: '올해 770명 (총 1,410명 정원)', bonus: '거점국립대 정시 반영', rates5yr: [3.8, 4.0, 4.6, 4.2, 4.4], quotas5yr: [790, 785, 780, 775, 770], strategy: '호남권 거점국립대로 5개년 경쟁률이 4점대 초반~중반에서 안정적으로 유지되며, 주력 공학·수의·상경 계열을 중심으로 살펴볼 만합니다.' },
-      { id: 'jnu-na', name: '전남대학교', group: '나군', region: '지방거점', depts: '전기·컴퓨터·경영·간호', cut: 3.4, quotaLabel: '올해 760명 (총 1,390명 정원)', bonus: '거점국립대 정시 반영', rates5yr: [3.7, 3.9, 4.4, 4.0, 4.2], quotas5yr: [780, 775, 770, 765, 760], strategy: '5개년 경쟁률이 3.7~4.4:1 범위에서 움직이며, 나군에서 안정·적정 균형을 맞추기 좋은 거점국립대 선택지입니다.' }
+      { id: 'cau-da', name: '중앙대학교(다군)', group: '다군', region: '서울', termType: '4년제', depts: '소프트웨어학부·경영학부·창의ICT공과대학·다군 모집단위', cut: 2.2, cutPct: 93.0, quotaLabel: '올해 340명 (총 1,920명 정원)', bonus: '다군 고경쟁률·충원율 변수 큼', rates5yr: [12.8, 13.9, 16.4, 14.6, 15.2], quotas5yr: [310, 320, 330, 335, 340], strategy: '다군 특성상 경쟁률이 12~16배대로 높지만 실제 합격선은 추가합격 순환에 따라 크게 움직입니다.' },
+      { id: 'konkuk-da', name: '건국대학교(다군)', group: '다군', region: '서울', termType: '4년제', depts: '미디어커뮤니케이션학과·스마트ICT융합공학과·융합인재학부', cut: 2.6, cutPct: 90.0, quotaLabel: '올해 310명 (총 1,650명 정원)', bonus: '다군 모집단위 반영비율 확인', rates5yr: [11.5, 12.6, 14.9, 13.2, 13.8], quotas5yr: [285, 290, 300, 305, 310], strategy: '다군 상위권·중상위권 지원자가 몰리는 곳으로 가·나군 결과에 따른 충원 변수가 큽니다.' },
+      { id: 'hongik-da', name: '홍익대학교(다군)', group: '다군', region: '서울', termType: '4년제', depts: '자율전공학부·컴퓨터공학과·경영학부·디자인학부', cut: 2.8, cutPct: 88.5, quotaLabel: '올해 360명 (총 1,580명 정원)', bonus: '다군 경쟁률 추이 중요', rates5yr: [11.9, 13.0, 15.3, 13.6, 14.1], quotas5yr: [330, 340, 350, 355, 360], strategy: '자율전공·컴퓨터·경영·디자인 등 다군 핵심 학과 경쟁률 추이를 함께 확인해야 합니다.' },
+      { id: 'ssu-da', name: '숭실대학교(다군)', group: '다군', region: '서울', termType: '4년제', depts: '소프트웨어학부·금융학부·정보보호학과', cut: 3.2, cutPct: 85.0, quotaLabel: '올해 290명 (총 1,210명 정원)', bonus: 'IT·상경계열 가산점', rates5yr: [9.6, 10.5, 12.4, 10.9, 11.4], quotas5yr: [270, 275, 280, 285, 290], strategy: '소프트웨어·금융·정보보호 학과 선호도가 높으며 다군 전략 카드로 활용도가 높습니다.' },
+      { id: 'dankook-da', name: '단국대학교(죽전·다군)', group: '다군', region: '수도권', termType: '4년제', depts: '소프트웨어학과·경영학부·특수교육과·응용화학과', cut: 3.5, cutPct: 82.5, quotaLabel: '올해 330명 (총 1,390명 정원)', bonus: '다군 모집단위 반영', rates5yr: [9.1, 9.9, 11.8, 10.4, 10.9], quotas5yr: [310, 315, 320, 325, 330], strategy: '소프트웨어·경영·특수교육 등 학과별 모집 인원과 경쟁률 흐름을 살펴봐야 합니다.' },
+      { id: 'gachon-da', name: '가천대학교(다군)', group: '다군', region: '수도권', termType: '4년제', depts: '반도체공학과·AI소프트웨어학부·간호학과·경영학부', cut: 3.8, cutPct: 80.0, quotaLabel: '올해 410명 (총 1,740명 정원)', bonus: '우수 영역 반영 전략 활용', rates5yr: [10.4, 11.3, 13.5, 12.0, 12.6], quotas5yr: [380, 390, 400, 405, 410], strategy: '반도체·AI·간호·경영 등 모집 정원이 넉넉하며 우수 영역 반영 구조가 유리할 수 있습니다.' },
+      { id: 'kyonggi-da', name: '경기대학교(다군)', group: '다군', region: '수도권', termType: '4년제', depts: '관광개발학과·경찰행정학과·컴퓨터공학전공·경영학부', cut: 4.1, cutPct: 77.0, quotaLabel: '올해 270명 (총 1,150명 정원)', bonus: '다군 반영비율 적용', rates5yr: [8.2, 8.9, 10.6, 9.4, 9.8], quotas5yr: [255, 260, 265, 268, 270], strategy: '관광·경찰행정·컴퓨터 등 선호 학과의 지원자 집중도를 확인하는 것이 좋습니다.' },
+      { id: 'suwon-da', name: '수원대학교(다군)', group: '다군', region: '수도권', termType: '4년제', depts: '정보보호학과·ICT융합학부·경영학부·디자인학부', cut: 4.8, cutPct: 71.0, quotaLabel: '올해 250명 (총 1,080명 정원)', bonus: '3개 영역 우수 반영 가능', rates5yr: [7.4, 8.0, 9.5, 8.3, 8.7], quotas5yr: [240, 242, 245, 248, 250], strategy: '정보보호·ICT·경영·디자인 등 학과별 반영 조건을 활용해 안정 카드로 검토할 수 있습니다.' },
+      { id: 'jbnu-ga', name: '전북대학교', group: '가군', region: '지방거점', termType: '4년제', depts: '기계시스템공학부·전자공학부·수의예과·경영학과', cut: 3.4, cutPct: 83.5, quotaLabel: '올해 770명 (총 1,410명 정원)', bonus: '거점국립대 정시 반영', rates5yr: [3.8, 4.0, 4.6, 4.2, 4.4], quotas5yr: [790, 785, 780, 775, 770], strategy: '기계·전자·수의·경영 등 학과별 경쟁률 변동이 크지 않아 안정·적정 판단이 수월합니다.' },
+      { id: 'jnu-na', name: '전남대학교', group: '나군', region: '지방거점', termType: '4년제', depts: '전기공학과·컴퓨터정보통신공학과·경영학부·간호학과', cut: 3.4, cutPct: 83.5, quotaLabel: '올해 760명 (총 1,390명 정원)', bonus: '거점국립대 정시 반영', rates5yr: [3.7, 3.9, 4.4, 4.0, 4.2], quotas5yr: [780, 775, 770, 765, 760], strategy: '전기·컴퓨터·경영·간호 등 주력 학과 5개년 경쟁률이 4점대 초반에서 안정적입니다.' },
+
+      // 2년제 전문대학 추가
+      { id: 'inhartc-2y', name: '인하공업전문대학(2년제)', group: '가군', region: '2년제', termType: '2년제', depts: '항공기계과·항공운항과·정보통신과·경영과', cut: 4.5, cutPct: 74.0, quotaLabel: '올해 520명 (2년제 정시)', bonus: '수능 등급·백분위 반영', rates5yr: [6.4, 6.9, 7.8, 7.1, 7.5], quotas5yr: [500, 505, 510, 515, 520], strategy: '2년제 실무 중심 특성화 대학으로 항공기계·정보통신·경영 등 취업 연계 학과 선호도가 높습니다.' },
+      { id: 'seoularts-2y', name: '서울예술대학교(2년제)', group: '나군', region: '2년제', termType: '2년제', depts: '실용음악과·연기과·디지털아트과·문예창작과', cut: 4.2, cutPct: 76.0, quotaLabel: '올해 260명 (2년제 정시)', bonus: '전공·수능 반영비율 확인', rates5yr: [14.2, 15.1, 16.8, 15.4, 15.9], quotas5yr: [250, 252, 255, 258, 260], strategy: '2년제 예술 특성화 대학으로 실용음악·연기·문예창작 등 학과별 경쟁률이 높게 형성됩니다.' },
+      { id: 'dongseoul-2y', name: '동서울대학교(2년제)', group: '다군', region: '2년제', termType: '2년제', depts: 'AI소프트웨어과·자동차과·간호학과(3년)·호텔관광과', cut: 5.5, cutPct: 65.0, quotaLabel: '올해 480명 (2년제 정시)', bonus: '우수 영역·백분위 반영', rates5yr: [5.8, 6.2, 7.1, 6.5, 6.8], quotas5yr: [460, 465, 470, 475, 480], strategy: '2년제 다군에서 AI소프트웨어·자동차·호텔관광 등 실용 학과를 폭넓게 선택할 수 있습니다.' },
+      { id: 'kvideo-2y', name: '한국영상대학교(2년제)', group: '다군', region: '2년제', termType: '2년제', depts: '방송영상제작과·영상연출과·게임애니메이션과·음향제작과', cut: 5.8, cutPct: 62.0, quotaLabel: '올해 390명 (2년제 정시)', bonus: '수능 백분위·등급 반영', rates5yr: [5.2, 5.6, 6.4, 5.9, 6.1], quotas5yr: [375, 380, 385, 388, 390], strategy: '2년제 영상·미디어·게임애니메이션 특성화 학과 중심으로 실무 역량을 키우기 좋습니다.' }
     ];
 
     var portfolioIds = [];
@@ -619,9 +701,34 @@
       var eng = parseFloat(document.getElementById('inp-eng').value) || 0;
       var satam = parseFloat(document.getElementById('inp-satam').value) || 0;
       var gwam = parseFloat(document.getElementById('inp-gwam').value) || 0;
+
+      var stdKor = parseFloat(document.getElementById('std-kor').value) || 0;
+      var stdMath = parseFloat(document.getElementById('std-math').value) || 0;
+      var stdEng = parseFloat(document.getElementById('std-eng').value) || 0;
+      var stdSatam = parseFloat(document.getElementById('std-satam').value) || 0;
+      var stdGwam = parseFloat(document.getElementById('std-gwam').value) || 0;
+
+      var pctKor = parseFloat(document.getElementById('pct-kor').value) || 0;
+      var pctMath = parseFloat(document.getElementById('pct-math').value) || 0;
+      var pctSatam = parseFloat(document.getElementById('pct-satam').value) || 0;
+      var pctGwam = parseFloat(document.getElementById('pct-gwam').value) || 0;
+
+      var wgtKor = Math.max(0.1, parseFloat(document.getElementById('wgt-kor').value) || 1.0);
+      var wgtMath = Math.max(0.1, parseFloat(document.getElementById('wgt-math').value) || 1.0);
+      var wgtEng = Math.max(0.1, parseFloat(document.getElementById('wgt-eng').value) || 1.0);
+      var wgtSatam = Math.max(0.1, parseFloat(document.getElementById('wgt-satam').value) || 1.0);
+      var wgtGwam = Math.max(0.1, parseFloat(document.getElementById('wgt-gwam').value) || 1.0);
+
       var satamName = document.getElementById('sel-satam').value;
       var gwamName = document.getElementById('sel-gwam').value;
-      return { kor: kor, math: math, eng: eng, satam: satam, gwam: gwam, satamName: satamName, gwamName: gwamName };
+
+      return {
+        kor: kor, math: math, eng: eng, satam: satam, gwam: gwam,
+        stdKor: stdKor, stdMath: stdMath, stdEng: stdEng, stdSatam: stdSatam, stdGwam: stdGwam,
+        pctKor: pctKor, pctMath: pctMath, pctSatam: pctSatam, pctGwam: pctGwam,
+        wgtKor: wgtKor, wgtMath: wgtMath, wgtEng: wgtEng, wgtSatam: wgtSatam, wgtGwam: wgtGwam,
+        satamName: satamName, gwamName: gwamName
+      };
     }
 
     function stepScore(key, delta) {
@@ -635,37 +742,95 @@
 
     function computeAverageGrade() {
       var s = getScoreValues();
-      document.getElementById('disp-kor-top').textContent = s.kor.toFixed(2);
-      document.getElementById('disp-math-top').textContent = s.math.toFixed(2);
-      document.getElementById('disp-eng-top').textContent = s.eng.toFixed(2);
-      document.getElementById('disp-satam-top').textContent = s.satam.toFixed(2);
-      document.getElementById('disp-gwam-top').textContent = s.gwam.toFixed(2);
+      document.getElementById('disp-kor-top').textContent = s.kor.toFixed(2) + '등급';
+      document.getElementById('disp-math-top').textContent = s.math.toFixed(2) + '등급';
+      document.getElementById('disp-eng-top').textContent = s.eng.toFixed(2) + '등급';
+      document.getElementById('disp-satam-top').textContent = s.satam.toFixed(2) + '등급';
+      document.getElementById('disp-gwam-top').textContent = s.gwam.toFixed(2) + '등급';
 
-      var tamVal = s.gwam > 0 && s.gwam < s.satam ? s.gwam : (s.satam > 0 ? s.satam : s.gwam);
-      var trackText = s.gwam > 0 && s.gwam < s.satam ? '자연계 기준' : '인문계 기준';
+      var useGwam = s.gwam > 0 && (s.satam === 0 || s.gwam < s.satam);
+      var tamGrade = useGwam ? s.gwam : s.satam;
+      var tamWgt = useGwam ? s.wgtGwam : s.wgtSatam;
+      var tamPct = useGwam ? s.pctGwam : s.pctSatam;
+      var trackText = useGwam ? '자연계 기준' : '인문계 기준';
       document.getElementById('track-badge').textContent = trackText;
 
-      var arr = [s.kor, s.math, s.eng, tamVal].filter(function(v) { return v > 0; });
-      if (arr.length === 0) {
-        document.getElementById('naesin-avg-pill').textContent = '내신 평균: 0.00등급 (미입력)';
-        document.getElementById('main-avg-display').textContent = '0.00';
-        document.getElementById('main-sub-scores').textContent = '수능 0.00 · 내신 0.00';
-        return { avg: 0, hasInput: false, trackText: trackText, raw: s };
+      var weightedStdSum =
+        s.stdKor * s.wgtKor +
+        s.stdMath * s.wgtMath +
+        (useGwam ? s.stdGwam * s.wgtGwam : s.stdSatam * s.wgtSatam);
+
+      var pctItems = [
+        { pct: s.pctKor, wgt: s.wgtKor },
+        { pct: s.pctMath, wgt: s.wgtMath },
+        { pct: tamPct, wgt: tamWgt }
+      ].filter(function(p) { return p.pct > 0; });
+
+      var avgPct = 0;
+      if (pctItems.length > 0) {
+        var pSum = 0, pWgt = 0;
+        pctItems.forEach(function(p) { pSum += p.pct * p.wgt; pWgt += p.wgt; });
+        avgPct = pSum / pWgt;
       }
 
-      var sum = arr.reduce(function(a, b) { return a + b; }, 0);
-      var avg = sum / arr.length;
-      document.getElementById('naesin-avg-pill').textContent = '내신 평균: ' + avg.toFixed(2) + '등급';
+      var items = [
+        { grade: s.kor, wgt: s.wgtKor },
+        { grade: s.math, wgt: s.wgtMath },
+        { grade: s.eng, wgt: s.wgtEng },
+        { grade: tamGrade, wgt: tamWgt }
+      ].filter(function(item) { return item.grade > 0; });
+
+      var hasPctInput = pctItems.length > 0;
+      var hasStdInput = weightedStdSum > 0;
+
+      if (items.length === 0 && !hasPctInput && !hasStdInput) {
+        document.getElementById('suneung-avg-pill').textContent = '가중 평균: 0.00등급 · 표점합 0.0 · 평균 백분위 0.0';
+        document.getElementById('main-avg-display').textContent = '0.00';
+        document.getElementById('main-sub-scores').textContent = '백분위 0.0 · 표점합 0.0';
+        return { avg: 0, avgPct: 0, weightedStdSum: 0, hasInput: false, trackText: trackText, raw: s };
+      }
+
+      var avg = 0;
+      if (items.length > 0) {
+        var totalWeightedGrade = 0;
+        var totalWeight = 0;
+        items.forEach(function(it) {
+          totalWeightedGrade += it.grade * it.wgt;
+          totalWeight += it.wgt;
+        });
+        avg = totalWeightedGrade / totalWeight;
+      } else if (hasPctInput) {
+        // 백분위만 입력한 경우 참고 등급 환산
+        avg = Math.max(1.0, Math.min(9.0, (100 - avgPct) / 14 + 1.0));
+      }
+
+      document.getElementById('suneung-avg-pill').textContent =
+        '가중 평균: ' + avg.toFixed(2) + '등급 · 평균 백분위 ' + avgPct.toFixed(1) + ' · 표점합 ' + weightedStdSum.toFixed(1);
       document.getElementById('main-avg-display').textContent = avg.toFixed(2);
-      document.getElementById('main-sub-scores').textContent = '평균 ' + avg.toFixed(2) + '등급 · ' + trackText;
-      return { avg: avg, hasInput: true, trackText: trackText, raw: s };
+      document.getElementById('main-sub-scores').textContent =
+        '백분위 ' + avgPct.toFixed(1) + ' · 표점합 ' + weightedStdSum.toFixed(1) + ' · ' + trackText;
+
+      return { avg: avg, avgPct: avgPct, weightedStdSum: weightedStdSum, hasInput: true, trackText: trackText, raw: s };
+    }
+
+    function calcPassProb(u, scoreInfo) {
+      if (!scoreInfo.hasInput) return 50;
+      var gradeGap = u.cut - scoreInfo.avg;
+      var prob = 62 + gradeGap * 50;
+      if (scoreInfo.avgPct > 0 && u.cutPct) {
+        prob += (scoreInfo.avgPct - u.cutPct) * 0.6;
+      }
+      var rounded = Math.round(prob);
+      if (rounded > 98) rounded = 98;
+      if (rounded < 10) rounded = 10;
+      return rounded;
     }
 
     function classifyUniv(u, scoreInfo) {
       if (!scoreInfo.hasInput) return '적정';
-      var diff = scoreInfo.avg - u.cut;
-      if (diff <= -0.25) return '안정';
-      if (diff <= 0.25) return '적정';
+      var prob = calcPassProb(u, scoreInfo);
+      if (prob >= 75) return '안정';
+      if (prob >= 52) return '적정';
       return '소신';
     }
 
@@ -675,7 +840,7 @@
       if (tierF === '안정') return tier === '안정';
       if (tierF === '적정') return tier === '적정';
       if (tierF === '소신') return true;
-      return u.cut >= scoreInfo.avg - 0.50;
+      return u.cut >= scoreInfo.avg - 0.65;
     }
 
     function onScoreChange() {
@@ -702,11 +867,18 @@
         if (regF !== '전체' && u.region !== regF) return false;
         if (!isEligibleByGrade(u, scoreInfo, tierF)) return false;
         if (q) {
-          var hay = (u.name + ' ' + u.depts + ' ' + u.group + ' ' + u.region).toLowerCase();
+          var hay = (u.name + ' ' + u.depts + ' ' + u.group + ' ' + u.region + ' ' + u.termType).toLowerCase();
           if (hay.indexOf(q) === -1) return false;
         }
         return true;
       });
+
+      // 점수 입력 시 합격 가능성 높은 대학부터 상단 정렬
+      if (scoreInfo.hasInput) {
+        filtered.sort(function(a, b) {
+          return calcPassProb(b, scoreInfo) - calcPassProb(a, scoreInfo);
+        });
+      }
 
       filtered.forEach(function(u) {
         if (u.group === '가군') gaCnt++;
@@ -722,21 +894,24 @@
       document.getElementById('cnt-da').textContent = daCnt;
 
       var filterNotice = scoreInfo.hasInput
-        ? ('평균 ' + scoreInfo.avg.toFixed(2) + '등급 기준 추천 ' + filtered.length + '개 대학 표시 (소신·상향 전체 보려면 필터에서 선택)')
-        : ('총 ' + filtered.length + '개 대학 표시 (등급 입력 시 지원 가능 대학 자동 필터 · 카드 클릭 시 5개년 경쟁률 팝업)');
+        ? ('가중 평균 ' + scoreInfo.avg.toFixed(2) + '등급 · 백분위 ' + scoreInfo.avgPct.toFixed(1) + ' 기준 합격 가능성 높은순 ' + filtered.length + '개 대학(2년제 포함)')
+        : ('총 ' + filtered.length + '개 대학(4년제·2년제) 표시 · 점수 입력 시 합격 가능성 높은 대학부터 정렬');
       document.getElementById('list-summary-text').textContent = filterNotice;
 
       var container = document.getElementById('univ-sections-container');
       container.innerHTML = '';
 
-      var regionsOrder = regF === '전체' ? ['서울', '수도권', '지방거점'] : [regF];
+      var regionsOrder = regF === '전체' ? ['서울', '수도권', '지방거점', '2년제'] : [regF];
       regionsOrder.forEach(function(regName) {
         var list = filtered.filter(function(x) { return x.region === regName; });
         if (list.length === 0) return;
 
         var sec = document.createElement('section');
         sec.className = 'space-y-3';
-        var titleLabel = regName === '서울' ? '서울 대학 (가·나·다군)' : (regName === '수도권' ? '수도권 대학 (가·나·다군)' : '지방거점국립대 (가·나·다군)');
+        var titleLabel =
+          regName === '서울' ? '서울 대학 (4년제 · 가·나·다군)' :
+          (regName === '수도권' ? '수도권 대학 (4년제 · 가·나·다군)' :
+          (regName === '지방거점' ? '지방거점국립대 (4년제 · 가·나·다군)' : '전문대학 (2년제 · 가·나·다군)'));
         sec.innerHTML =
           '<div class="flex items-center justify-between">' +
             '<h2 class="text-base font-black text-slate-900">📍 ' + titleLabel + '</h2>' +
@@ -748,9 +923,10 @@
 
         list.forEach(function(u) {
           var tier = classifyUniv(u, scoreInfo);
+          var prob = calcPassProb(u, scoreInfo);
           var added = portfolioIds.indexOf(u.id) !== -1;
           var grpBadgeCls = u.group === '가군' ? 'bg-blue-50 text-blue-700' : (u.group === '나군' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800');
-          var tierBadgeText = scoreInfo.hasInput ? tier + ' (~' + u.cut.toFixed(1) + ')' : '입력대기';
+          var tierBadgeText = scoreInfo.hasInput ? (tier + ' · ' + prob + '%') : ('~' + u.cut.toFixed(1) + '등급');
           var latestRate = u.rates5yr[4].toFixed(1);
 
           var card = document.createElement('div');
@@ -759,16 +935,19 @@
           card.innerHTML =
             '<div class="space-y-1.5">' +
               '<div class="flex items-center justify-between gap-1">' +
-                '<span class="px-2 py-0.5 rounded-md text-[10px] font-black ' + grpBadgeCls + '">' + u.group + '</span>' +
                 '<div class="flex items-center gap-1">' +
-                  '<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">' + tierBadgeText + '</span>' +
+                  '<span class="px-2 py-0.5 rounded-md text-[10px] font-black ' + grpBadgeCls + '">' + u.group + '</span>' +
+                  '<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-extrabold">' + u.termType + '</span>' +
+                '</div>' +
+                '<div class="flex items-center gap-1">' +
+                  '<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 text-[10px] font-extrabold">' + tierBadgeText + '</span>' +
                   '<button type="button" onclick="event.stopPropagation(); togglePortfolio(\'' + u.id + '\')" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ' + (added ? 'bg-amber-100 text-amber-900' : 'bg-slate-50 text-slate-600 hover:bg-slate-100') + '">' + (added ? '★ 담김' : '☆ 담기') + '</button>' +
                 '</div>' +
               '</div>' +
               '<h3 class="text-sm font-black text-slate-900">' + u.name + '</h3>' +
-              '<p class="text-[11px] text-slate-500 line-clamp-1">' + u.depts + '</p>' +
+              '<p class="text-[11px] font-bold text-slate-700 line-clamp-2">학과: ' + u.depts + '</p>' +
             '</div>' +
-            '<p class="text-[11px] font-bold text-blue-600">' + u.quotaLabel + ' · 5개년 ' + latestRate + ':1 → 클릭</p>';
+            '<p class="text-[11px] font-bold text-blue-600">' + u.quotaLabel + ' · 최근 ' + latestRate + ':1 → 클릭</p>';
           grid.appendChild(card);
         });
 
@@ -803,7 +982,8 @@
     function renderPortfolio(scoreInfo) {
       if (!scoreInfo) scoreInfo = computeAverageGrade();
       document.getElementById('portfolio-badge-cnt').textContent = portfolioIds.length;
-      document.getElementById('portfolio-sub-info').textContent = scoreInfo.trackText + ' · 평균 ' + scoreInfo.avg.toFixed(2);
+      document.getElementById('portfolio-sub-info').textContent =
+        scoreInfo.trackText + ' · 가중 ' + scoreInfo.avg.toFixed(2) + ' · 백분위 ' + scoreInfo.avgPct.toFixed(1) + ' · 표점합 ' + scoreInfo.weightedStdSum.toFixed(1);
 
       var box = document.getElementById('portfolio-list-box');
       if (portfolioIds.length === 0) {
@@ -818,10 +998,11 @@
         var u = UNIVS.find(function(x) { return x.id === id; });
         if (!u) return;
         var tier = classifyUniv(u, scoreInfo);
+        var mainDept = u.depts.split('·')[0];
         var row = document.createElement('div');
         row.className = 'flex items-center justify-between rounded-xl bg-slate-800/90 px-3 py-2 text-xs';
         row.innerHTML =
-          '<div><span class="text-amber-400 font-black mr-1.5">' + (i + 1) + '.</span><span class="font-bold text-white">' + u.name + '</span> <span class="text-slate-400 text-[11px]">(' + u.group + ' · ' + tier + ')</span></div>' +
+          '<div><span class="text-amber-400 font-black mr-1.5">' + (i + 1) + '.</span><span class="font-bold text-white">' + u.name + '</span> <span class="text-slate-300 text-[11px]">· ' + mainDept + '</span> <span class="text-slate-400 text-[10px]">(' + u.group + '·' + tier + ')</span></div>' +
           '<button type="button" onclick="togglePortfolio(\'' + u.id + '\')" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold cursor-pointer">삭제</button>';
         box.appendChild(row);
       });
@@ -834,7 +1015,7 @@
       }
       var lines = portfolioIds.map(function(id, i) {
         var u = UNIVS.find(function(x) { return x.id === id; });
-        return (i + 1) + '. ' + u.name + ' (' + u.group + ')';
+        return (i + 1) + '. ' + u.name + ' (' + u.group + ' · ' + u.depts + ')';
       });
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText('[나만의 지원 포트폴리오]\n' + lines.join('\n')).then(function() {
@@ -857,29 +1038,26 @@
         return;
       }
 
-      var baseGrade = scoreInfo.hasInput ? scoreInfo.avg : 2.5;
       var passCount = 0;
       box.innerHTML = '';
 
       portfolioIds.forEach(function(id) {
         var u = UNIVS.find(function(x) { return x.id === id; });
         if (!u) return;
-        var gap = u.cut - baseGrade;
-        var prob = Math.round(62 + gap * 52);
-        if (prob > 97) prob = 97;
-        if (prob < 12) prob = 12;
+        var prob = calcPassProb(u, scoreInfo);
+        var mainDept = u.depts.split('·')[0];
 
         var verdict = '';
         var cls = '';
-        if (prob >= 80) {
+        if (prob >= 75) {
           passCount++;
           verdict = '합격 유력';
           cls = 'bg-emerald-100 text-emerald-800';
-        } else if (prob >= 62) {
+        } else if (prob >= 52) {
           passCount++;
           verdict = '합격 가능(추합권)';
           cls = 'bg-blue-100 text-blue-800';
-        } else if (prob >= 42) {
+        } else if (prob >= 35) {
           verdict = '소신 도전';
           cls = 'bg-amber-100 text-amber-900';
         } else {
@@ -890,12 +1068,12 @@
         var item = document.createElement('div');
         item.className = 'flex items-center justify-between rounded-xl bg-white border border-blue-200 px-3 py-2 text-xs';
         item.innerHTML =
-          '<div><span class="font-black text-slate-900">' + u.name + '</span> <span class="text-[11px] text-slate-500">(' + u.group + ' · 기준 ~' + u.cut.toFixed(1) + ')</span></div>' +
+          '<div><span class="font-black text-slate-900">' + u.name + '</span> <span class="text-[11px] text-slate-600">(' + mainDept + ' · ' + u.group + ')</span></div>' +
           '<div class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded-md text-[10px] font-black ' + cls + '">' + verdict + '</span><span class="font-black text-blue-700">' + prob + '%</span></div>';
         box.appendChild(item);
       });
 
-      statusEl.textContent = scoreInfo.hasInput ? ('내 등급 ' + scoreInfo.avg.toFixed(2) + ' 기준 시뮬레이션') : '기본(2.50) 기준 시뮬레이션';
+      statusEl.textContent = scoreInfo.hasInput ? ('가중 ' + scoreInfo.avg.toFixed(2) + ' · 백분위 ' + scoreInfo.avgPct.toFixed(1) + ' 기준') : '기본 기준 시뮬레이션';
       badgeEl.textContent = '합격 유력 ' + passCount + '/' + portfolioIds.length;
     }
 
@@ -913,7 +1091,8 @@
         var u = UNIVS.find(function(x) { return x.id === id; });
         if (!u) return '';
         var tier = classifyUniv(u, scoreInfo);
-        return '<div class="font-bold text-slate-800">' + (idx + 1) + '. ' + u.name + ' <span class="text-[10px] text-slate-500">(' + u.group + '·' + tier + ')</span></div>';
+        var mainDept = u.depts.split('·')[0];
+        return '<div class="font-bold text-slate-800">' + (idx + 1) + '. ' + u.name + ' <span class="text-[10px] text-slate-600">(' + mainDept + '·' + u.group + '·' + tier + ')</span></div>';
       }).join('');
     }
 
@@ -929,15 +1108,10 @@
       var myGroups = myUnivs.map(function(u) { return u.group; });
       var aiGroups = aiPicks.map(function(u) { return u.group; });
 
-      var avgCutMy = myUnivs.length > 0
-        ? (myUnivs.reduce(function(acc, item) { return acc + item.cut; }, 0) / myUnivs.length).toFixed(2)
-        : '-';
-      var avgCutAi = (aiPicks.reduce(function(acc, item) { return acc + item.cut; }, 0) / aiPicks.length).toFixed(2);
-
-      var line1 = '• 내 포트폴리오(' + myUnivs.length + '곳, 평균 기준 ~' + avgCutMy + '등급) vs AI 추천(' + aiPicks.length + '곳, 평균 기준 ~' + avgCutAi + '등급) 비교입니다.';
+      var line1 = '• 내 포트폴리오(' + myUnivs.length + '곳) vs AI 추천(' + aiPicks.length + '곳, 2년제 포함 가능성 순) 비교입니다.';
       var line2 = '• 공통 일치 대학: ' + (overlapNames.length > 0 ? overlapNames.join(', ') : '없음 (내 선택과 AI 추천 조합이 다르게 구성됨)');
       var line3 = '• 군별 구성 비교: 내 선택 [' + (myGroups.length > 0 ? myGroups.join(', ') : '미선택') + '] / AI 추천 [' + aiGroups.join(', ') + ']';
-      var line4 = '• 전략 코멘트: 현재 평균 ' + baseAvg.toFixed(2) + '등급(' + scoreInfo.trackText + ') 기준으로 AI 추천은 등급 근접·균형 배치 위주로 구성되었으며, 내 포트폴리오와 함께 가·나·다군 안정·적정 비중을 점검해 보세요.';
+      var line4 = '• 점수 반영 요약: 가중 평균 ' + baseAvg.toFixed(2) + '등급 · 평균 백분위 ' + scoreInfo.avgPct.toFixed(1) + ' · 표점합 ' + scoreInfo.weightedStdSum.toFixed(1) + ' (' + scoreInfo.trackText + ')';
 
       return [line1, line2, line3, line4].join('\n');
     }
@@ -956,16 +1130,16 @@
 
       var mySelected = portfolioIds.map(function(id) {
         var u = UNIVS.find(function(x) { return x.id === id; });
-        return u ? (u.name + '(' + u.group + ', ' + classifyUniv(u, scoreInfo) + ')') : '';
+        return u ? (u.name + ' - ' + u.depts.split('·')[0] + '(' + u.group + ', ' + classifyUniv(u, scoreInfo) + ')') : '';
       }).filter(Boolean);
 
       var baseAvg = scoreInfo.hasInput ? scoreInfo.avg : 2.50;
       var s = scoreInfo.raw;
 
-      var sortedByFit = UNIVS.slice().sort(function(a, b) {
-        return Math.abs(a.cut - baseAvg) - Math.abs(b.cut - baseAvg);
+      var sortedByProb = UNIVS.slice().sort(function(a, b) {
+        return calcPassProb(b, scoreInfo) - calcPassProb(a, scoreInfo);
       });
-      var aiPicks = sortedByFit.slice(0, 4);
+      var aiPicks = sortedByProb.slice(0, 4);
 
       function renderAiPicksAndCompare(customList, customSummary) {
         if (Array.isArray(customList) && customList.length > 0) {
@@ -975,8 +1149,10 @@
         } else {
           aiListBox.innerHTML = aiPicks.map(function(u, i) {
             var t = classifyUniv(u, scoreInfo);
+            var prob = calcPassProb(u, scoreInfo);
+            var mainDept = u.depts.split('·')[0];
             var isOverlap = portfolioIds.indexOf(u.id) !== -1;
-            return '<div class="font-bold">' + (i + 1) + '. ' + u.name + ' <span class="text-[10px] text-emerald-700">(' + u.group + '·' + t + (isOverlap ? '·일치' : '') + ')</span></div>';
+            return '<div class="font-bold">' + (i + 1) + '. ' + u.name + ' <span class="text-[10px] text-emerald-700">(' + mainDept + '·' + u.group + '·' + t + ' ' + prob + '%' + (isOverlap ? '·일치' : '') + ')</span></div>';
           }).join('');
         }
         summaryBox.textContent = customSummary || buildLocalComparisonAnalysis(aiPicks, scoreInfo, baseAvg);
@@ -989,19 +1165,19 @@
 
       var origText = btn.textContent;
       btn.disabled = true;
-      btn.textContent = '⏳ 비교 분석 중...';
-      aiListBox.innerHTML = '<p class="text-emerald-700">맞춤 추천 대학 분석 중...</p>';
-      summaryBox.textContent = '내 포트폴리오 추천과 AI 추천 대학을 비교 분석하고 있습니다...';
+      btn.textContent = '⏳ 비교 중...';
 
       try {
-        var sys = '당신은 대한민국 대입 정시 컨설팅 전문가입니다. 반드시 아래 JSON 형식으로만 응답하세요.\n' +
-          '{"aiUniversities":["대학명1 (가군·적정)","대학명2 (나군·적정)","대학명3 (다군·안정)","대학명4 (가군·소신)"],"comparison":"내 포트폴리오 추천과 AI 추천 대학의 공통점, 군별 균형 차이, 핵심 보완 조언을 3~4줄 한국어 불릿으로 요약"}';
+        var sys = '대한민국 정시 입시 컨설턴트입니다(4년제·2년제 포함). 반드시 JSON 형식으로만 답하세요.\n' +
+          '{"aiUniversities":["대학명1 - 학과명 (가군·적정)","대학명2 - 학과명 (나군·안정)","대학명3 - 학과명 (다군·안정)","대학명4 - 학과명 (2년제·안정)"],"comparison":"내 포트폴리오 추천과 AI 추천 대학·학과의 공통점과 군별 차이를 3줄 이내로 요약"}';
 
-        var usr = '입력 성적: 국어 ' + s.kor.toFixed(1) + ', 수학 ' + s.math.toFixed(1) + ', 영어 ' + s.eng.toFixed(1) +
-          ', 사탐(' + s.satamName + ') ' + s.satam.toFixed(1) + ', 과탐(' + s.gwamName + ') ' + s.gwam.toFixed(1) +
-          ' (평균 ' + baseAvg.toFixed(2) + '등급, ' + scoreInfo.trackText + ')\n' +
-          '현재 내가 담은 포트폴리오: ' + (mySelected.length > 0 ? mySelected.join(', ') : '아직 담은 대학 없음') + '\n' +
-          '위 성적에 가장 유리한 정시 대학 4곳을 가·나·다군 균형 있게 추천하고, 내가 담은 포트폴리오와 비교 분석해 주세요.';
+        var usr = '수능 등급·표준점수·백분위·가중치: 국 ' + s.kor.toFixed(1) + '(표점 ' + s.stdKor + ',백분위 ' + s.pctKor + ',가중 ' + s.wgtKor + '), ' +
+          '수 ' + s.math.toFixed(1) + '(표점 ' + s.stdMath + ',백분위 ' + s.pctMath + ',가중 ' + s.wgtMath + '), ' +
+          '영 ' + s.eng.toFixed(1) + '(가중 ' + s.wgtEng + '), ' +
+          s.satamName + ' ' + s.satam.toFixed(1) + '(표점 ' + s.stdSatam + ',백분위 ' + s.pctSatam + ',가중 ' + s.wgtSatam + '), ' +
+          s.gwamName + ' ' + s.gwam.toFixed(1) + '(표점 ' + s.stdGwam + ',백분위 ' + s.pctGwam + ',가중 ' + s.wgtGwam + ') / ' +
+          '가중평균 ' + baseAvg.toFixed(2) + ', 평균백분위 ' + scoreInfo.avgPct.toFixed(1) + ', 가중표점합 ' + scoreInfo.weightedStdSum.toFixed(1) + '\n' +
+          '내 포트폴리오: ' + (mySelected.length > 0 ? mySelected.join(', ') : '없음');
 
         var aiRes = await callGenerativeAI(sys, usr);
         var cleaned = aiRes.text.replace(/```json/gi, '').replace(/```/g, '').trim();
@@ -1022,13 +1198,15 @@
       if (!u) return;
       var scoreInfo = computeAverageGrade();
       var tier = classifyUniv(u, scoreInfo);
+      var prob = calcPassProb(u, scoreInfo);
       activeModalUnivId = id;
 
-      document.getElementById('modal-group-tag').textContent = u.group + ' · ' + u.region;
-      document.getElementById('modal-fit-badge').textContent = scoreInfo.hasInput ? ('내 등급 기준: ' + tier) : '등급 미입력(기본)';
+      document.getElementById('modal-group-tag').textContent = u.group + ' · ' + u.region + ' · ' + u.termType;
+      document.getElementById('modal-fit-badge').textContent = scoreInfo.hasInput ? ('판정: ' + tier) : '점수 미입력(기본)';
+      document.getElementById('modal-prob-badge').textContent = scoreInfo.hasInput ? ('예상 합격 가능성 ' + prob + '%') : '기준 백분위 ~' + u.cutPct;
       document.getElementById('modal-univ-name').textContent = u.name;
-      document.getElementById('modal-univ-depts').textContent = '주요 모집단위: ' + u.depts;
-      document.getElementById('modal-univ-info').textContent = '~' + u.cut.toFixed(1) + '등급';
+      document.getElementById('modal-univ-depts').textContent = '주요 모집단위(학과): ' + u.depts;
+      document.getElementById('modal-univ-info').textContent = '~' + u.cut.toFixed(1) + '등급 · 백분위 ~' + u.cutPct;
       document.getElementById('modal-univ-quota').textContent = u.quotaLabel;
       document.getElementById('modal-univ-bonus').textContent = u.bonus;
 
@@ -1065,11 +1243,12 @@
         '</tr>';
 
       var gradeCompareLine = scoreInfo.hasInput
-        ? ('• <strong>등급 격차 진단:</strong> 현재 입력 평균(' + scoreInfo.avg.toFixed(2) + '등급)과 참고 기준(~' + u.cut.toFixed(1) + '등급)의 차이는 ' +
-           (scoreInfo.avg - u.cut).toFixed(2) + '등급이며, 현재 <strong>' + tier + '</strong> 권역으로 분류됩니다.')
-        : ('• <strong>등급 격차 진단:</strong> 상단 과목별 등급을 입력하면 ~' + u.cut.toFixed(1) + '등급 기준 대비 안정·적정·소신 판정이 실시간 반영됩니다.');
+        ? ('• <strong>점수·백분위 진단:</strong> 내 가중 평균 ' + scoreInfo.avg.toFixed(2) + '등급 · 평균 백분위 ' + scoreInfo.avgPct.toFixed(1) + ' · 표점합 ' + scoreInfo.weightedStdSum.toFixed(1) +
+           ' 기준 참고(~' + u.cut.toFixed(1) + '등급 / 백분위 ~' + u.cutPct + ') 대비 예상 합격 가능성은 <strong>' + prob + '% (' + tier + ')</strong>입니다.')
+        : ('• <strong>점수·백분위 진단:</strong> 상단 수능 등급·표준점수·백분위·가중치를 입력하면 대학·학과별 예상 합격 가능성(% )이 실시간 계산됩니다.');
 
       document.getElementById('modal-detail-analysis').innerHTML =
+        '<p>• <strong>주요 학과 안내:</strong> ' + u.depts + '</p>' +
         '<p>• <strong>5개년 경쟁률 요약:</strong> 2022~2026학년도 5개년 평균은 <strong>' + avgRate + ':1</strong>이며, 최저 <strong>' + minRate + ':1</strong> ~ 최고 <strong>' + maxRate + ':1</strong> 범위에서 추이했습니다. (' + trendText + ')</p>' +
         gradeCompareLine +
         '<p>• <strong>실전 지원 포인트:</strong> ' + u.strategy + '</p>';
