@@ -142,7 +142,7 @@
         <!-- 탐구 -->
         <div class="rounded-2xl bg-emerald-50/40 border border-emerald-200 p-3.5 space-y-2">
           <div class="flex items-center justify-between gap-1">
-            <span class="text-xs font-black text-slate-800">탐구 영역 (과목별 점수 입력)</span>
+            <span class="text-xs font-black text-slate-800">탐구 영역 (1과목·2과목 선택)</span>
             <select id="tam-type" onchange="onTamTypeChange()" class="rounded-lg bg-white border border-slate-200 px-2 py-0.5 text-xs font-bold text-slate-700">
               <option value="과탐">과탐</option>
               <option value="사탐">사탐</option>
@@ -150,21 +150,21 @@
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div class="space-y-1">
-              <select id="tam-subj-1" onchange="onScoreChange()" class="w-full rounded-lg bg-white border border-slate-200 px-1.5 py-1 text-[11px] font-bold text-slate-700"></select>
-              <input id="tam-val-1" type="number" step="1" min="0" max="100" value="0" oninput="onTamSplitInput()" onfocus="prepareScoreInput(this)" onclick="prepareScoreInput(this)" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1 text-xs font-black tabular-nums" />
+              <select id="tam-subj-1" onchange="onTamSlotChange(1)" class="w-full rounded-lg bg-white border border-slate-200 px-1.5 py-1 text-[11px] font-bold text-slate-700"></select>
+              <input id="tam-val-1" type="number" step="1" min="0" max="100" value="0" oninput="onTamSplitInput()" onchange="onTamSplitInput()" onfocus="prepareScoreInput(this)" onclick="prepareScoreInput(this)" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1 text-xs font-black tabular-nums" />
             </div>
             <div class="space-y-1">
-              <select id="tam-subj-2" onchange="onScoreChange()" class="w-full rounded-lg bg-white border border-slate-200 px-1.5 py-1 text-[11px] font-bold text-slate-700"></select>
-              <input id="tam-val-2" type="number" step="1" min="0" max="100" value="0" oninput="onTamSplitInput()" onfocus="prepareScoreInput(this)" onclick="prepareScoreInput(this)" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1 text-xs font-black tabular-nums" />
+              <select id="tam-subj-2" onchange="onTamSlotChange(2)" class="w-full rounded-lg bg-white border border-slate-200 px-1.5 py-1 text-[11px] font-bold text-slate-700"></select>
+              <input id="tam-val-2" type="number" step="1" min="0" max="100" value="0" oninput="onTamSplitInput()" onchange="onTamSplitInput()" onfocus="prepareScoreInput(this)" onclick="prepareScoreInput(this)" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1 text-xs font-black tabular-nums" />
             </div>
           </div>
           <div class="flex items-center gap-1.5">
-            <span class="text-[10px] font-extrabold text-emerald-900 shrink-0">2과목 평균</span>
+            <span id="tam-avg-label" class="text-[10px] font-extrabold text-emerald-900 shrink-0">반영 점수</span>
             <button type="button" onclick="stepScore('tam', -1)" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-1</button>
-            <input id="tam-val" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" onfocus="prepareScoreInput(this)" onclick="prepareScoreInput(this)" class="w-full text-center rounded-lg bg-white border border-slate-200 py-1 text-xs font-black tabular-nums" />
+            <input id="tam-val" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" onchange="onScoreChange()" onfocus="prepareScoreInput(this)" onclick="prepareScoreInput(this)" class="w-full text-center rounded-lg bg-white border border-slate-200 py-1 text-xs font-black tabular-nums" />
             <button type="button" onclick="stepScore('tam', 1)" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+1</button>
           </div>
-          <p id="tam-sub-note" class="text-[10px] font-bold text-emerald-700">각 과목 점수 입력 시 평균 자동 계산</p>
+          <p id="tam-sub-note" class="text-[10px] font-bold text-emerald-700">1과목만 선택 시 해당 과목 반영 · 2과목 입력 시 평균 반영(0 가능)</p>
         </div>
       </div>
 
@@ -627,16 +627,42 @@
       var sel1 = document.getElementById('tam-subj-1');
       var sel2 = document.getElementById('tam-subj-2');
       if (!sel1 || !sel2) return;
-      sel1.innerHTML = list.map(function(sub) { return '<option value="' + sub + '">' + sub + '</option>'; }).join('');
-      sel2.innerHTML = list.map(function(sub) { return '<option value="' + sub + '">' + sub + '</option>'; }).join('');
-      sel1.value = (s1Val && list.indexOf(s1Val) !== -1) ? s1Val : list[0];
-      sel2.value = (s2Val && list.indexOf(s2Val) !== -1) ? s2Val : (list[1] || list[0]);
+      var noneOpt = '<option value="">미선택 (1과목만)</option>';
+      sel1.innerHTML = noneOpt + list.map(function(sub) { return '<option value="' + sub + '">' + sub + '</option>'; }).join('');
+      sel2.innerHTML = noneOpt + list.map(function(sub) { return '<option value="' + sub + '">' + sub + '</option>'; }).join('');
+      sel1.value = (s1Val !== undefined && s1Val !== null) ? ((list.indexOf(s1Val) !== -1) ? s1Val : '') : list[0];
+      sel2.value = (s2Val !== undefined && s2Val !== null) ? ((list.indexOf(s2Val) !== -1) ? s2Val : '') : (list[1] || list[0]);
+      syncTamSlotDisabledState();
+    }
+
+    function syncTamSlotDisabledState() {
+      var sel1 = document.getElementById('tam-subj-1');
+      var sel2 = document.getElementById('tam-subj-2');
+      var i1 = document.getElementById('tam-val-1');
+      var i2 = document.getElementById('tam-val-2');
+      if (sel1 && i1) {
+        var off1 = !sel1.value;
+        i1.disabled = off1;
+        if (off1) i1.value = 0;
+        i1.classList.toggle('opacity-40', off1);
+      }
+      if (sel2 && i2) {
+        var off2 = !sel2.value;
+        i2.disabled = off2;
+        if (off2) i2.value = 0;
+        i2.classList.toggle('opacity-40', off2);
+      }
+    }
+
+    function onTamSlotChange(slotIdx) {
+      syncTamSlotDisabledState();
+      onTamSplitInput();
     }
 
     function onTamTypeChange() {
       var tType = document.getElementById('tam-type').value;
       populateTamSubjectSelects(tType);
-      onScoreChange();
+      onTamSplitInput();
     }
 
     function stdToPct(stdScore, area) {
@@ -655,17 +681,27 @@
     }
 
     function onTamSplitInput() {
+      var sel1 = document.getElementById('tam-subj-1');
+      var sel2 = document.getElementById('tam-subj-2');
       var i1 = document.getElementById('tam-val-1');
       var i2 = document.getElementById('tam-val-2');
       var avgInp = document.getElementById('tam-val');
+      var lblEl = document.getElementById('tam-avg-label');
       if (!i1 || !i2 || !avgInp) { onScoreChange(); return; }
-      var v1 = parseFloat(i1.value) || 0;
-      var v2 = parseFloat(i2.value) || 0;
-      var active = [v1, v2].filter(function(x) { return x > 0; });
-      if (active.length > 0) {
-        var mean = active.reduce(function(a, b) { return a + b; }, 0) / active.length;
+      var has1 = !!(sel1 && sel1.value) && i1.value !== '';
+      var has2 = !!(sel2 && sel2.value) && i2.value !== '';
+      var v1 = has1 ? (parseFloat(i1.value) || 0) : null;
+      var v2 = has2 ? (parseFloat(i2.value) || 0) : null;
+      var vals = [];
+      if (v1 !== null) vals.push(v1);
+      if (v2 !== null) vals.push(v2);
+      if (lblEl) {
+        lblEl.textContent = vals.length === 1 ? '1과목 반영' : '2과목 평균';
+      }
+      if (vals.length > 0) {
+        var mean = vals.reduce(function(a, b) { return a + b; }, 0) / vals.length;
         avgInp.value = Math.round(mean * 10) / 10;
-      } else if (i1.value === '' && i2.value === '') {
+      } else if ((i1.value === '' && sel1 && sel1.value) || (i2.value === '' && sel2 && sel2.value)) {
         avgInp.value = '';
       } else {
         avgInp.value = 0;
@@ -774,13 +810,16 @@
       var kRaw = parseFloat(document.getElementById('kor-val').value) || 0;
       var mRaw = parseFloat(document.getElementById('math-val').value) || 0;
       var eRaw = parseFloat(document.getElementById('eng-val').value) || 0;
+      var s1El = document.getElementById('tam-subj-1');
+      var s2El = document.getElementById('tam-subj-2');
       var t1El = document.getElementById('tam-val-1');
       var t2El = document.getElementById('tam-val-2');
-      var t1Raw = t1El ? (parseFloat(t1El.value) || 0) : 0;
-      var t2Raw = t2El ? (parseFloat(t2El.value) || 0) : 0;
       var tAvgEl = document.getElementById('tam-val');
-      var tRaw = (t1Raw > 0 || t2Raw > 0)
-        ? (((t1Raw > 0 ? t1Raw : 0) + (t2Raw > 0 ? t2Raw : 0)) / ((t1Raw > 0 ? 1 : 0) + (t2Raw > 0 ? 1 : 0)))
+      var tamVals = [];
+      if (s1El && s1El.value && t1El && t1El.value !== '') tamVals.push(parseFloat(t1El.value) || 0);
+      if (s2El && s2El.value && t2El && t2El.value !== '') tamVals.push(parseFloat(t2El.value) || 0);
+      var tRaw = tamVals.length > 0
+        ? (tamVals.reduce(function(a, b) { return a + b; }, 0) / tamVals.length)
         : (tAvgEl ? (parseFloat(tAvgEl.value) || 0) : 0);
 
       function toPct(val, area) {
@@ -790,11 +829,15 @@
         return ENG_GRADE_TO_PCT[Math.round(Math.max(1, Math.min(9, val)))] || 60;
       }
 
-      var effKor = toPct(kRaw, 'kor');
-      var effMath = toPct(mRaw, 'math');
-      var effTam = toPct(tRaw, 'tam');
+      var hasKorInp = document.getElementById('kor-val').value !== '' && kRaw > 0;
+      var hasMathInp = document.getElementById('math-val').value !== '' && mRaw > 0;
+      var hasEngInp = document.getElementById('eng-val').value !== '' && eRaw > 0;
+      var hasTamInp = tamVals.length > 0 || (tAvgEl && tAvgEl.value !== '' && parseFloat(tAvgEl.value) >= 0 && ((s1El && s1El.value) || (s2El && s2El.value)));
+      var effKor = hasKorInp ? toPct(kRaw, 'kor') : 0;
+      var effMath = hasMathInp ? toPct(mRaw, 'math') : 0;
+      var effTam = (hasTamInp && tRaw > 0) ? toPct(tRaw, 'tam') : 0;
       var active = [effKor, effMath, effTam].filter(function(x) { return x > 0; });
-      var hasInput = active.length > 0 || eRaw > 0;
+      var hasInput = active.length > 0 || hasEngInp;
       var avgPct = active.length > 0 ? (active.reduce(function(a, b) { return a + b; }, 0) / active.length) : 0;
       var avgGrade = avgPct > 0 ? pctToGrade(avgPct) : (eRaw > 0 ? eRaw : 0);
       var tamTypeVal = document.getElementById('tam-type').value;
