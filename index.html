@@ -98,7 +98,7 @@
           </div>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="stepScore('kor', -1)" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-1</button>
-            <input id="kor-val" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1.5 text-sm font-black tabular-nums" />
+            <input id="kor-val" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1.5 text-sm font-black tabular-nums"  onfocus="prepareScoreInput(this)" onclick="prepareScoreInput(this)" />
             <button type="button" onclick="stepScore('kor', 1)" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+1</button>
           </div>
           <p id="kor-sub-note" class="text-[10px] font-bold text-blue-700">백분위 입력 (0~100)</p>
@@ -116,7 +116,7 @@
           </div>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="stepScore('math', -1)" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-1</button>
-            <input id="math-val" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1.5 text-sm font-black tabular-nums" />
+            <input id="math-val" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1.5 text-sm font-black tabular-nums"  onfocus="prepareScoreInput(this)" onclick="prepareScoreInput(this)" />
             <button type="button" onclick="stepScore('math', 1)" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+1</button>
           </div>
           <p id="math-sub-note" class="text-[10px] font-bold text-blue-700">백분위 입력 (0~100)</p>
@@ -130,7 +130,7 @@
           </div>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="stepScore('eng', -1)" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-1</button>
-            <input id="eng-val" type="number" step="1" min="0" max="9" value="0" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1.5 text-sm font-black tabular-nums" />
+            <input id="eng-val" type="number" step="1" min="0" max="9" value="0" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1.5 text-sm font-black tabular-nums"  onfocus="prepareScoreInput(this)" onclick="prepareScoreInput(this)" />
             <button type="button" onclick="stepScore('eng', 1)" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+1</button>
           </div>
           <p class="text-[10px] font-bold text-slate-500">대학별 영어 감점표(1~5등급) 자동 적용</p>
@@ -147,7 +147,7 @@
           </div>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="stepScore('tam', -1)" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-1</button>
-            <input id="tam-val" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1.5 text-sm font-black tabular-nums" />
+            <input id="tam-val" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1.5 text-sm font-black tabular-nums"  onfocus="prepareScoreInput(this)" onclick="prepareScoreInput(this)" />
             <button type="button" onclick="stepScore('tam', 1)" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+1</button>
           </div>
           <p id="tam-sub-note" class="text-[10px] font-bold text-emerald-700">백분위 입력 (0~100)</p>
@@ -1430,6 +1430,17 @@
         } catch (e) { continue; }
       }
       throw new Error('GEMINI_FAIL');
+    }
+
+
+    function prepareScoreInput(inp) {
+      if (!inp) return;
+      var v = String(inp.value || '').trim();
+      if (v === '0') {
+        inp.value = '';
+      } else {
+        try { inp.select(); } catch (e) {}
+      }
     }
 
     document.addEventListener('keydown', function(e) {
