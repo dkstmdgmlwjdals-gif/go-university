@@ -688,20 +688,25 @@
       var avgInp = document.getElementById('tam-val');
       var lblEl = document.getElementById('tam-avg-label');
       if (!i1 || !i2 || !avgInp) { onScoreChange(); return; }
-      var has1 = !!(sel1 && sel1.value) && i1.value !== '';
-      var has2 = !!(sel2 && sel2.value) && i2.value !== '';
-      var v1 = has1 ? (parseFloat(i1.value) || 0) : null;
-      var v2 = has2 ? (parseFloat(i2.value) || 0) : null;
+
+      var subj1Active = !!(sel1 && sel1.value);
+      var subj2Active = !!(sel2 && sel2.value);
+      var has1 = subj1Active && i1.value !== '' && (parseFloat(i1.value) || 0) > 0;
+      var has2 = subj2Active && i2.value !== '' && (parseFloat(i2.value) || 0) > 0;
+
       var vals = [];
-      if (v1 !== null) vals.push(v1);
-      if (v2 !== null) vals.push(v2);
+      if (has1) vals.push(parseFloat(i1.value) || 0);
+      if (has2) vals.push(parseFloat(i2.value) || 0);
+
       if (lblEl) {
         lblEl.textContent = vals.length === 1 ? '1과목 반영' : '2과목 평균';
       }
-      if (vals.length > 0) {
+      if (vals.length === 1) {
+        avgInp.value = vals[0];
+      } else if (vals.length > 1) {
         var mean = vals.reduce(function(a, b) { return a + b; }, 0) / vals.length;
         avgInp.value = scoreMode === 'grade' ? Math.round(mean * 100) / 100 : (Math.round(mean * 10) / 10);
-      } else if ((i1.value === '' && sel1 && sel1.value) || (i2.value === '' && sel2 && sel2.value)) {
+      } else if ((subj1Active && i1.value === '') || (subj2Active && i2.value === '')) {
         avgInp.value = '';
       } else {
         avgInp.value = 0;
@@ -826,8 +831,8 @@
       var t2El = document.getElementById('tam-val-2');
       var tAvgEl = document.getElementById('tam-val');
       var tamVals = [];
-      if (s1El && s1El.value && t1El && t1El.value !== '') tamVals.push(parseFloat(t1El.value) || 0);
-      if (s2El && s2El.value && t2El && t2El.value !== '') tamVals.push(parseFloat(t2El.value) || 0);
+      if (s1El && s1El.value && t1El && t1El.value !== '' && (parseFloat(t1El.value) || 0) > 0) tamVals.push(parseFloat(t1El.value) || 0);
+      if (s2El && s2El.value && t2El && t2El.value !== '' && (parseFloat(t2El.value) || 0) > 0) tamVals.push(parseFloat(t2El.value) || 0);
       var tRaw = tamVals.length > 0
         ? (tamVals.reduce(function(a, b) { return a + b; }, 0) / tamVals.length)
         : (tAvgEl ? (parseFloat(tAvgEl.value) || 0) : 0);
@@ -855,11 +860,10 @@
         var activeGrades = [];
         if (hasKorInp) activeGrades.push(Math.round(Math.max(1, Math.min(9, kRaw))));
         if (hasMathInp) activeGrades.push(Math.round(Math.max(1, Math.min(9, mRaw))));
+        if (hasEngInp) activeGrades.push(Math.round(Math.max(1, Math.min(9, eRaw))));
         if (hasTamInp && tRaw > 0) activeGrades.push(Math.round(Math.max(1, Math.min(9, tRaw))));
         if (activeGrades.length > 0) {
           avgGrade = Math.round((activeGrades.reduce(function(a, b) { return a + b; }, 0) / activeGrades.length) * 100) / 100;
-        } else if (hasEngInp) {
-          avgGrade = Math.round(Math.max(1, Math.min(9, eRaw)));
         }
       } else {
         avgGrade = avgPct > 0 ? pctToGrade(avgPct) : (eRaw > 0 ? eRaw : 0);
@@ -1137,11 +1141,11 @@
       var s2Name = scoreInfo.tamSubj2 || '';
       var t1ElDisp = document.getElementById('tam-val-1');
       var t2ElDisp = document.getElementById('tam-val-2');
-      var t1ValDisp = (s1Name && t1ElDisp && t1ElDisp.value !== '') ? (parseFloat(t1ElDisp.value) || 0) : null;
-      var t2ValDisp = (s2Name && t2ElDisp && t2ElDisp.value !== '') ? (parseFloat(t2ElDisp.value) || 0) : null;
+      var t1ValDisp = (s1Name && t1ElDisp && t1ElDisp.value !== '') ? (parseFloat(t1ElDisp.value) || 0) : 0;
+      var t2ValDisp = (s2Name && t2ElDisp && t2ElDisp.value !== '') ? (parseFloat(t2ElDisp.value) || 0) : 0;
       var eachSubParts = [];
-      if (s1Name) eachSubParts.push(s1Name + '-' + (t1ValDisp !== null ? t1ValDisp : 0) + suffixDisp);
-      if (s2Name) eachSubParts.push(s2Name + '-' + (t2ValDisp !== null ? t2ValDisp : 0) + suffixDisp);
+      if (s1Name && t1ValDisp > 0) eachSubParts.push(s1Name + '-' + t1ValDisp + suffixDisp);
+      if (s2Name && t2ValDisp > 0) eachSubParts.push(s2Name + '-' + t2ValDisp + suffixDisp);
       var tamTxt = (scoreInfo.tamType || '탐구') + (eachSubParts.length > 0 ? '(' + eachSubParts.join(', ') + ')' : '');
 
       var breakdownEl = document.getElementById('card-subject-breakdown');
