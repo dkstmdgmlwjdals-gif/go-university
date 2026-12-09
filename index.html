@@ -20,35 +20,35 @@
 </head>
 <body class="min-h-screen flex flex-col">
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-black text-sm flex items-center justify-center shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 min-h-16 flex flex-wrap items-center justify-between gap-3">
+      <a href="./" onclick="window.location.reload(); return false;" title="정시 대학 추천기 새로고침" class="flex items-center gap-3 min-w-0 flex-1 group cursor-pointer no-underline">
+        <div class="w-9 h-9 shrink-0 rounded-xl bg-blue-600 group-hover:bg-blue-700 text-white font-black text-sm flex items-center justify-center shadow-sm transition">
           정시
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">정시(수능 선택과목·등급·표준점수·백분위·가중치) 대학 추천기</h1>
-          <p class="text-[11px] text-slate-500">대학별 국·수·영·탐 반영비율·영어 감점표·가산점 정밀 환산 · 24시간 자가학습 보정 · AI 유불리 분석</p>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base lg:text-lg font-extrabold text-slate-900 group-hover:text-blue-700 tracking-tight leading-snug transition">정시(수능 선택과목·등급·표준점수·백분위·가중치) 대학 추천기</h1>
+          <p class="text-[11px] text-slate-500 leading-snug">대학별 국·수·영·탐 반영비율·영어 감점표·가산점 정밀 환산 · 24시간 자가학습 보정 · AI 유불리 분석</p>
         </div>
-      </div>
+      </a>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="triggerCsvUpload()" class="px-3 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-950 text-xs font-extrabold transition cursor-pointer">
+      <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" onclick="triggerCsvUpload()" class="px-2.5 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-950 text-xs font-extrabold transition cursor-pointer whitespace-nowrap">
           📂 CSV DB 올리기
         </button>
         <input id="csv-db-file-input" type="file" accept=".csv,text/csv" onchange="handleCsvFileUpload(event)" class="hidden" />
-        <button type="button" onclick="openTrainerSyncModal()" id="trainer-sync-btn" class="px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-extrabold transition cursor-pointer">
+        <button type="button" onclick="openTrainerSyncModal()" id="trainer-sync-btn" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-extrabold transition cursor-pointer whitespace-nowrap">
           🤖 24시간 자가학습 연동
         </button>
-        <button type="button" onclick="autoLoadApiKey(true)" class="px-3 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 text-xs font-extrabold transition cursor-pointer">
+        <button type="button" onclick="autoLoadApiKey(true)" class="px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 text-xs font-extrabold transition cursor-pointer whitespace-nowrap">
           🔄 API 키 자동 불러오기
         </button>
-        <button type="button" onclick="openApiKeyModal()" id="api-status-btn" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition cursor-pointer">
+        <button type="button" onclick="openApiKeyModal()" id="api-status-btn" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition cursor-pointer whitespace-nowrap">
           ⚙️ AI API 키 설정 (기본모드)
         </button>
-        <a href="https://susi-university.vercel.app/" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold transition">
+        <a href="https://susi-university.vercel.app/" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold transition whitespace-nowrap">
           수시 분석기
         </a>
-        <a href="https://jymain.vercel.app/" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+        <a href="https://jymain.vercel.app/" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition whitespace-nowrap">
           ← 통합 포털로
         </a>
       </div>
