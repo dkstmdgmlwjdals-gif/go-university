@@ -84,6 +84,7 @@
             <option value="T10">T10 · 4~5등급 실무형 (68/65/4/사70)</option>
           </select>
           <button type="button" onclick="openBatchVerifyModal()" class="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold cursor-pointer">📊 10명 일괄검증</button>
+          <button type="button" onclick="confirmScoreInput()" class="px-3 py-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-black shadow-xs transition cursor-pointer">✓ 확인</button>
           <button type="button" onclick="resetScores()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold cursor-pointer">점수 초기화</button>
         </div>
       </div>
@@ -141,36 +142,64 @@
         <!-- 탐구 -->
         <div class="rounded-2xl bg-emerald-50/40 border border-emerald-200 p-3.5 space-y-2">
           <div class="flex items-center justify-between gap-1">
-            <span class="text-xs font-black text-slate-800">탐구 영역 (2과목 평균)</span>
+            <span class="text-xs font-black text-slate-800">탐구 영역 (과목별 점수 입력)</span>
             <select id="tam-type" onchange="onTamTypeChange()" class="rounded-lg bg-white border border-slate-200 px-2 py-0.5 text-xs font-bold text-slate-700">
               <option value="과탐">과탐</option>
               <option value="사탐">사탐</option>
             </select>
           </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <select id="tam-subj-1" onchange="onScoreChange()" class="rounded-lg bg-white border border-slate-200 px-1.5 py-1 text-[11px] font-bold text-slate-700"></select>
-            <select id="tam-subj-2" onchange="onScoreChange()" class="rounded-lg bg-white border border-slate-200 px-1.5 py-1 text-[11px] font-bold text-slate-700"></select>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-1">
+              <select id="tam-subj-1" onchange="onScoreChange()" class="w-full rounded-lg bg-white border border-slate-200 px-1.5 py-1 text-[11px] font-bold text-slate-700"></select>
+              <input id="tam-val-1" type="number" step="1" min="0" max="100" value="0" oninput="onTamSplitInput()" onfocus="prepareScoreInput(this)" onclick="prepareScoreInput(this)" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1 text-xs font-black tabular-nums" />
+            </div>
+            <div class="space-y-1">
+              <select id="tam-subj-2" onchange="onScoreChange()" class="w-full rounded-lg bg-white border border-slate-200 px-1.5 py-1 text-[11px] font-bold text-slate-700"></select>
+              <input id="tam-val-2" type="number" step="1" min="0" max="100" value="0" oninput="onTamSplitInput()" onfocus="prepareScoreInput(this)" onclick="prepareScoreInput(this)" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1 text-xs font-black tabular-nums" />
+            </div>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="stepScore('tam', -1)" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-1</button>
-            <input id="tam-val" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" class="w-full text-center rounded-xl bg-white border border-slate-200 py-1.5 text-sm font-black tabular-nums"  onfocus="prepareScoreInput(this)" onclick="prepareScoreInput(this)" />
-            <button type="button" onclick="stepScore('tam', 1)" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+1</button>
+            <span class="text-[10px] font-extrabold text-emerald-900 shrink-0">2과목 평균</span>
+            <button type="button" onclick="stepScore('tam', -1)" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">-1</button>
+            <input id="tam-val" type="number" step="1" min="0" max="100" value="0" oninput="onScoreChange()" onfocus="prepareScoreInput(this)" onclick="prepareScoreInput(this)" class="w-full text-center rounded-lg bg-white border border-slate-200 py-1 text-xs font-black tabular-nums" />
+            <button type="button" onclick="stepScore('tam', 1)" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black cursor-pointer">+1</button>
           </div>
-          <p id="tam-sub-note" class="text-[10px] font-bold text-emerald-700">백분위 입력 (0~100)</p>
+          <p id="tam-sub-note" class="text-[10px] font-bold text-emerald-700">각 과목 점수 입력 시 평균 자동 계산</p>
+        </div>
+      </div>
+
+      <!-- 추가 가산점(%) 입력 바 -->
+      <div class="rounded-2xl bg-amber-50/60 border border-amber-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-black">가산점 (%)</span>
+          <span class="text-xs font-extrabold text-slate-800">선택과목·대학별 추가 가산점 보정</span>
+          <span class="text-[11px] text-slate-500">(과탐/사탐/수학 선택과목 가산점 + 사용자 가산점)</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="stepBonus(-0.5)" class="px-2.5 py-1 rounded-xl bg-white border border-amber-200 hover:bg-amber-100 text-xs font-black cursor-pointer">-0.5</button>
+          <input id="bonus-val" type="number" step="0.5" min="-10" max="20" value="0" oninput="onScoreChange()" onfocus="prepareScoreInput(this)" onclick="prepareScoreInput(this)" class="w-24 text-center rounded-xl bg-white border border-amber-200 py-1 text-xs font-black tabular-nums" />
+          <button type="button" onclick="stepBonus(0.5)" class="px-2.5 py-1 rounded-xl bg-white border border-amber-200 hover:bg-amber-100 text-xs font-black cursor-pointer">+0.5</button>
+          <span class="text-xs font-extrabold text-amber-900 ml-0.5">%</span>
         </div>
       </div>
     </section>
 
     <!-- ==================== 2. 요약 카드 행 ==================== -->
     <section class="grid grid-cols-1 md:grid-cols-12 gap-4 no-print">
-      <div class="md:col-span-3 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 shadow-sm flex flex-col justify-between">
-        <div class="flex items-center justify-between">
+      <div id="avg-score-blue-box" class="md:col-span-3 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 shadow-sm flex flex-col justify-between gap-2 transition">
+        <div class="flex items-center justify-between gap-1.5">
           <span class="text-xs font-extrabold text-blue-100">내 평균 수능 성적</span>
-          <span id="badge-score-mode" class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-black">백분위 기준</span>
+          <div class="flex items-center gap-1.5">
+            <span id="badge-score-mode" class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-black">백분위 기준</span>
+            <button type="button" id="btn-confirm-avg-box" onclick="confirmAvgBoxAndShowResults()" class="px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black shadow-xs transition cursor-pointer">✓ 확인</button>
+          </div>
         </div>
-        <div class="my-2">
+        <div class="my-0.5">
           <span id="card-main-pct" class="text-4xl font-black tabular-nums">0.0</span>
           <span id="card-main-unit" class="text-sm font-bold text-blue-100 ml-1">%</span>
+        </div>
+        <div id="card-subject-breakdown" class="rounded-xl bg-white/15 px-2.5 py-1.5 text-[11px] font-bold text-blue-50 leading-snug">
+          국어 - · 수학 - · 영어 - · 탐구 -
         </div>
         <p id="card-sub-grade" class="text-[11px] text-blue-100">환산 0.00등급 · 영어 0등급</p>
       </div>
@@ -622,28 +651,56 @@
       return Math.round(center + (p - 50) / 1.9);
     }
 
+    function onTamSplitInput() {
+      var i1 = document.getElementById('tam-val-1');
+      var i2 = document.getElementById('tam-val-2');
+      var avgInp = document.getElementById('tam-val');
+      if (!i1 || !i2 || !avgInp) { onScoreChange(); return; }
+      var v1 = parseFloat(i1.value) || 0;
+      var v2 = parseFloat(i2.value) || 0;
+      var active = [v1, v2].filter(function(x) { return x > 0; });
+      if (active.length > 0) {
+        var mean = active.reduce(function(a, b) { return a + b; }, 0) / active.length;
+        avgInp.value = Math.round(mean * 10) / 10;
+      } else if (i1.value === '' && i2.value === '') {
+        avgInp.value = '';
+      } else {
+        avgInp.value = 0;
+      }
+      onScoreChange();
+    }
+
     function setScoreMode(mode) {
       if (scoreMode === mode) return;
       var prev = scoreMode;
       scoreMode = mode;
-      ['kor', 'math', 'tam'].forEach(function(k) {
-        var inp = document.getElementById(k + '-val');
+      [
+        { id: 'kor-val', area: 'kor' },
+        { id: 'math-val', area: 'math' },
+        { id: 'tam-val', area: 'tam' },
+        { id: 'tam-val-1', area: 'tam' },
+        { id: 'tam-val-2', area: 'tam' }
+      ].forEach(function(item) {
+        var inp = document.getElementById(item.id);
+        if (!inp) return;
         var v = parseFloat(inp.value) || 0;
         if (v > 0) {
           var basePct = v;
           if (prev === 'grade') basePct = ENG_GRADE_TO_PCT[Math.round(Math.max(1, Math.min(9, v)))] || 60;
-          else if (prev === 'std') basePct = stdToPct(v, k);
+          else if (prev === 'std') basePct = stdToPct(v, item.area);
 
           if (mode === 'grade') inp.value = Math.max(1, Math.min(9, Math.round(pctToGrade(basePct))));
-          else if (mode === 'std') inp.value = pctToStd(basePct, k);
-          else inp.value = Math.round(basePct);
+          else if (mode === 'std') inp.value = pctToStd(basePct, item.area);
+          else inp.value = Math.round(basePct * 10) / 10;
         }
         inp.max = mode === 'pct' ? '100' : (mode === 'std' ? '155' : '9');
-        var note = document.getElementById(k + '-sub-note');
-        if (note) {
-          note.textContent = mode === 'pct' ? '백분위 입력 (0~100)' : (mode === 'std' ? '표준점수 입력 (80~155)' : '등급 입력 (1~9등급)');
-        }
       });
+      var note = document.getElementById('tam-sub-note');
+      if (note) {
+        note.textContent = mode === 'pct'
+          ? '과목별 백분위(0~100) 입력 시 평균 자동 반영'
+          : (mode === 'std' ? '과목별 표준점수 입력 시 평균 자동 반영' : '과목별 등급(1~9) 입력 시 평균 자동 반영');
+      }
       var mPct = document.getElementById('mode-pct-btn');
       var mStd = document.getElementById('mode-std-btn');
       var mGrd = document.getElementById('mode-grade-btn');
@@ -663,11 +720,29 @@
       var maxV = key === 'eng' ? 9 : (scoreMode === 'pct' ? 100 : (scoreMode === 'std' ? 155 : 9));
       var next = Math.max(0, Math.min(maxV, cur + delta));
       inp.value = next;
+      if (key === 'tam') {
+        var i1 = document.getElementById('tam-val-1');
+        var i2 = document.getElementById('tam-val-2');
+        if (i1) i1.value = next;
+        if (i2) i2.value = next;
+      }
+      onScoreChange();
+    }
+
+    function stepBonus(delta) {
+      var inp = document.getElementById('bonus-val');
+      if (!inp) return;
+      var cur = parseFloat(inp.value) || 0;
+      var next = Math.max(-10, Math.min(20, Math.round((cur + delta) * 10) / 10));
+      inp.value = next;
       onScoreChange();
     }
 
     function resetScores() {
-      ['kor-val', 'math-val', 'eng-val', 'tam-val'].forEach(function(id) { document.getElementById(id).value = 0; });
+      ['kor-val', 'math-val', 'eng-val', 'tam-val', 'tam-val-1', 'tam-val-2', 'bonus-val'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.value = 0;
+      });
       var vs = document.getElementById('virtual-student-select');
       if (vs) vs.value = '';
       onScoreChange();
@@ -684,6 +759,10 @@
       document.getElementById('eng-val').value = st.eng;
       document.getElementById('tam-type').value = st.tamType;
       populateTamSubjectSelects(st.tamType);
+      var i1 = document.getElementById('tam-val-1');
+      var i2 = document.getElementById('tam-val-2');
+      if (i1) i1.value = st.pctTam;
+      if (i2) i2.value = st.pctTam;
       document.getElementById('tam-val').value = st.pctTam;
       onScoreChange();
     }
@@ -692,7 +771,14 @@
       var kRaw = parseFloat(document.getElementById('kor-val').value) || 0;
       var mRaw = parseFloat(document.getElementById('math-val').value) || 0;
       var eRaw = parseFloat(document.getElementById('eng-val').value) || 0;
-      var tRaw = parseFloat(document.getElementById('tam-val').value) || 0;
+      var t1El = document.getElementById('tam-val-1');
+      var t2El = document.getElementById('tam-val-2');
+      var t1Raw = t1El ? (parseFloat(t1El.value) || 0) : 0;
+      var t2Raw = t2El ? (parseFloat(t2El.value) || 0) : 0;
+      var tAvgEl = document.getElementById('tam-val');
+      var tRaw = (t1Raw > 0 || t2Raw > 0)
+        ? (((t1Raw > 0 ? t1Raw : 0) + (t2Raw > 0 ? t2Raw : 0)) / ((t1Raw > 0 ? 1 : 0) + (t2Raw > 0 ? 1 : 0)))
+        : (tAvgEl ? (parseFloat(tAvgEl.value) || 0) : 0);
 
       function toPct(val, area) {
         if (val <= 0) return 0;
@@ -711,9 +797,11 @@
       var tamTypeVal = document.getElementById('tam-type').value;
       var s1 = document.getElementById('tam-subj-1') ? document.getElementById('tam-subj-1').value : '';
       var s2 = document.getElementById('tam-subj-2') ? document.getElementById('tam-subj-2').value : '';
+      var bEl = document.getElementById('bonus-val');
+      var manualBonus = bEl ? (parseFloat(bEl.value) || 0) : 0;
 
       return {
-        hasInput: hasInput,
+        hasInput: hasInput || manualBonus !== 0,
         avgPct: avgPct,
         avg: avgGrade,
         effPctKor: effKor,
@@ -723,11 +811,13 @@
         tamType: tamTypeVal,
         tamSubj1: s1,
         tamSubj2: s2,
+        manualBonus: manualBonus,
         raw: {
           korSubj: document.getElementById('kor-subj').value,
           mathSubj: document.getElementById('math-subj').value,
           tamSubj1: s1,
-          tamSubj2: s2
+          tamSubj2: s2,
+          manualBonus: manualBonus
         }
       };
     }
@@ -861,6 +951,12 @@
       if (!tag && wm >= 38 && eMath >= eKor + 5) tag = '수학 비중(' + wm + '%) 유리';
       if (!tag && wk >= 30 && eKor >= eMath + 5) tag = '국어 비중(' + wk + '%) 유리';
 
+      var extraManualBonus = Number(scoreInfo.manualBonus) || 0;
+      if (extraManualBonus !== 0) {
+        bonusPts = Math.round((bonusPts + extraManualBonus) * 100) / 100;
+        var mTag = '가산 ' + (extraManualBonus > 0 ? '+' : '') + extraManualBonus.toFixed(1) + '%';
+        tag = tag ? (tag + ' · ' + mTag) : mTag;
+      }
       var finalScore = Math.round((baseScore + bonusPts) * 100) / 100;
       var cutPct = Number(u.cutPct) || 80;
       var diff = Math.round((finalScore - cutPct) * 100) / 100;
@@ -886,6 +982,26 @@
 
     function onScoreChange() { renderAll(); }
 
+
+    function confirmScoreInput() {
+      var info = renderAll();
+      var box = document.getElementById('avg-score-blue-box');
+      if (box) {
+        box.classList.add('ring-4', 'ring-amber-300');
+        setTimeout(function() { box.classList.remove('ring-4', 'ring-amber-300'); }, 900);
+        try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+      }
+      return info;
+    }
+
+    function confirmAvgBoxAndShowResults() {
+      renderAll();
+      var target = document.getElementById('univ-sections-container');
+      if (target) {
+        try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      }
+    }
+
     function selectPriorityTier(t) {
       priorityTier = (priorityTier === t) ? '' : t;
       document.getElementById('btn-reset-priority').classList.toggle('hidden', !priorityTier);
@@ -903,6 +1019,25 @@
       var avgStr = '평균 백분위: ' + scoreInfo.avgPct.toFixed(1) + '% · 환산 ' + scoreInfo.avg.toFixed(2) + '등급';
       document.getElementById('avg-summary-pill').textContent = avgStr;
       document.getElementById('card-main-pct').textContent = scoreInfo.avgPct.toFixed(1);
+      var unitLabel = scoreMode === 'pct' ? '%' : (scoreMode === 'std' ? '점(추정%)' : '등급(추정%)');
+      var unitEl = document.getElementById('card-main-unit');
+      if (unitEl) unitEl.textContent = unitLabel;
+      var kRawDisp = parseFloat(document.getElementById('kor-val').value) || 0;
+      var mRawDisp = parseFloat(document.getElementById('math-val').value) || 0;
+      var eRawDisp = parseFloat(document.getElementById('eng-val').value) || 0;
+      var tRawDisp = (scoreInfo.effPctTam > 0)
+        ? (scoreMode === 'pct' ? Math.round(scoreInfo.effPctTam * 10) / 10 : (scoreMode === 'std' ? pctToStd(scoreInfo.effPctTam, 'tam') : Math.max(1, Math.min(9, Math.round(pctToGrade(scoreInfo.effPctTam))))))
+        : 0;
+      var suffixDisp = scoreMode === 'pct' ? '%' : (scoreMode === 'std' ? '점' : '등급');
+      var korTxt = kRawDisp > 0 ? (scoreInfo.raw.korSubj + ' ' + kRawDisp + suffixDisp) : '-';
+      var mathTxt = mRawDisp > 0 ? (scoreInfo.raw.mathSubj + ' ' + mRawDisp + suffixDisp) : '-';
+      var engTxt = eRawDisp > 0 ? (eRawDisp + '등급') : '-';
+      var tamSubPair = [scoreInfo.tamSubj1, scoreInfo.tamSubj2].filter(Boolean).join('/');
+      var tamTxt = tRawDisp > 0 ? ((tamSubPair ? tamSubPair + ' ' : '') + tRawDisp + suffixDisp) : '-';
+      var breakdownEl = document.getElementById('card-subject-breakdown');
+      if (breakdownEl) {
+        breakdownEl.textContent = '국어 ' + korTxt + ' · 수학 ' + mathTxt + ' · 영어 ' + engTxt + ' · 탐구 ' + tamTxt;
+      }
       document.getElementById('card-sub-grade').textContent = '환산 ' + scoreInfo.avg.toFixed(2) + '등급 · 영어 ' + scoreInfo.engGrade + '등급';
       document.getElementById('portfolio-sub-info').textContent = (scoreMode === 'pct' ? '백분위 기준' : '등급 기준') + ' · 평균 ' + scoreInfo.avgPct.toFixed(1) + '% · ' + scoreInfo.avg.toFixed(2) + '등급';
 
