@@ -700,7 +700,7 @@
       }
       if (vals.length > 0) {
         var mean = vals.reduce(function(a, b) { return a + b; }, 0) / vals.length;
-        avgInp.value = Math.round(mean * 10) / 10;
+        avgInp.value = scoreMode === 'grade' ? Math.round(mean * 100) / 100 : (Math.round(mean * 10) / 10);
       } else if ((i1.value === '' && sel1 && sel1.value) || (i2.value === '' && sel2 && sel2.value)) {
         avgInp.value = '';
       } else {
@@ -734,6 +734,14 @@
         }
         inp.max = mode === 'pct' ? '100' : (mode === 'std' ? '155' : '9');
       });
+      var kNote = document.getElementById('kor-sub-note');
+      var mNote = document.getElementById('math-sub-note');
+      var areaNoteTxt = mode === 'pct'
+        ? '백분위 입력 (0~100)'
+        : (mode === 'std' ? '표준점수 입력' : '등급 입력 (1~9등급)');
+      if (kNote) kNote.textContent = areaNoteTxt;
+      if (mNote) mNote.textContent = areaNoteTxt;
+
       var note = document.getElementById('tam-sub-note');
       if (note) {
         note.textContent = mode === 'pct'
@@ -760,10 +768,12 @@
       var next = Math.max(0, Math.min(maxV, cur + delta));
       inp.value = next;
       if (key === 'tam') {
+        var s1 = document.getElementById('tam-subj-1');
+        var s2 = document.getElementById('tam-subj-2');
         var i1 = document.getElementById('tam-val-1');
         var i2 = document.getElementById('tam-val-2');
-        if (i1) i1.value = next;
-        if (i2) i2.value = next;
+        if (i1 && (!s1 || s1.value)) i1.value = next;
+        if (i2 && (!s2 || s2.value)) i2.value = next;
       }
       onScoreChange();
     }
@@ -839,7 +849,21 @@
       var active = [effKor, effMath, effTam].filter(function(x) { return x > 0; });
       var hasInput = active.length > 0 || hasEngInp;
       var avgPct = active.length > 0 ? (active.reduce(function(a, b) { return a + b; }, 0) / active.length) : 0;
-      var avgGrade = avgPct > 0 ? pctToGrade(avgPct) : (eRaw > 0 ? eRaw : 0);
+
+      var avgGrade = 0;
+      if (scoreMode === 'grade') {
+        var activeGrades = [];
+        if (hasKorInp) activeGrades.push(Math.round(Math.max(1, Math.min(9, kRaw))));
+        if (hasMathInp) activeGrades.push(Math.round(Math.max(1, Math.min(9, mRaw))));
+        if (hasTamInp && tRaw > 0) activeGrades.push(Math.round(Math.max(1, Math.min(9, tRaw))));
+        if (activeGrades.length > 0) {
+          avgGrade = Math.round((activeGrades.reduce(function(a, b) { return a + b; }, 0) / activeGrades.length) * 100) / 100;
+        } else if (hasEngInp) {
+          avgGrade = Math.round(Math.max(1, Math.min(9, eRaw)));
+        }
+      } else {
+        avgGrade = avgPct > 0 ? pctToGrade(avgPct) : (eRaw > 0 ? eRaw : 0);
+      }
       var tamTypeVal = document.getElementById('tam-type').value;
       var s1 = document.getElementById('tam-subj-1') ? document.getElementById('tam-subj-1').value : '';
       var s2 = document.getElementById('tam-subj-2') ? document.getElementById('tam-subj-2').value : '';
