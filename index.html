@@ -170,10 +170,10 @@
 
       <!-- 추가 가산점(%) 입력 바 -->
       <div class="rounded-2xl bg-amber-50/60 border border-amber-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span class="px-2.5 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-black">가산점 (%)</span>
           <span class="text-xs font-extrabold text-slate-800">선택과목·대학별 추가 가산점 보정</span>
-          <span class="text-[11px] text-slate-500">(과탐/사탐/수학 선택과목 가산점 + 사용자 가산점)</span>
+          <span id="subject-bonus-live-badge" class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 text-[11px] font-black">선택과목 가산점: +0.0%</span>
         </div>
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="stepBonus(-0.5)" class="px-2.5 py-1 rounded-xl bg-white border border-amber-200 hover:bg-amber-100 text-xs font-black cursor-pointer">-0.5</button>
@@ -194,14 +194,17 @@
             <button type="button" id="btn-confirm-avg-box" onclick="confirmAvgBoxAndShowResults()" class="px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black shadow-xs transition cursor-pointer">✓ 확인</button>
           </div>
         </div>
-        <div class="my-0.5">
-          <span id="card-main-pct" class="text-4xl font-black tabular-nums">0.0</span>
-          <span id="card-main-unit" class="text-sm font-bold text-blue-100 ml-1">%</span>
+        <div class="my-0.5 flex items-baseline justify-between gap-2">
+          <div>
+            <span id="card-main-pct" class="text-4xl font-black tabular-nums">0.0</span>
+            <span id="card-main-unit" class="text-xs font-bold text-blue-100 ml-1">%</span>
+          </div>
+          <span id="card-bonus-pill" class="px-2 py-0.5 rounded-lg bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-black">가산 +0.0%</span>
         </div>
         <div id="card-subject-breakdown" class="rounded-xl bg-white/15 px-2.5 py-1.5 text-[11px] font-bold text-blue-50 leading-snug">
           국어 - · 수학 - · 영어 - · 탐구 -
         </div>
-        <p id="card-sub-grade" class="text-[11px] text-blue-100">환산 0.00등급 · 영어 0등급</p>
+        <p id="card-sub-grade" class="text-[11px] text-blue-100">환산 0.00등급</p>
       </div>
 
       <div class="md:col-span-3 rounded-3xl bg-white border border-slate-200 p-5 shadow-xs space-y-2">
@@ -1018,10 +1021,41 @@
       var scoreInfo = computeAverageGrade();
       var avgStr = '평균 백분위: ' + scoreInfo.avgPct.toFixed(1) + '% · 환산 ' + scoreInfo.avg.toFixed(2) + '등급';
       document.getElementById('avg-summary-pill').textContent = avgStr;
-      document.getElementById('card-main-pct').textContent = scoreInfo.avgPct.toFixed(1);
-      var unitLabel = scoreMode === 'pct' ? '%' : (scoreMode === 'std' ? '점(추정%)' : '등급(추정%)');
-      var unitEl = document.getElementById('card-main-unit');
-      if (unitEl) unitEl.textContent = unitLabel;
+
+      // 계산된 선택과목·추가 가산점 산출
+      var subjBonusPct = 0;
+      if (scoreInfo.raw.mathSubj === '미적') subjBonusPct += 1.0;
+      else if (scoreInfo.raw.mathSubj === '기하') subjBonusPct += 0.5;
+      if (scoreInfo.raw.korSubj === '언매') subjBonusPct += 0.5;
+      var hasII = (scoreInfo.tamSubj1 && scoreInfo.tamSubj1.indexOf('2') !== -1) || (scoreInfo.tamSubj2 && scoreInfo.tamSubj2.indexOf('2') !== -1);
+      if (scoreInfo.tamType === '과탐') subjBonusPct += hasII ? 2.5 : 1.5;
+      var totalBonusPct = Math.round((subjBonusPct + (scoreInfo.manualBonus || 0)) * 10) / 10;
+      var bonusSigned = (totalBonusPct >= 0 ? '+' : '') + totalBonusPct.toFixed(1) + '%';
+
+      var liveBonusEl = document.getElementById('subject-bonus-live-badge');
+      if (liveBonusEl) {
+        liveBonusEl.textContent = '선택과목 가산: +' + subjBonusPct.toFixed(1) + '% · 총 가산: ' + bonusSigned;
+      }
+      var cardBonusEl = document.getElementById('card-bonus-pill');
+      if (cardBonusEl) {
+        cardBonusEl.textContent = '가산 ' + bonusSigned;
+      }
+
+      if (scoreMode === 'grade') {
+        document.getElementById('card-main-pct').textContent = scoreInfo.avg.toFixed(2);
+        var unitEl = document.getElementById('card-main-unit');
+        if (unitEl) unitEl.textContent = '등급 (평균 ' + scoreInfo.avgPct.toFixed(1) + '%)';
+      } else if (scoreMode === 'std') {
+        var avgStdDisp = scoreInfo.avgPct > 0 ? pctToStd(scoreInfo.avgPct, 'kor') : 0;
+        document.getElementById('card-main-pct').textContent = String(avgStdDisp);
+        var unitEl2 = document.getElementById('card-main-unit');
+        if (unitEl2) unitEl2.textContent = '점 (평균 ' + scoreInfo.avgPct.toFixed(1) + '% · ' + scoreInfo.avg.toFixed(2) + '등급)';
+      } else {
+        document.getElementById('card-main-pct').textContent = scoreInfo.avgPct.toFixed(1);
+        var unitEl3 = document.getElementById('card-main-unit');
+        if (unitEl3) unitEl3.textContent = '% (' + scoreInfo.avg.toFixed(2) + '등급)';
+      }
+
       var kRawDisp = parseFloat(document.getElementById('kor-val').value) || 0;
       var mRawDisp = parseFloat(document.getElementById('math-val').value) || 0;
       var eRawDisp = parseFloat(document.getElementById('eng-val').value) || 0;
@@ -1033,12 +1067,17 @@
       var mathTxt = mRawDisp > 0 ? (scoreInfo.raw.mathSubj + ' ' + mRawDisp + suffixDisp) : '-';
       var engTxt = eRawDisp > 0 ? (eRawDisp + '등급') : '-';
       var tamSubPair = [scoreInfo.tamSubj1, scoreInfo.tamSubj2].filter(Boolean).join('/');
-      var tamTxt = tRawDisp > 0 ? ((tamSubPair ? tamSubPair + ' ' : '') + tRawDisp + suffixDisp) : '-';
+      var tamGradeVal = scoreInfo.effPctTam > 0 ? Math.max(1, Math.min(9, Math.round(pctToGrade(scoreInfo.effPctTam)))) : 0;
+      var tamDetailPart = tRawDisp > 0
+        ? (tRawDisp + suffixDisp + (scoreMode !== 'grade' ? ('/' + tamGradeVal + '등급') : ''))
+        : (tamGradeVal > 0 ? (tamGradeVal + '등급') : '0등급');
+      var tamTxt = (scoreInfo.tamType || '탐구') + (tamSubPair ? '(' + tamSubPair + ')' : '') + ' ' + tamDetailPart;
+
       var breakdownEl = document.getElementById('card-subject-breakdown');
       if (breakdownEl) {
         breakdownEl.textContent = '국어 ' + korTxt + ' · 수학 ' + mathTxt + ' · 영어 ' + engTxt + ' · 탐구 ' + tamTxt;
       }
-      document.getElementById('card-sub-grade').textContent = '환산 ' + scoreInfo.avg.toFixed(2) + '등급 · 영어 ' + scoreInfo.engGrade + '등급';
+      document.getElementById('card-sub-grade').textContent = '환산 ' + scoreInfo.avg.toFixed(2) + '등급';
       document.getElementById('portfolio-sub-info').textContent = (scoreMode === 'pct' ? '백분위 기준' : '등급 기준') + ' · 평균 ' + scoreInfo.avgPct.toFixed(1) + '% · ' + scoreInfo.avg.toFixed(2) + '등급';
 
       var q = (document.getElementById('search-input').value || '').trim().toLowerCase();
