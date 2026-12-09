@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-10 00:14:25 KST",
+  "updated_at": "2026-12-10 00:37:49 KST",
   "anchor_score": "8/10",
   "params": {
     "prob_slope": 11.5,
     "prob_bias": 62.0,
     "min_real_samples": 10,
-    "version": 2,
-    "updated_at": "2026-12-10 00:14:25 KST"
+    "version": 3,
+    "updated_at": "2026-12-10 00:37:49 KST"
   },
   "lessons": [
     "영어 3등급 이하 수험생은 대학별 영어 감점표(eng_penalty_1to5)와 영어 반영비율(w_eng)을 반드시 대조해 감점이 큰 대학은 한 단계 보수적으로 판정할 것.",
