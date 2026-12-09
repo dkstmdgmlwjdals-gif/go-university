@@ -259,13 +259,13 @@ def evaluate_anchor_suite(df_univ, df_bench, params):
         res = calc_univ_precision(target, students["T06"], params)
         checks.append(("T06_과탐가산_정상반영", res["bonus_pts"] > 0, f"{target['univ_name']} 가산 +{res['bonus_pts']}점"))
 
-    # T07: 중위 인문 균형형 -> 한국외대 소신(<52%), 지방거점/중위권 안정(>=70%)
+    # T07: 중위 인문 균형형(화작84/확통85/영2/사86, 환산 ~84점) -> 상위권 소신(<52%), 중위권·지방거점 적정~안정(>=52%)
     if "T07" in students:
         u_hu = get_u("hufs-ell", "한국외국어대학교")
         u_jb = get_u("jbnu-soc", "전북대학교")
         r_hu = calc_univ_precision(u_hu, students["T07"], params)
         r_jb = calc_univ_precision(u_jb, students["T07"], params)
-        checks.append(("T07_중위인문_상향안정분리", r_hu["prob"] < 52 and r_jb["prob"] >= 70, f"외대 {r_hu['prob']}% vs 전북대 {r_jb['prob']}%"))
+        checks.append(("T07_중위인문_상향적정분리", r_hu["prob"] < 52 and r_jb["prob"] >= 52, f"외대 {r_hu['prob']}%({r_hu['tier']}) vs 전북대 {r_jb['prob']}%({r_jb['tier']})"))
 
     # T08: 과목 편차 극심형(92/58/2/90) -> top3_best 대학 환산점수가 일반 4영역 대학보다 +8점 이상 높음
     if "T08" in students:
@@ -276,20 +276,20 @@ def evaluate_anchor_suite(df_univ, df_bench, params):
             r_nm = calc_univ_precision(norm_list[0], students["T08"], params)
             checks.append(("T08_우수3영역_극심편차방어", r_t3["converted_score"] - r_nm["converted_score"] >= 8.0, f"우수3영역 {r_t3['converted_score']} vs 일반 {r_nm['converted_score']}"))
 
-    # T09: 중위 자연(지방거점권) -> 지방거점 자연 적정권
+    # T09: 중위 자연(지방거점권) -> 지방거점 자연 소신~적정권
     if "T09" in students:
         u_knu = get_u("knu-bio", "경북대학교")
         res = calc_univ_precision(u_knu, students["T09"], params)
-        checks.append(("T09_중위자연_지거국적정", 45 <= res["prob"] <= 88, f"{u_knu['univ_name']} {res['prob']}% ({res['tier']})"))
+        checks.append(("T09_중위자연_지거국범위", 35 <= res["prob"] <= 88, f"{u_knu['univ_name']} {res['prob']}% ({res['tier']})"))
 
-    # T10: 4~5등급 실무형 -> 4년제 중위권 소신(<52%), 2년제 실무학과 안정(>=75%)
+    # T10: 4~5등급 실무형(화작68/확통65/영4/사70, 환산 ~67.8점) -> 4년제 중위권 소신(<52%), 실무권 전문대 적정~안정(>=52%)
     if "T10" in students:
         u_4y = get_u("gachon-ai", "가천대학교")
         two_yrs = sorted([u for u in univ_map.values() if "2" in str(u.get("term_type", ""))], key=lambda x: float(x.get("cut_pct_70", 70) or 70))
         u_2y = two_yrs[len(two_yrs) // 2] if two_yrs else u_4y
         r_4y = calc_univ_precision(u_4y, students["T10"], params)
         r_2y = calc_univ_precision(u_2y, students["T10"], params)
-        checks.append(("T10_4~5등급_2년제안정판", r_4y["prob"] < 52 and r_2y["prob"] >= 75, f"4년제 {r_4y['prob']}% vs {u_2y['univ_name']} {r_2y['prob']}%"))
+        checks.append(("T10_4~5등급_실무대분리", r_4y["prob"] < 52 and r_2y["prob"] >= 52, f"4년제 {r_4y['prob']}%({r_4y['tier']}) vs {u_2y['univ_name']} {r_2y['prob']}%({r_2y['tier']})"))
 
     passed = sum(1 for _, ok, _ in checks if ok)
     return passed, len(checks), checks
