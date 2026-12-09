@@ -1109,12 +1109,16 @@
       var korTxt = kRawDisp > 0 ? (scoreInfo.raw.korSubj + ' ' + kRawDisp + suffixDisp) : '-';
       var mathTxt = mRawDisp > 0 ? (scoreInfo.raw.mathSubj + ' ' + mRawDisp + suffixDisp) : '-';
       var engTxt = eRawDisp > 0 ? (eRawDisp + '등급') : '-';
-      var tamSubPair = [scoreInfo.tamSubj1, scoreInfo.tamSubj2].filter(Boolean).join('/');
-      var tamGradeVal = scoreInfo.effPctTam > 0 ? Math.max(1, Math.min(9, Math.round(pctToGrade(scoreInfo.effPctTam)))) : 0;
-      var tamDetailPart = tRawDisp > 0
-        ? (tRawDisp + suffixDisp + (scoreMode !== 'grade' ? ('/' + tamGradeVal + '등급') : ''))
-        : (tamGradeVal > 0 ? (tamGradeVal + '등급') : '0등급');
-      var tamTxt = (scoreInfo.tamType || '탐구') + (tamSubPair ? '(' + tamSubPair + ')' : '') + ' ' + tamDetailPart;
+      var s1Name = scoreInfo.tamSubj1 || '';
+      var s2Name = scoreInfo.tamSubj2 || '';
+      var t1ElDisp = document.getElementById('tam-val-1');
+      var t2ElDisp = document.getElementById('tam-val-2');
+      var t1ValDisp = (s1Name && t1ElDisp && t1ElDisp.value !== '') ? (parseFloat(t1ElDisp.value) || 0) : null;
+      var t2ValDisp = (s2Name && t2ElDisp && t2ElDisp.value !== '') ? (parseFloat(t2ElDisp.value) || 0) : null;
+      var eachSubParts = [];
+      if (s1Name) eachSubParts.push(s1Name + '-' + (t1ValDisp !== null ? t1ValDisp : 0) + suffixDisp);
+      if (s2Name) eachSubParts.push(s2Name + '-' + (t2ValDisp !== null ? t2ValDisp : 0) + suffixDisp);
+      var tamTxt = (scoreInfo.tamType || '탐구') + (eachSubParts.length > 0 ? '(' + eachSubParts.join(', ') + ')' : '');
 
       var breakdownEl = document.getElementById('card-subject-breakdown');
       if (breakdownEl) {
