@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>정시 대학 추천기 v2 (대학별 반영비율·영어감점 정밀환산 & CSV DB)</title>
+  <title>정시 대학 추천기 (정밀환산 · 구글시트 실시간 연동)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
@@ -27,13 +27,13 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">정시(수능 선택과목·등급·표준점수·백분위·가중치) 대학 추천기</h1>
-          <p class="text-[11px] text-slate-500">대학별 국·수·영·탐 반영비율·영어 감점표·가산점 정밀 환산 · 구글시트 CSV DB 연동 · AI 유불리 분석</p>
+          <p class="text-[11px] text-slate-500">대학별 반영비율·영어 감점표·가산점 정밀 환산 · 구글시트 실시간 자동 연동 · 성적대 맞춤 추천</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="triggerCsvUpload()" class="px-3 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-950 text-xs font-extrabold transition cursor-pointer">
-          📂 CSV DB 올리기
+        <button type="button" onclick="openSheetSyncModal()" id="header-sheet-sync-btn" class="px-3 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-950 text-xs font-extrabold transition cursor-pointer">
+          🔗 구글시트 실시간 연동
         </button>
         <input id="csv-db-file-input" type="file" accept=".csv,text/csv" onchange="handleCsvFileUpload(event)" class="hidden" />
         <button type="button" onclick="autoLoadApiKey(true)" class="px-3 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 text-xs font-extrabold transition cursor-pointer">
@@ -74,6 +74,7 @@
             <option value="T09">T09 · 중위 자연 지방거점권 (화82/미86/영3/과85)</option>
             <option value="T10">T10 · 4~5등급 실무형 (화68/확65/영4/사70)</option>
           </select>
+          <button type="button" onclick="openBatchVerifyModal()" class="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold cursor-pointer">📊 10명 일괄검증</button>
           <button type="button" onclick="resetAllScores()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold cursor-pointer">점수 초기화</button>
         </div>
       </div>
@@ -313,7 +314,7 @@
               <option value="2년제">전문대학(2년제)</option>
             </select>
             <select id="tier-filter" onchange="onTierDropdownChange()" class="sm:col-span-3 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs sm:text-sm font-bold">
-              <option value="전체" selected>합격가능성 높은순(전체)</option>
+              <option value="전체" selected>내 성적대 맞춤 추천순(전체)</option>
               <option value="안정">안정</option>
               <option value="적정">적정</option>
               <option value="소신">소신·상향(전체 포함)</option>
@@ -325,11 +326,13 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
             <div class="flex flex-wrap items-center gap-1.5">
               <span id="db-source-badge" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 text-[11px] font-black">📊 기본 정밀 DB (107개 학과·대학)</span>
-              <button type="button" onclick="triggerCsvUpload()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-800 text-[11px] font-extrabold cursor-pointer transition">📂 구글시트 CSV 업로드</button>
-              <button type="button" onclick="downloadCurrentDbCsv()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-800 text-[11px] font-extrabold cursor-pointer transition">💾 현재 DB CSV 저장</button>
+              <button type="button" id="btn-sync-sheet-now" onclick="syncFromGoogleSheet(true)" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold cursor-pointer transition">🔄 시트 새로고침</button>
+              <button type="button" onclick="openSheetSyncModal()" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-[11px] font-extrabold cursor-pointer transition">🔗 시트 주소 설정</button>
+              <button type="button" onclick="triggerCsvUpload()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-800 text-[11px] font-extrabold cursor-pointer transition">📂 CSV 수동 올리기</button>
+              <button type="button" onclick="downloadCurrentDbCsv()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-800 text-[11px] font-extrabold cursor-pointer transition">💾 CSV 저장</button>
               <button type="button" id="btn-reset-default-db" onclick="resetToDefaultDb()" class="hidden px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold cursor-pointer transition">↺ 기본 DB 복원</button>
             </div>
-            <span class="text-[10px] font-bold text-slate-400">구글 시트(파일 → 다운로드 → .csv)를 바로 올리면 자동 반영됩니다</span>
+            <span id="sheet-sync-hint" class="text-[10px] font-bold text-slate-400">구글 시트 공유(링크 있는 모든 사용자 · 뷰어) 시 모든 방문자에게 자동 반영</span>
           </div>
           <p id="list-summary-text" class="text-[11px] text-slate-500 px-1">총 107개 학과·대학(4년제·2년제) 정밀 환산 엔진 탑재 · 대학별 반영비율·영어감점·가산점 자동 계산</p>
         </div>
@@ -628,9 +631,93 @@
     </div>
   </div>
 
+  <!-- 구글 시트 실시간 연동 설정 모달 -->
+  <div id="sheet-sync-modal" onclick="if(event.target===this) closeSheetSyncModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 text-[11px] font-extrabold">4단계 · 실시간 자동 DB 연동</span>
+          <h3 class="text-lg font-black text-slate-900 mt-1">구글 시트 실시간 자동 연동 설정</h3>
+        </div>
+        <button type="button" onclick="closeSheetSyncModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm cursor-pointer">✕</button>
+      </div>
+
+      <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200 p-3.5 space-y-1.5 text-xs text-indigo-950">
+        <p class="font-black">📌 구글 시트에서 꼭 1번만 켜야 할 설정 (10초)</p>
+        <p class="text-[11px] leading-relaxed">
+          1) 구글 시트 우측 상단 <strong>[공유]</strong> 클릭 → 일반 액세스를 <strong>[링크가 있는 모든 사용자 · 뷰어]</strong>로 변경 후 완료.<br/>
+          2) 이제 시트에서 입결 숫자나 학과를 고치면, 사이트에 접속하는 <strong>모든 학생·학부모 화면에 자동 반영</strong>됩니다.
+        </p>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label for="sheet-url-input" class="block font-extrabold text-slate-700 mb-1">구글 시트 주소 (일반 링크 또는 웹에 게시 CSV 링크)</label>
+          <input id="sheet-url-input" type="text" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none px-3.5 py-2 text-xs font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="sheet-tab-input" class="block font-extrabold text-slate-700 mb-1">시트 탭 이름</label>
+            <input id="sheet-tab-input" type="text" value="univ_data" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold" />
+          </div>
+          <div class="flex flex-col justify-end">
+            <a id="sheet-open-link" href="https://docs.google.com/spreadsheets/d/1owbpYTme4b1vzECjL3YPQK6DeKLMCSOamtkcNASHiLw/edit" target="_blank" rel="noopener" class="w-full text-center py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+              📄 연결된 구글 시트 열기 ↗
+            </a>
+          </div>
+        </div>
+        <div id="sheet-sync-status-msg" class="rounded-xl bg-slate-900 text-slate-100 px-3 py-2.5 text-[11px] leading-relaxed">
+          기본 기준 DB가 내장되어 있으며, 연결된 시트가 공개 공유 상태이면 접속 시 최신 데이터를 자동으로 불러옵니다.
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button type="button" onclick="resetSheetUrlToDefault()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">기본 주소 복원</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeSheetSyncModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">닫기</button>
+          <button type="button" id="btn-modal-test-sync" onclick="saveAndSyncGoogleSheet()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer">저장 및 지금 동기화</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3단계 · 가상학생 T01~T10 일괄 검증 모달 -->
+  <div id="batch-verify-modal" onclick="if(event.target===this) closeBatchVerifyModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3 gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 text-[11px] font-extrabold">3단계 · 정밀 환산 정확도 점검</span>
+          <h3 class="text-lg sm:text-xl font-black text-slate-900 mt-1">가상학생 10명(T01~T10) 일괄 검증 리포트</h3>
+          <p id="batch-verify-sub" class="text-xs text-slate-500 mt-0.5">현재 적용된 DB 기준으로 성적대별 맞춤 상위 추천 3개 대학과 검증 포인트를 한눈에 확인합니다.</p>
+        </div>
+        <button type="button" onclick="closeBatchVerifyModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm cursor-pointer shrink-0">✕</button>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 font-extrabold border-b border-slate-200">
+              <th class="py-2.5 px-3 whitespace-nowrap">학생 유형</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">입력 성적 (백분위/등급)</th>
+              <th class="py-2.5 px-3">맞춤 추천 TOP 3 (정밀 환산)</th>
+              <th class="py-2.5 px-3 whitespace-nowrap text-center">불러오기</th>
+            </tr>
+          </thead>
+          <tbody id="batch-verify-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <script>
     var API_STORAGE_KEY = 'suneungae_hakjong_ai_cfg_v1';
     var CUSTOM_DB_STORAGE_KEY = 'suneungae_jeongsi_custom_db_v2';
+    var LIVE_SHEET_CFG_KEY = 'suneungae_jeongsi_live_sheet_cfg_v1';
+    var DEFAULT_LIVE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1owbpYTme4b1vzECjL3YPQK6DeKLMCSOamtkcNASHiLw/edit';
+    var DEFAULT_LIVE_SHEET_TAB = 'univ_data';
+    var liveSheetConfig = { url: DEFAULT_LIVE_SHEET_URL, tab: DEFAULT_LIVE_SHEET_TAB };
+    var isLiveSheetConnected = false;
+    var lastLiveSyncTime = '';
     var STORAGE_KEYS_TO_SCAN = [
       'suneungae_hakjong_ai_cfg_v1',
       'suneungae_ai_cfg_v1',
@@ -673,6 +760,18 @@
     var isUsingCustomDb = false;
 
     // 10세트 가상학생 검증 프로필 (구글 시트 '가상학생_검증세트' 탭과 1:1 동일)
+    var VIRTUAL_STUDENT_LABELS = {
+      T01: { title: 'T01 · 최상위 자연 균형형', note: '언97 / 미98 / 영1 / 과97' },
+      T02: { title: 'T02 · 최상위 영어 부진형', note: '언97 / 미98 / 영3 / 과96' },
+      T03: { title: 'T03 · 최상위 인문 균형형', note: '언97 / 확97 / 영1 / 사96' },
+      T04: { title: 'T04 · 상위 자연 수학강점', note: '화88 / 미98 / 영2 / 과94' },
+      T05: { title: 'T05 · 상위 인문 국어강점', note: '언97 / 확86 / 영1 / 사93' },
+      T06: { title: 'T06 · 중상위 자연 과탐형', note: '화89 / 기92 / 영2 / 과93' },
+      T07: { title: 'T07 · 중위 인문 균형형', note: '화84 / 확85 / 영2 / 사86' },
+      T08: { title: 'T08 · 과목 편차 극심형', note: '언92 / 확58 / 영2 / 사90' },
+      T09: { title: 'T09 · 중위 자연 지방거점권', note: '화82 / 미86 / 영3 / 과85' },
+      T10: { title: 'T10 · 4~5등급 실무형', note: '화68 / 확65 / 영4 / 사70' }
+    };
     var VIRTUAL_STUDENTS = {
       T01: { korSubj: '언매', pctKor: 97, mathSubj: '미적', pctMath: 98, eng: 1, tamType: 'gwam', pctTam: 97 },
       T02: { korSubj: '언매', pctKor: 97, mathSubj: '미적', pctMath: 98, eng: 3, tamType: 'gwam', pctTam: 96 },
@@ -920,29 +1019,8 @@
             alert('구글 시트 표준 양식(univ_data 탭: univ_name, cut_pct_70 열 포함)의 CSV 파일인지 확인해 주세요.');
             return;
           }
-          var parsedList = [];
-          var seenIds = {};
-          for (var r = 1; r < rows.length; r++) {
-            var obj = buildUnivObjectFromCsvRow(headerIdxMap, rows[r], r);
-            if (!obj) continue;
-            if (seenIds[obj.id]) obj.id = obj.id + '-' + r;
-            seenIds[obj.id] = true;
-            parsedList.push(obj);
-          }
-          if (parsedList.length === 0) {
-            alert('유효한 대학·학과 행을 찾지 못했습니다.');
-            return;
-          }
-          UNIVS = parsedList;
-          isUsingCustomDb = true;
-          currentDbLabel = '사용자 CSV 적용 (' + file.name + ' · ' + parsedList.length + '개 학과·대학)';
-          portfolioIds = portfolioIds.filter(function(pid) { return UNIVS.some(function(u) { return u.id === pid; }); });
-          try {
-            localStorage.setItem(CUSTOM_DB_STORAGE_KEY, JSON.stringify({ fileName: file.name, items: parsedList }));
-          } catch (se) {}
-          syncDbBadge();
-          renderAll();
-          alert('✅ "' + file.name + '"에서 총 ' + parsedList.length + '개 대학·학과 데이터를 불러와 정밀 환산 엔진에 즉시 반영했습니다.');
+          var countApplied = parseAndApplyCsvText(text, file.name, false);
+          alert('✅ "' + file.name + '"에서 총 ' + countApplied + '개 대학·학과 데이터를 불러와 정밀 환산 엔진에 즉시 반영했습니다.');
         } catch (err) {
           alert('CSV 파일을 읽는 중 오류가 발생했습니다: ' + err.message);
         }
@@ -953,6 +1031,7 @@
     function resetToDefaultDb() {
       UNIVS = DEFAULT_UNIVS.slice();
       isUsingCustomDb = false;
+      isLiveSheetConnected = false;
       currentDbLabel = '기본 정밀 DB (' + UNIVS.length + '개 학과·대학)';
       try { localStorage.removeItem(CUSTOM_DB_STORAGE_KEY); } catch (e) {}
       portfolioIds = portfolioIds.filter(function(pid) { return UNIVS.some(function(u) { return u.id === pid; }); });
@@ -1013,6 +1092,7 @@
       } catch (e) {}
       UNIVS = DEFAULT_UNIVS.slice();
       isUsingCustomDb = false;
+      isLiveSheetConnected = false;
       currentDbLabel = '기본 정밀 DB (' + UNIVS.length + '개 학과·대학)';
       syncDbBadge();
     }
@@ -1020,13 +1100,234 @@
     function syncDbBadge() {
       var badge = document.getElementById('db-source-badge');
       var resetBtn = document.getElementById('btn-reset-default-db');
+      var hdrBtn = document.getElementById('header-sheet-sync-btn');
       if (badge) {
-        badge.textContent = (isUsingCustomDb ? '🟢 ' : '📊 ') + currentDbLabel;
-        badge.className = isUsingCustomDb
+        badge.textContent = (isLiveSheetConnected || isUsingCustomDb ? '🟢 ' : '📊 ') + currentDbLabel;
+        badge.className = (isLiveSheetConnected || isUsingCustomDb)
           ? 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-[11px] font-black'
           : 'px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 text-[11px] font-black';
       }
-      if (resetBtn) resetBtn.classList.toggle('hidden', !isUsingCustomDb);
+      if (resetBtn) resetBtn.classList.toggle('hidden', !(isUsingCustomDb && !isLiveSheetConnected));
+      if (hdrBtn) {
+        if (isLiveSheetConnected) {
+          hdrBtn.textContent = '🟢 시트 실시간 연동 (' + UNIVS.length + ')';
+          hdrBtn.className = 'px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold transition cursor-pointer';
+        } else {
+          hdrBtn.textContent = '🔗 구글시트 실시간 연동';
+          hdrBtn.className = 'px-3 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-950 text-xs font-extrabold transition cursor-pointer';
+        }
+      }
+    }
+
+    function loadLiveSheetConfig() {
+      try {
+        var raw = localStorage.getItem(LIVE_SHEET_CFG_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.url) {
+            liveSheetConfig.url = String(parsed.url).trim();
+            liveSheetConfig.tab = String(parsed.tab || DEFAULT_LIVE_SHEET_TAB).trim() || DEFAULT_LIVE_SHEET_TAB;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function buildGoogleSheetCsvUrls(rawUrl, tabName) {
+      var url = String(rawUrl || '').trim();
+      var tab = String(tabName || DEFAULT_LIVE_SHEET_TAB).trim() || DEFAULT_LIVE_SHEET_TAB;
+      if (!url) return [];
+      var ts = Date.now();
+      var sep = url.indexOf('?') !== -1 ? '&' : '?';
+
+      // Case 1: Published to web CSV URL (.../pub?...output=csv)
+      if (/output=csv/i.test(url) || /\.csv(\?|$)/i.test(url)) {
+        return [url + sep + '_t=' + ts];
+      }
+      // Case 2: Standard Google Spreadsheet URL -> extract ID
+      var m = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      if (m && m[1]) {
+        var sheetId = m[1];
+        return [
+          'https://docs.google.com/spreadsheets/d/' + sheetId + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(tab) + '&_t=' + ts,
+          'https://docs.google.com/spreadsheets/d/' + sheetId + '/export?format=csv&_t=' + ts
+        ];
+      }
+      return [url + sep + '_t=' + ts];
+    }
+
+    function parseAndApplyCsvText(csvText, sourceLabel, isFromLiveSheet) {
+      var rows = parseCsvRows(csvText);
+      if (rows.length < 2) throw new Error('CSV 행이 부족합니다.');
+      var headers = rows[0].map(function(h) { return String(h || '').trim().toLowerCase(); });
+      var headerIdxMap = {};
+      headers.forEach(function(h, idx) { headerIdxMap[h] = idx; });
+      if (headerIdxMap['univ_name'] === undefined || headerIdxMap['cut_pct_70'] === undefined) {
+        throw new Error('표준 헤더(univ_name, cut_pct_70)를 찾지 못했습니다.');
+      }
+      var parsedList = [];
+      var seenIds = {};
+      for (var r = 1; r < rows.length; r++) {
+        var obj = buildUnivObjectFromCsvRow(headerIdxMap, rows[r], r);
+        if (!obj) continue;
+        if (seenIds[obj.id]) obj.id = obj.id + '-' + r;
+        seenIds[obj.id] = true;
+        parsedList.push(obj);
+      }
+      if (parsedList.length === 0) throw new Error('유효한 대학 데이터가 없습니다.');
+
+      UNIVS = parsedList;
+      isUsingCustomDb = true;
+      isLiveSheetConnected = !!isFromLiveSheet;
+      var now = new Date();
+      lastLiveSyncTime = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      currentDbLabel = isFromLiveSheet
+        ? ('구글시트 실시간 연동 (' + parsedList.length + '개 · ' + lastLiveSyncTime + ')')
+        : ('사용자 CSV 적용 (' + sourceLabel + ' · ' + parsedList.length + '개)');
+      portfolioIds = portfolioIds.filter(function(pid) { return UNIVS.some(function(u) { return u.id === pid; }); });
+      try {
+        localStorage.setItem(CUSTOM_DB_STORAGE_KEY, JSON.stringify({
+          fileName: sourceLabel,
+          isLiveSheet: !!isFromLiveSheet,
+          syncedAt: lastLiveSyncTime,
+          items: parsedList
+        }));
+      } catch (se) {}
+      syncDbBadge();
+      renderAll();
+      return parsedList.length;
+    }
+
+    async function syncFromGoogleSheet(isManual) {
+      var btn = document.getElementById('btn-sync-sheet-now');
+      var modalBtn = document.getElementById('btn-modal-test-sync');
+      var statusMsg = document.getElementById('sheet-sync-status-msg');
+      var candidates = buildGoogleSheetCsvUrls(liveSheetConfig.url, liveSheetConfig.tab);
+      if (candidates.length === 0) {
+        if (isManual) alert('구글 시트 주소를 먼저 입력해 주세요.');
+        return false;
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ 시트 동기화 중...'; }
+      if (modalBtn) { modalBtn.disabled = true; modalBtn.textContent = '⏳ 연결 중...'; }
+
+      var lastErr = '';
+      for (var i = 0; i < candidates.length; i++) {
+        try {
+          var res = await fetchWithTimeout(candidates[i], { method: 'GET', cache: 'no-store' }, 8000);
+          if (!res.ok) { lastErr = 'HTTP ' + res.status; continue; }
+          var text = await res.text();
+          if (!text || /^\s*<!doctype\s+html|^\s*<html/i.test(text)) {
+            lastErr = '시트가 비공개 상태입니다(로그인 페이지 반환).';
+            continue;
+          }
+          var cnt = parseAndApplyCsvText(text, '구글시트(' + liveSheetConfig.tab + ')', true);
+          var okText = '✅ 구글 시트 실시간 동기화 완료! 총 ' + cnt + '개 대학·학과 데이터를 최신 상태로 반영했습니다 (' + lastLiveSyncTime + ').';
+          if (statusMsg) statusMsg.textContent = okText;
+          if (btn) { btn.disabled = false; btn.textContent = '🔄 시트 새로고침'; }
+          if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = '저장 및 지금 동기화'; }
+          if (isManual) alert(okText);
+          return true;
+        } catch (err) {
+          lastErr = err && err.message ? err.message : '네트워크/권한 오류';
+        }
+      }
+
+      if (btn) { btn.disabled = false; btn.textContent = '🔄 시트 새로고침'; }
+      if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = '저장 및 지금 동기화'; }
+
+      var failGuide = '구글 시트가 아직 비공개(권한 제한) 상태여서 기본 내장 DB(107개)를 유지합니다. 구글 시트 우측 상단 [공유] → 일반 액세스를 [링크가 있는 모든 사용자 · 뷰어]로 바꾼 뒤 다시 [🔄 시트 새로고침]을 눌러주세요.';
+      if (statusMsg) statusMsg.textContent = '⚠️ ' + failGuide + ' (사유: ' + lastErr + ')';
+      if (isManual) {
+        alert('⚠️ 실시간 동기화 대기 중\n\n' + failGuide);
+        openSheetSyncModal();
+      }
+      return false;
+    }
+
+    function openSheetSyncModal() {
+      var urlInp = document.getElementById('sheet-url-input');
+      var tabInp = document.getElementById('sheet-tab-input');
+      var openLink = document.getElementById('sheet-open-link');
+      if (urlInp) urlInp.value = liveSheetConfig.url || DEFAULT_LIVE_SHEET_URL;
+      if (tabInp) tabInp.value = liveSheetConfig.tab || DEFAULT_LIVE_SHEET_TAB;
+      if (openLink) openLink.href = liveSheetConfig.url || DEFAULT_LIVE_SHEET_URL;
+      document.getElementById('sheet-sync-modal').classList.remove('hidden');
+    }
+
+    function closeSheetSyncModal() {
+      document.getElementById('sheet-sync-modal').classList.add('hidden');
+    }
+
+    function resetSheetUrlToDefault() {
+      liveSheetConfig = { url: DEFAULT_LIVE_SHEET_URL, tab: DEFAULT_LIVE_SHEET_TAB };
+      try { localStorage.removeItem(LIVE_SHEET_CFG_KEY); } catch (e) {}
+      openSheetSyncModal();
+    }
+
+    async function saveAndSyncGoogleSheet() {
+      var urlInp = document.getElementById('sheet-url-input');
+      var tabInp = document.getElementById('sheet-tab-input');
+      var newUrl = (urlInp ? urlInp.value : '').trim();
+      var newTab = (tabInp ? tabInp.value : '').trim() || DEFAULT_LIVE_SHEET_TAB;
+      if (!newUrl) { alert('구글 시트 주소를 입력해 주세요.'); return; }
+      liveSheetConfig = { url: newUrl, tab: newTab };
+      try { localStorage.setItem(LIVE_SHEET_CFG_KEY, JSON.stringify(liveSheetConfig)); } catch (e) {}
+      var openLink = document.getElementById('sheet-open-link');
+      if (openLink) openLink.href = newUrl;
+      await syncFromGoogleSheet(true);
+    }
+
+    // ==================== 3단계 · T01~T10 일괄 검증 모달 ====================
+    function buildSyntheticScoreInfo(st) {
+      var isGwam = st.tamType === 'gwam';
+      return {
+        avg: 0,
+        avgPct: (st.pctKor + st.pctMath + st.pctTam) / 3,
+        weightedStdSum: 0,
+        effPctKor: st.pctKor,
+        effPctMath: st.pctMath,
+        effPctTam: st.pctTam,
+        tamType: isGwam ? '과탐' : '사탐',
+        engGrade: st.eng,
+        hasInput: true,
+        raw: { korSubj: st.korSubj, mathSubj: st.mathSubj, kor: pctToGradeApprox(st.pctKor), math: pctToGradeApprox(st.pctMath), eng: st.eng, satam: isGwam ? 0 : pctToGradeApprox(st.pctTam), gwam: isGwam ? pctToGradeApprox(st.pctTam) : 0 },
+        sig: 'batch-' + st.korSubj + '-' + st.pctKor + '-' + st.mathSubj + '-' + st.pctMath + '-' + st.eng + '-' + st.pctTam
+      };
+    }
+
+    function openBatchVerifyModal() {
+      var tbody = document.getElementById('batch-verify-tbody');
+      var sub = document.getElementById('batch-verify-sub');
+      if (sub) sub.textContent = '현재 적용 DB: ' + currentDbLabel + ' · 각 학생의 [내 성적대 맞춤 추천 TOP 3] 결과입니다.';
+      if (!tbody) return;
+      var codes = Object.keys(VIRTUAL_STUDENTS);
+      tbody.innerHTML = codes.map(function(code) {
+        var st = VIRTUAL_STUDENTS[code];
+        var meta = VIRTUAL_STUDENT_LABELS[code] || { title: code, note: '' };
+        var fakeInfo = buildSyntheticScoreInfo(st);
+        var ranked = UNIVS.slice().sort(function(a, b) { return smartSortCompare(a, b, fakeInfo, ''); });
+        var top3Html = ranked.slice(0, 3).map(function(u, idx) {
+          var p = calcUnivPrecision(u, fakeInfo);
+          var cls = p.tier === '안정' ? 'bg-emerald-100 text-emerald-900' : (p.tier === '적정' ? 'bg-blue-100 text-blue-900' : 'bg-rose-100 text-rose-800');
+          return '<div class="flex flex-wrap items-center gap-1 py-0.5">' +
+            '<span class="font-black text-slate-800">' + (idx + 1) + '. ' + u.name + '</span>' +
+            '<span class="text-slate-500">(' + (u.deptName || '') + ')</span>' +
+            '<span class="px-1.5 py-0.5 rounded text-[10px] font-black ' + cls + '">' + p.tier + ' ' + p.prob + '%</span>' +
+            '<span class="text-[10px] text-slate-500">환산 ' + p.convertedScore.toFixed(1) + '/컷 ' + u.cutPct.toFixed(1) + '</span>' +
+          '</div>';
+        }).join('');
+        return '<tr class="hover:bg-slate-50">' +
+          '<td class="py-2.5 px-3 font-black text-slate-900 whitespace-nowrap">' + meta.title + '</td>' +
+          '<td class="py-2.5 px-3 font-bold text-slate-600 whitespace-nowrap">' + meta.note + '</td>' +
+          '<td class="py-2.5 px-3">' + top3Html + '</td>' +
+          '<td class="py-2.5 px-3 text-center"><button type="button" onclick="applyVirtualStudent(\'' + code + '\'); closeBatchVerifyModal();" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-black cursor-pointer">적용</button></td>' +
+        '</tr>';
+      }).join('');
+      document.getElementById('batch-verify-modal').classList.remove('hidden');
+    }
+
+    function closeBatchVerifyModal() {
+      document.getElementById('batch-verify-modal').classList.add('hidden');
     }
 
     // ==================== API 설정 ====================
@@ -1757,6 +2058,49 @@
       return card;
     }
 
+    // 내 성적대 맞춤 추천순 정렬 (2년제 하위 안정이 최상위권 학생 맨 위에 깔리는 현상 방지)
+    function getSmartSortBucket(u, p) {
+      // 0: 적정(52~74%) 및 상위 안정(75%+ & 여유폭 8.5점 이내) -> 내 성적대 주력 대학!
+      if (p.prob >= 52 && p.diff <= 8.5) return 0;
+      // 1: 합리적 소신·도전(30~51%)
+      if (p.prob >= 30 && p.prob < 52) return 1;
+      // 2: 여유 하향 안정(여유폭 8.5점 초과) -> 4년제 중위권이 2년제보다 먼저 표시
+      if (p.prob >= 52 && p.diff > 8.5) return 2;
+      // 3: 초상향(30% 미만)
+      return 3;
+    }
+
+    function smartSortCompare(a, b, scoreInfo, activePriorityTier) {
+      if (!scoreInfo || !scoreInfo.hasInput) return b.cutPct - a.cutPct;
+      var pa = calcUnivPrecision(a, scoreInfo);
+      var pb = calcUnivPrecision(b, scoreInfo);
+
+      if (activePriorityTier) {
+        var aMatch = pa.tier === activePriorityTier ? 1 : 0;
+        var bMatch = pb.tier === activePriorityTier ? 1 : 0;
+        if (aMatch !== bMatch) return bMatch - aMatch;
+        // 우선 정렬 구간 내부: 소신은 합격확률 높은순, 적정/안정은 컷 높은(상위) 대학순!
+        if (aMatch === 1) {
+          if (activePriorityTier === '소신') {
+            if (pb.prob !== pa.prob) return pb.prob - pa.prob;
+            return b.cutPct - a.cutPct;
+          }
+          if (b.cutPct !== a.cutPct) return b.cutPct - a.cutPct;
+          return pb.prob - pa.prob;
+        }
+      }
+
+      var ba = getSmartSortBucket(a, pa);
+      var bb = getSmartSortBucket(b, pb);
+      if (ba !== bb) return ba - bb;
+      if (ba === 0 || ba === 2) {
+        if (b.cutPct !== a.cutPct) return b.cutPct - a.cutPct;
+        return pb.prob - pa.prob;
+      }
+      if (pb.prob !== pa.prob) return pb.prob - pa.prob;
+      return pb.diff - pa.diff;
+    }
+
     function renderAll() {
       var scoreInfo = computeAverageGrade();
       var rawQ = (document.getElementById('search-input').value || '').trim();
@@ -1783,18 +2127,7 @@
       });
 
       filtered.sort(function(a, b) {
-        if (priorityTier) {
-          var aMatch = classifyUniv(a, scoreInfo) === priorityTier ? 1 : 0;
-          var bMatch = classifyUniv(b, scoreInfo) === priorityTier ? 1 : 0;
-          if (aMatch !== bMatch) return bMatch - aMatch;
-        }
-        if (scoreInfo.hasInput) {
-          var pa = calcUnivPrecision(a, scoreInfo);
-          var pb = calcUnivPrecision(b, scoreInfo);
-          if (pb.prob !== pa.prob) return pb.prob - pa.prob;
-          return pb.diff - pa.diff;
-        }
-        return b.cutPct - a.cutPct;
+        return smartSortCompare(a, b, scoreInfo, priorityTier);
       });
 
       filtered.forEach(function(u) {
@@ -2520,13 +2853,16 @@
     }
 
     document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') { closeUnivModal(); closeApiKeyModal(); }
+      if (e.key === 'Escape') { closeUnivModal(); closeApiKeyModal(); closeSheetSyncModal(); closeBatchVerifyModal(); }
     });
 
+    loadLiveSheetConfig();
     initUnivDatabase();
     syncAiStatusBadge();
     onConverterSubjectChange();
     renderAll();
+    // 페이지 열릴 때 구글 시트가 공개(뷰어) 공유 상태라면 백그라운드에서 자동 최신화
+    syncFromGoogleSheet(false);
   </script>
 </body>
 </html>
