@@ -27,7 +27,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">정시(수능 선택과목·등급·표준점수·백분위·가중치) 대학 추천기</h1>
-          <p class="text-[11px] text-slate-500">언매·화작 / 미적·기하·확통 가중치·환산 반영 · 전국 4년제·2년제 통합 검색 · AI 유불리 정렬</p>
+          <p class="text-[11px] text-slate-500">24시간 실시간 구글검색 입시 연동 · 언매·화작 / 미적·기하·확통 환산 · 전국 4년제·2년제 통합 검색</p>
         </div>
       </div>
 
@@ -56,7 +56,7 @@
           <span class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-black">수능 선택과목·등급·표준점수·백분위·가중치 입력</span>
           <span id="suneung-avg-pill" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold">환산 가중 평균: 0.00등급 · 환산 표점합 0.0 · 평균 백분위 0.0</span>
         </div>
-        <span class="text-[11px] text-slate-500">언매/화작 · 미적/기하/확통 선택 시 가중치·표준점수·가산점 자동 반영</span>
+        <span class="text-[11px] text-slate-500">언매/화작 · 미적/기하/확통 선택 시 가중치·표준점수·실시간 입시검색 자동 연동</span>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -303,7 +303,7 @@
               검색
             </button>
           </div>
-          <p id="list-summary-text" class="text-[11px] text-slate-500 px-1">총 85개 대학(4년제·2년제) 통합 검색 지원 · 선택과목 환산 &amp; AI 유불리 보정 탑재</p>
+          <p id="list-summary-text" class="text-[11px] text-slate-500 px-1">총 85개 대학(4년제·2년제) 통합 검색 지원 · 🌐 24시간 실시간 구글 검색 입시 연동 탑재</p>
         </div>
 
         <div id="univ-sections-container" class="space-y-6"></div>
@@ -363,12 +363,12 @@
           </div>
         </section>
 
-        <!-- 3) 심층 비교 분석: 학생 선택 대학 vs AI 추천 대학 + 대학별 장단점 & 적극 방향 제시 -->
+        <!-- 3) 심층 비교 분석: 학생 선택 대학 vs AI 추천 대학 + 대학별 장단점 & 실시간 구글검색 출처 -->
         <section id="ai-compare-section" class="rounded-3xl bg-white border-2 border-emerald-400 p-5 shadow-xs space-y-4 no-print">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="flex items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black">AI 심층 비교 · 적극 코칭</span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black">🌐 실시간 검색 · AI 코칭</span>
                 <span id="ai-compare-mode-tag" class="text-[10px] font-bold text-emerald-700">맞춤 비교 분석</span>
               </div>
               <h3 class="text-sm sm:text-base font-black text-slate-900 mt-1">학생 선택 대학 vs AI 추천 비교 &amp; 장단점</h3>
@@ -402,7 +402,11 @@
           <div class="rounded-2xl bg-slate-900 text-slate-100 p-3.5 space-y-1.5">
             <p class="text-[11px] font-black text-amber-300">📊 학생 선택 vs AI 추천 종합 비교 · 군 배치 전략</p>
             <div id="compare-summary-box" class="text-[11px] leading-relaxed text-slate-200 whitespace-pre-line">
-              수능 선택과목·등급·표준점수·백분위·가중치를 입력하고 [🤖 상세 비교·장단점 생성]을 누르면, 학생이 선택한 대학과 AI 추천 대학의 군별 중복 진단·성적 유불리 분석과 각 대학별 적극적인 지원 방향이 아래에 상세히 표시됩니다.
+              수능 선택과목·등급·표준점수·백분위·가중치를 입력하고 [🤖 상세 비교·장단점 생성]을 누르면, Gemini AI가 실시간 구글 검색으로 최신 입시 전형·경쟁률 추이를 조회해 군별 중복 진단과 적극적인 지원 방향을 제시합니다.
+            </div>
+            <div id="compare-grounding-box" class="hidden pt-2 border-t border-slate-800 space-y-1">
+              <p class="text-[10px] font-black text-sky-300">🌐 실시간 구글 검색 조회 근거 및 참고 출처</p>
+              <div id="compare-grounding-links" class="flex flex-wrap gap-1.5 text-[10px]"></div>
             </div>
           </div>
 
@@ -492,7 +496,7 @@
     </div>
   </main>
 
-  <!-- 대학 상세 팝업 모달 (화면 정중앙) -->
+  <!-- 대학 상세 팝업 모달 (화면 정중앙 + 실시간 구글 검색 입시 브리핑) -->
   <div id="univ-detail-modal" onclick="if(event.target===this) closeUnivModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3 gap-3">
@@ -551,6 +555,20 @@
           <span id="modal-univ-bonus" class="text-[11px] font-bold text-blue-200"></span>
         </div>
         <div id="modal-detail-analysis" class="space-y-1.5 text-slate-200"></div>
+
+        <!-- 24시간 실시간 구글 검색 입시 브리핑 -->
+        <div id="modal-live-search-box" class="mt-2 pt-2.5 border-t border-slate-700 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black text-sky-300">🌐 실시간 구글 검색 최신 입시 브리핑</span>
+            <button type="button" id="btn-modal-live-search" onclick="triggerModalLiveSearch()" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[10px] font-black cursor-pointer">
+              🔄 최신 전형 실시간 검색
+            </button>
+          </div>
+          <div id="modal-live-search-content" class="text-[11px] text-slate-300 leading-relaxed">
+            AI API 키가 연결되어 있으면 이 대학의 최신 모집요강·반영비율·가산점 변경사항을 실시간 검색합니다.
+          </div>
+          <div id="modal-live-search-links" class="flex flex-wrap gap-1.5 text-[10px]"></div>
+        </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-1">
@@ -565,7 +583,7 @@
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3">
         <div>
-          <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-extrabold">Gemini AI API 연결</span>
+          <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-extrabold">Gemini AI + 실시간 구글 검색</span>
           <h3 class="text-lg font-black text-slate-900 mt-1">Gemini / OpenAI API 키 설정</h3>
         </div>
         <button type="button" onclick="closeApiKeyModal()" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-black text-sm cursor-pointer">✕</button>
@@ -577,10 +595,13 @@
           </button>
         </div>
         <select id="api-provider-select" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold">
-          <option value="gemini">Google Gemini (고속 Flash 모델 우선 · 지연 방지)</option>
+          <option value="gemini">Google Gemini (실시간 구글 검색 그라운딩 지원)</option>
           <option value="openai">OpenAI (gpt-4o-mini)</option>
         </select>
         <input id="api-key-input" type="password" placeholder="AIzaSy... 또는 sk-... API 키 입력" class="w-full rounded-2xl border-2 border-slate-200 px-3.5 py-2.5 text-sm font-bold" />
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          ※ 유료 결제 계정의 Gemini API 키를 연결하면 24시간 실시간 구글 검색 도구(Google Search Grounding)가 자동 활성화되어 최신 모집요강과 경쟁률을 조회합니다.
+        </p>
       </div>
       <div class="flex justify-between gap-2 pt-2">
         <button type="button" onclick="clearApiKey()" class="px-3.5 py-2.5 rounded-2xl bg-rose-50 text-rose-700 text-xs font-extrabold cursor-pointer">키 삭제</button>
@@ -608,11 +629,14 @@
     var aiMajorPendingMap = {};
     var aiScoreRerankCache = {};
     var aiScoreRerankPending = {};
+    var aiUnivLiveSearchCache = {};
     var aiScoreDebounceTimer = null;
     var aiSearchDebounceTimer = null;
 
     var lastRenderedMyCards = [];
     var lastRenderedAiCards = [];
+    var activeModalUnivName = '';
+    var activeModalDeptHint = '';
 
     function scanSavedApiConfig() {
       var found = { provider: 'gemini', apiKey: '' };
@@ -656,7 +680,7 @@
         if (provSel) provSel.value = aiConfig.provider;
         syncAiStatusBadge();
         scheduleAiEnhancements();
-        if (showFeedback) alert('저장된 API 키를 자동으로 불러와 연결했습니다.');
+        if (showFeedback) alert('저장된 API 키를 자동으로 불러와 실시간 구글 검색 연동 모드로 연결했습니다.');
         return true;
       }
       if (showFeedback) {
@@ -672,9 +696,9 @@
       var btn = document.getElementById('api-status-btn');
       var tag = document.getElementById('ai-compare-mode-tag');
       if (aiConfig.apiKey) {
-        btn.textContent = '🟢 ' + (aiConfig.provider === 'openai' ? 'OpenAI 연결됨' : 'Gemini AI 연결됨');
+        btn.textContent = aiConfig.provider === 'openai' ? '🟢 OpenAI 연결됨' : '🟢 Gemini + 🌐 실시간검색 활성';
         btn.className = 'px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold transition cursor-pointer';
-        if (tag) tag.textContent = 'AI 적극 코칭 활성';
+        if (tag) tag.textContent = aiConfig.provider === 'gemini' ? '🌐 실시간 구글검색 활성' : 'AI 적극 코칭 활성';
       } else {
         btn.textContent = '⚙️ AI API 키 설정 (기본모드)';
         btn.className = 'px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition cursor-pointer';
@@ -711,7 +735,7 @@
 
     async function fetchWithTimeout(url, options, timeoutMs) {
       var controller = new AbortController();
-      var timer = setTimeout(function() { controller.abort(); }, timeoutMs || 10000);
+      var timer = setTimeout(function() { controller.abort(); }, timeoutMs || 14000);
       try {
         return await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
       } finally {
@@ -719,45 +743,88 @@
       }
     }
 
-    async function callGeminiFast(systemPrompt, userPrompt, useJsonMode) {
-      for (var i = 0; i < GEMINI_MODEL_CANDIDATES.length; i++) {
-        var modelId = GEMINI_MODEL_CANDIDATES[i];
-        var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(aiConfig.apiKey);
-        var genCfg = { temperature: 0.4, maxOutputTokens: 2600 };
-        if (useJsonMode) genCfg.responseMimeType = 'application/json';
-        try {
-          var res = await fetchWithTimeout(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-              generationConfig: genCfg
-            })
-          }, 10000);
-          if (!res.ok) continue;
-          var data = await res.json();
-          var textOut = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
-            ? data.candidates[0].content.parts[0].text : '';
-          if (textOut && textOut.trim()) return { text: textOut.trim(), modelUsed: modelId };
-        } catch (err) { continue; }
+    function extractGroundingSources(candidate) {
+      var sources = [];
+      var queries = [];
+      try {
+        var gm = candidate && candidate.groundingMetadata;
+        if (gm) {
+          if (Array.isArray(gm.webSearchQueries)) {
+            queries = gm.webSearchQueries.slice(0, 4);
+          }
+          if (Array.isArray(gm.groundingChunks)) {
+            gm.groundingChunks.forEach(function(ch) {
+              if (ch && ch.web && ch.web.uri) {
+                var title = ch.web.title || ch.web.uri;
+                if (!sources.some(function(s) { return s.uri === ch.web.uri; })) {
+                  sources.push({ title: title, uri: ch.web.uri });
+                }
+              }
+            });
+          }
+        }
+      } catch (e) {}
+      return { sources: sources.slice(0, 5), queries: queries };
+    }
+
+    // 실시간 Google Search Grounding 호출 (실패/미지원 키일 경우 일반 모드로 자동 폴백)
+    async function callGeminiWithGoogleSearch(systemPrompt, userPrompt, preferSearch) {
+      var searchModes = preferSearch ? [true, false] : [false];
+      for (var mIdx = 0; mIdx < searchModes.length; mIdx++) {
+        var useSearch = searchModes[mIdx];
+        for (var i = 0; i < GEMINI_MODEL_CANDIDATES.length; i++) {
+          var modelId = GEMINI_MODEL_CANDIDATES[i];
+          var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(aiConfig.apiKey);
+          var payload = {
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            generationConfig: { temperature: 0.35, maxOutputTokens: 2600 }
+          };
+          if (useSearch) {
+            payload.tools = [{ google_search: {} }];
+          }
+          try {
+            var res = await fetchWithTimeout(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            }, useSearch ? 15000 : 10000);
+            if (!res.ok) continue;
+            var data = await res.json();
+            var cand = data && data.candidates && data.candidates[0];
+            var textOut = cand && cand.content && cand.content.parts && cand.content.parts[0]
+              ? cand.content.parts[0].text : '';
+            if (textOut && textOut.trim()) {
+              var grounding = extractGroundingSources(cand);
+              return {
+                text: textOut.trim(),
+                modelUsed: modelId,
+                usedSearch: useSearch && (grounding.sources.length > 0 || grounding.queries.length > 0),
+                sources: grounding.sources,
+                queries: grounding.queries
+              };
+            }
+          } catch (err) {
+            continue;
+          }
+        }
       }
       throw new Error('FALLBACK_LOCAL_COMPARE');
     }
 
-    async function callGenerativeAI(systemPrompt, userPrompt, useJsonMode) {
+    async function callGenerativeAI(systemPrompt, userPrompt, preferSearch) {
       if (!aiConfig.apiKey) throw new Error('FALLBACK_LOCAL_COMPARE');
       if (aiConfig.provider === 'openai') {
         var r1 = await fetchWithTimeout('https://api.openai.com/v1/chat/completions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + aiConfig.apiKey },
-          body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], temperature: 0.4 })
-        }, 10000);
+          body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], temperature: 0.35 })
+        }, 12000);
         if (!r1.ok) throw new Error('FALLBACK_LOCAL_COMPARE');
         var d1 = await r1.json();
-        return { text: d1.choices[0].message.content.trim(), modelUsed: 'gpt-4o-mini' };
+        return { text: d1.choices[0].message.content.trim(), modelUsed: 'gpt-4o-mini', usedSearch: false, sources: [], queries: [] };
       }
-      return await callGeminiFast(systemPrompt, userPrompt, useJsonMode);
+      return await callGeminiWithGoogleSearch(systemPrompt, userPrompt, preferSearch !== false);
     }
 
     var STD_HUMANITIES_SOCIAL = '사학과·국어국문학과·영어영문학과·중어중문학과·일어일문학과·불어불문학과·독어독문학과·철학과·문헌정보학과·심리학과·사회학과·사회복지학과·정치외교학과·행정학과·법학과·미디어커뮤니케이션학과·언론홍보학과·경제학과·경영학과·무역학과·회계세무학과·통계학과';
@@ -1267,14 +1334,15 @@
       return true;
     }
 
+    // 실시간 구글 검색 기반 학과·신설전공 확장
     async function requestAiMajorExpansion(rawQuery) {
       if (!aiConfig.apiKey) return;
       var normKey = rawQuery.replace(/\s+/g, '').toLowerCase();
       if (normKey.length < 2 || aiMajorExpansionCache[normKey] || aiMajorPendingMap[normKey]) return;
       aiMajorPendingMap[normKey] = true;
       try {
-        var sys = '대한민국 대학 입시 학과 매핑 전문가입니다. 입력한 검색어와 동일하거나 명칭이 개편·통폐합된 실제 한국 대학(4년제·2년제)의 유사 학과명을 최대 15개 JSON 배열로만 답하세요.';
-        var res = await callGenerativeAI(sys, '검색어: ' + rawQuery, true);
+        var sys = '대한민국 대학 입시 학과 매핑 전문가입니다. 구글 검색으로 최신 2027학년도 대학 학과 개편·통폐합 현황을 확인한 뒤, 입력한 검색어와 동일하거나 유사·개편된 실제 한국 대학(4년제·2년제) 학과명을 최대 15개 JSON 배열(["학과1","학과2"])로만 답하세요.';
+        var res = await callGenerativeAI(sys, '검색어: ' + rawQuery + ' (2027학년도 대학 개편·유사 학과명 포함)', true);
         var cleaned = res.text.replace(/```json/gi, '').replace(/```/g, '').trim();
         var arrMatch = cleaned.match(/\[[\s\S]*\]/);
         var parsedArr = JSON.parse(arrMatch ? arrMatch[0] : cleaned);
@@ -1285,6 +1353,7 @@
       } catch (e) {} finally { delete aiMajorPendingMap[normKey]; }
     }
 
+    // 실시간 구글 검색 기반 최신 입시 전형 유불리 보정
     async function requestAiScoreRerank(scoreInfo) {
       if (!aiConfig.apiKey || !scoreInfo || !scoreInfo.hasInput) return;
       var sig = scoreInfo.sig;
@@ -1293,7 +1362,7 @@
       try {
         var s = scoreInfo.raw;
         var candidateSummary = UNIVS.slice(0, 35).map(function(u) { return u.id + ':' + u.name + '(' + u.bonus + ')'; }).join(', ');
-        var sys = '대한민국 정시 입시 컨설턴트입니다. 학생의 선택과목과 성적을 보고 유불리가 뚜렷한 대학의 보정치(delta: -6 ~ +7)와 짧은 태그(9자 이내)를 JSON으로 반환하세요.\n형식: {"profileNote":"성적 유불리 한줄 요약","adjustments":{"대학id":{"delta":5,"tag":"미적·언매 유리"}}}';
+        var sys = '대한민국 정시 입시 컨설턴트입니다. 구글 검색으로 최신 2027학년도 정시 반영비율·탐구 가산점·영어 감점 변화를 확인한 뒤, 학생 성적에 유불리가 뚜렷한 대학의 보정치(delta: -6 ~ +7)와 짧은 태그(9자 이내)를 순수 JSON으로만 반환하세요.\n형식: {"profileNote":"최신 입시 기준 유불리 한줄 요약","adjustments":{"대학id":{"delta":5,"tag":"미적·언매 유리"}}}';
         var usr = '국어(' + s.korSubj + ') ' + s.kor.toFixed(1) + '등급, 수학(' + s.mathSubj + ') ' + s.math.toFixed(1) + '등급, 영어 ' + s.eng.toFixed(1) + '등급, ' + s.satamName + ' ' + s.satam.toFixed(1) + '등급, ' + s.gwamName + ' ' + s.gwam.toFixed(1) + '등급\n대학: ' + candidateSummary;
         var res = await callGenerativeAI(sys, usr, true);
         var cleaned = res.text.replace(/```json/gi, '').replace(/```/g, '').trim();
@@ -1350,746 +1419,4 @@
 
       var card = document.createElement('div');
       card.onclick = function() { openUnivModal(u.id, rawQ); };
-      card.className = 'rounded-2xl bg-white border ' + ringCls + ' p-4 shadow-xs transition cursor-pointer flex flex-col justify-between space-y-2.5';
-      card.innerHTML =
-        '<div class="space-y-1.5">' +
-          '<div class="flex items-center justify-between gap-1">' +
-            '<div class="flex items-center gap-1">' +
-              '<span class="px-2 py-0.5 rounded-md text-[10px] font-black ' + grpBadgeCls + '">' + u.group + '</span>' +
-              '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ' + termBadgeCls + '">' + u.termType + '</span>' +
-            '</div>' +
-            '<div class="flex items-center gap-1">' +
-              '<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 text-[10px] font-extrabold">' + tierBadgeText + '</span>' +
-              '<button type="button" onclick="event.stopPropagation(); togglePortfolio(\'' + u.id + '\')" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ' + (added ? 'bg-amber-100 text-amber-900' : 'bg-slate-50 text-slate-600 hover:bg-slate-100') + '">' + (added ? '★ 담김' : '☆ 담기') + '</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="flex flex-wrap items-center gap-1.5">' +
-            '<h3 class="text-sm font-black text-slate-900">' + u.name + '</h3>' +
-            aiTagHtml +
-          '</div>' +
-          '<p class="text-[11px] font-bold text-slate-700 line-clamp-2">' + deptHtml + '</p>' +
-        '</div>' +
-        '<p class="text-[11px] font-bold text-blue-600">' + u.quotaLabel + ' · 최근 ' + latestRate + ':1 → 클릭</p>';
-      return card;
-    }
-
-    function renderAll() {
-      var scoreInfo = computeAverageGrade();
-      var rawQ = (document.getElementById('search-input').value || '').trim();
-      var hasSearchQuery = rawQ.length > 0;
-      var regF = document.getElementById('region-filter').value;
-      var tierF = document.getElementById('tier-filter').value;
-
-      var reachCnt = 0, fitCnt = 0, safeCnt = 0, gaCnt = 0, naCnt = 0, daCnt = 0;
-
-      UNIVS.forEach(function(u) {
-        if (!matchesRegionFilter(u, regF)) return;
-        if (!matchesSearchQuery(u, rawQ)) return;
-        var tier = classifyUniv(u, scoreInfo);
-        if (tier === '소신') reachCnt++;
-        else if (tier === '적정') fitCnt++;
-        else safeCnt++;
-      });
-
-      var filtered = UNIVS.filter(function(u) {
-        if (!matchesRegionFilter(u, regF)) return false;
-        if (!isEligibleByGrade(u, scoreInfo, tierF, hasSearchQuery)) return false;
-        if (!matchesSearchQuery(u, rawQ)) return false;
-        return true;
-      });
-
-      filtered.sort(function(a, b) {
-        if (priorityTier) {
-          var aMatch = classifyUniv(a, scoreInfo) === priorityTier ? 1 : 0;
-          var bMatch = classifyUniv(b, scoreInfo) === priorityTier ? 1 : 0;
-          if (aMatch !== bMatch) return bMatch - aMatch;
-        }
-        if (scoreInfo.hasInput) return calcPassProb(b, scoreInfo) - calcPassProb(a, scoreInfo);
-        return a.cut - b.cut;
-      });
-
-      filtered.forEach(function(u) {
-        if (u.group === '가군') gaCnt++;
-        else if (u.group === '나군') naCnt++;
-        else if (u.group === '다군') daCnt++;
-      });
-
-      document.getElementById('cnt-reach').textContent = reachCnt + '개교';
-      document.getElementById('cnt-fit').textContent = fitCnt + '개교';
-      document.getElementById('cnt-safe').textContent = safeCnt + '개교';
-      document.getElementById('cnt-ga').textContent = gaCnt;
-      document.getElementById('cnt-na').textContent = naCnt;
-      document.getElementById('cnt-da').textContent = daCnt;
-
-      var normQKey = rawQ.replace(/\s+/g, '').toLowerCase();
-      var hasAiMajorBadge = hasSearchQuery && Array.isArray(aiMajorExpansionCache[normQKey]);
-      var priorityNote = priorityTier ? (' · [' + priorityTier + '] 우선 정렬 중') : '';
-      var aiScoreNote = (scoreInfo.hasInput && aiScoreRerankCache[scoreInfo.sig] && aiScoreRerankCache[scoreInfo.sig].profileNote)
-        ? (' · ✨ AI 성적분석: ' + aiScoreRerankCache[scoreInfo.sig].profileNote) : '';
-
-      var regionLabelText = regF === '전체' ? '전국 4년제·2년제' : (regF === '지방거점' ? '지방 대학' : regF);
-      var filterNotice = hasSearchQuery
-        ? ('"' + rawQ + '" (' + regionLabelText + ')' + (hasAiMajorBadge ? ' ✨ AI 유사학과 확장' : '') + ' 검색 결과 ' + filtered.length + '개 대학 표시' + priorityNote + aiScoreNote)
-        : (scoreInfo.hasInput
-          ? ('[' + scoreInfo.raw.korSubj + '·' + scoreInfo.raw.mathSubj + '] 환산 평균 ' + scoreInfo.avg.toFixed(2) + '등급 · ' + regionLabelText + ' ' + filtered.length + '개 대학 표시' + priorityNote + aiScoreNote)
-          : ('총 ' + filtered.length + '개 대학(' + regionLabelText + ') 통합 검색 지원' + priorityNote));
-      document.getElementById('list-summary-text').textContent = filterNotice;
-
-      var container = document.getElementById('univ-sections-container');
-      container.innerHTML = '';
-
-      if (filtered.length === 0) {
-        container.innerHTML = '<div class="rounded-3xl bg-white border border-slate-200 p-8 text-center text-xs font-bold text-slate-500">일치하는 대학 또는 학과가 없습니다. 지역 필터나 검색어를 확인해 보세요.</div>';
-        renderPortfolio(scoreInfo);
-        runPassSimulation(false, scoreInfo);
-        renderMySideInCompare(scoreInfo);
-        return scoreInfo;
-      }
-
-      if (priorityTier) {
-        var prioList = filtered.filter(function(u) { return classifyUniv(u, scoreInfo) === priorityTier; });
-        var restList = filtered.filter(function(u) { return classifyUniv(u, scoreInfo) !== priorityTier; });
-
-        if (prioList.length > 0) {
-          var prioBadgeCls = priorityTier === '소신' ? 'bg-rose-100 text-rose-800' : (priorityTier === '적정' ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800');
-          var secPrio = document.createElement('section');
-          secPrio.className = 'space-y-3';
-          secPrio.innerHTML =
-            '<div class="flex items-center justify-between">' +
-              '<h2 class="text-base font-black text-slate-900">🎯 [' + priorityTier + '] 우선 정렬 대학 (' + regionLabelText + ')</h2>' +
-              '<span class="px-2.5 py-0.5 rounded-full ' + prioBadgeCls + ' text-xs font-extrabold">' + prioList.length + '개 대학</span>' +
-            '</div>';
-          var gridPrio = document.createElement('div');
-          gridPrio.className = 'grid grid-cols-1 md:grid-cols-3 gap-3.5';
-          prioList.forEach(function(u) { gridPrio.appendChild(createUnivCardEl(u, scoreInfo, rawQ)); });
-          secPrio.appendChild(gridPrio);
-          container.appendChild(secPrio);
-        }
-
-        if (restList.length > 0) {
-          var secRest = document.createElement('section');
-          secRest.className = 'space-y-3';
-          secRest.innerHTML =
-            '<div class="flex items-center justify-between">' +
-              '<h2 class="text-base font-black text-slate-700">📍 그 외 전략 대학 (' + regionLabelText + ')</h2>' +
-              '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold">' + restList.length + '개 대학</span>' +
-            '</div>';
-          var gridRest = document.createElement('div');
-          gridRest.className = 'grid grid-cols-1 md:grid-cols-3 gap-3.5';
-          restList.forEach(function(u) { gridRest.appendChild(createUnivCardEl(u, scoreInfo, rawQ)); });
-          secRest.appendChild(gridRest);
-          container.appendChild(secRest);
-        }
-      } else if (regF === '2년제') {
-        var sec2y = document.createElement('section');
-        sec2y.className = 'space-y-3';
-        sec2y.innerHTML =
-          '<div class="flex items-center justify-between">' +
-            '<h2 class="text-base font-black text-slate-900">📍 전문대학 (2년제 · 전국 가·나·다군)</h2>' +
-            '<span class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800 text-xs font-extrabold">' + filtered.length + '개 대학</span>' +
-          '</div>';
-        var grid2y = document.createElement('div');
-        grid2y.className = 'grid grid-cols-1 md:grid-cols-3 gap-3.5';
-        filtered.forEach(function(u) { grid2y.appendChild(createUnivCardEl(u, scoreInfo, rawQ)); });
-        sec2y.appendChild(grid2y);
-        container.appendChild(sec2y);
-      } else {
-        var regionsOrder = (regF === '전체') ? ['서울', '수도권', '지방거점'] : [regF];
-        regionsOrder.forEach(function(regName) {
-          var list = filtered.filter(function(x) { return x.region === regName; });
-          if (list.length === 0) return;
-
-          var sec = document.createElement('section');
-          sec.className = 'space-y-3';
-          var titleLabel =
-            regName === '서울' ? '서울 대학 (4·2년제 · 가·나·다군)' :
-            (regName === '수도권' ? '수도권 대학 (4·2년제 · 가·나·다군)' : '지방 대학 (4·2년제 · 가·나·다군)');
-          sec.innerHTML =
-            '<div class="flex items-center justify-between">' +
-              '<h2 class="text-base font-black text-slate-900">📍 ' + titleLabel + '</h2>' +
-              '<span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-extrabold">' + list.length + '개 대학</span>' +
-            '</div>';
-
-          var grid = document.createElement('div');
-          grid.className = 'grid grid-cols-1 md:grid-cols-3 gap-3.5';
-          list.forEach(function(u) { grid.appendChild(createUnivCardEl(u, scoreInfo, rawQ)); });
-
-          sec.appendChild(grid);
-          container.appendChild(sec);
-        });
-      }
-
-      renderPortfolio(scoreInfo);
-      runPassSimulation(false, scoreInfo);
-      renderMySideInCompare(scoreInfo);
-      return scoreInfo;
-    }
-
-    function togglePortfolio(id) {
-      var idx = portfolioIds.indexOf(id);
-      if (idx !== -1) {
-        portfolioIds.splice(idx, 1);
-      } else {
-        if (portfolioIds.length >= 6) {
-          alert('지원 포트폴리오는 최대 6개 대학까지 담을 수 있습니다.');
-          return;
-        }
-        portfolioIds.push(id);
-      }
-      renderAll();
-    }
-
-    function clearPortfolio() {
-      portfolioIds = [];
-      renderAll();
-    }
-
-    function renderPortfolio(scoreInfo) {
-      if (!scoreInfo) scoreInfo = computeAverageGrade();
-      document.getElementById('portfolio-badge-cnt').textContent = portfolioIds.length;
-      document.getElementById('portfolio-sub-info').textContent =
-        scoreInfo.raw.korSubj + '·' + scoreInfo.raw.mathSubj + ' · 환산 ' + scoreInfo.avg.toFixed(2) + ' · 백분위 ' + scoreInfo.avgPct.toFixed(1) + ' · 표점합 ' + scoreInfo.weightedStdSum.toFixed(1);
-
-      var box = document.getElementById('portfolio-list-box');
-      if (portfolioIds.length === 0) {
-        box.className = 'rounded-2xl bg-slate-900 border border-slate-800 p-5 min-h-[150px] flex flex-col items-center justify-center text-center space-y-1';
-        box.innerHTML = '<p class="text-xs font-extrabold text-slate-300">아직 담은 대학이 없습니다.</p><p class="text-[11px] text-slate-500">대학 카드의 [☆ 담기] 또는 팝업에서 지원 조합을 만들어 보세요.</p>';
-        return;
-      }
-
-      box.className = 'rounded-2xl bg-slate-900 border border-slate-800 p-3.5 space-y-2 text-left';
-      box.innerHTML = '';
-      portfolioIds.forEach(function(id, i) {
-        var u = UNIVS.find(function(x) { return x.id === id; });
-        if (!u) return;
-        var tier = classifyUniv(u, scoreInfo);
-        var mainDept = u.depts.split('·')[0];
-        var row = document.createElement('div');
-        row.onclick = function() { openUnivModal(u.id, mainDept); };
-        row.className = 'flex items-center justify-between rounded-xl bg-slate-800/90 hover:bg-slate-800 px-3 py-2 text-xs cursor-pointer transition';
-        row.innerHTML =
-          '<div><span class="text-amber-400 font-black mr-1.5">' + (i + 1) + '.</span><span class="font-bold text-white underline decoration-slate-600">' + u.name + '</span> <span class="text-slate-300 text-[11px]">· ' + mainDept + '</span> <span class="text-slate-400 text-[10px]">(' + u.group + '·' + tier + ')</span></div>' +
-          '<button type="button" onclick="event.stopPropagation(); togglePortfolio(\'' + u.id + '\')" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold cursor-pointer">삭제</button>';
-        box.appendChild(row);
-      });
-    }
-
-    function copyPortfolioText() {
-      if (portfolioIds.length === 0) { alert('복사할 대학을 먼저 담아주세요.'); return; }
-      var lines = portfolioIds.map(function(id, i) {
-        var u = UNIVS.find(function(x) { return x.id === id; });
-        return (i + 1) + '. ' + u.name + ' (' + u.group + ' · ' + u.depts + ')';
-      });
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText('[나만의 지원 포트폴리오]\n' + lines.join('\n')).then(function() {
-          alert('포트폴리오 목록이 복사되었습니다.');
-        });
-      }
-    }
-
-    function runPassSimulation(isManual, scoreInfo) {
-      if (!scoreInfo) scoreInfo = computeAverageGrade();
-      var box = document.getElementById('sim-cards-box');
-      var statusEl = document.getElementById('sim-status-text');
-      var badgeEl = document.getElementById('sim-pass-badge');
-
-      if (portfolioIds.length === 0) {
-        statusEl.textContent = '포트폴리오 대학 기준 합격 예측';
-        badgeEl.textContent = '합격 유력 0/0';
-        box.innerHTML = '<p class="text-xs text-slate-500 text-center py-3 bg-white/80 rounded-2xl border border-blue-100">위 포트폴리오에 대학을 담으면 각 대학의 예상 합격 확률과 합격 여부가 표시됩니다.</p>';
-        if (isManual) alert('먼저 위 포트폴리오에 대학을 담아주세요.');
-        return;
-      }
-
-      var passCount = 0;
-      box.innerHTML = '';
-
-      portfolioIds.forEach(function(id) {
-        var u = UNIVS.find(function(x) { return x.id === id; });
-        if (!u) return;
-        var prob = calcPassProb(u, scoreInfo);
-        var mainDept = u.depts.split('·')[0];
-        var verdict = '', cls = '';
-        if (prob >= 75) { passCount++; verdict = '합격 유력'; cls = 'bg-emerald-100 text-emerald-800'; }
-        else if (prob >= 52) { passCount++; verdict = '합격 가능(추합권)'; cls = 'bg-blue-100 text-blue-800'; }
-        else if (prob >= 35) { verdict = '소신 도전'; cls = 'bg-amber-100 text-amber-900'; }
-        else { verdict = '상향 주의'; cls = 'bg-rose-100 text-rose-800'; }
-
-        var item = document.createElement('div');
-        item.onclick = function() { openUnivModal(u.id, mainDept); };
-        item.className = 'flex items-center justify-between rounded-xl bg-white hover:bg-blue-50/70 border border-blue-200 px-3 py-2 text-xs cursor-pointer transition';
-        item.innerHTML =
-          '<div><span class="font-black text-slate-900">' + u.name + '</span> <span class="text-[11px] text-slate-600">(' + mainDept + ' · ' + u.group + ')</span></div>' +
-          '<div class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded-md text-[10px] font-black ' + cls + '">' + verdict + '</span><span class="font-black text-blue-700">' + prob + '%</span></div>';
-        box.appendChild(item);
-      });
-
-      statusEl.textContent = scoreInfo.hasInput
-        ? (scoreInfo.raw.korSubj + '·' + scoreInfo.raw.mathSubj + ' 환산 ' + scoreInfo.avg.toFixed(2) + ' 기준')
-        : '기본 기준 시뮬레이션';
-      badgeEl.textContent = '합격 유력 ' + passCount + '/' + portfolioIds.length;
-    }
-
-    function renderMySideInCompare(scoreInfo) {
-      if (!scoreInfo) scoreInfo = computeAverageGrade();
-      var myBox = document.getElementById('compare-my-list');
-      if (!myBox) return;
-      if (portfolioIds.length === 0) {
-        myBox.innerHTML = '<p class="text-slate-400">포트폴리오에 담은 대학 없음</p>';
-        return;
-      }
-      myBox.innerHTML = portfolioIds.map(function(id, idx) {
-        var u = UNIVS.find(function(x) { return x.id === id; });
-        if (!u) return '';
-        var tier = classifyUniv(u, scoreInfo);
-        var mainDept = u.depts.split('·')[0];
-        return '<div onclick="openUnivModal(\'' + u.id + '\', \'' + mainDept.replace(/'/g, '') + '\')" class="font-bold text-slate-800 hover:text-blue-700 cursor-pointer underline decoration-slate-300">' +
-          (idx + 1) + '. ' + u.name + ' <span class="text-[10px] text-slate-600">(' + mainDept + '·' + u.group + '·' + tier + ')</span></div>';
-      }).join('');
-    }
-
-    function findUnivByTitleText(titleText) {
-      if (!titleText) return null;
-      var clean = String(titleText).split('·')[0].split('-')[0].split('(')[0].replace(/\s+/g, '').toLowerCase();
-      if (!clean) return null;
-      for (var i = 0; i < UNIVS.length; i++) {
-        var u = UNIVS[i];
-        var uBase = u.name.split('(')[0].replace(/\s+/g, '').toLowerCase();
-        if (uBase === clean || uBase.indexOf(clean) !== -1 || clean.indexOf(uBase) !== -1) return u;
-        if (u.aliases) {
-          var al = u.aliases.split(',');
-          for (var j = 0; j < al.length; j++) {
-            var aNorm = al[j].replace(/\s+/g, '').toLowerCase();
-            if (aNorm && (aNorm === clean || clean.indexOf(aNorm) !== -1)) return u;
-          }
-        }
-      }
-      return null;
-    }
-
-    function openCardDetailModal(sourceType, idx) {
-      var list = sourceType === 'ai' ? lastRenderedAiCards : lastRenderedMyCards;
-      var item = list && list[idx];
-      if (!item) return;
-
-      var deptHint = '';
-      if (item.title && item.title.indexOf('·') !== -1) deptHint = item.title.split('·')[1].trim();
-      else if (item.title && item.title.indexOf('-') !== -1) deptHint = item.title.split('-')[1].split('(')[0].trim();
-
-      if (item.univId) { openUnivModal(item.univId, deptHint, item); return; }
-      var matched = findUnivByTitleText(item.title);
-      if (matched) { openUnivModal(matched.id, deptHint, item); return; }
-
-      activeModalUnivId = null;
-      document.getElementById('modal-group-tag').textContent = item.badge || 'AI 추천 상세';
-      document.getElementById('modal-fit-badge').textContent = sourceType === 'ai' ? 'AI 추천 분석' : '학생 선택 분석';
-      document.getElementById('modal-prob-badge').textContent = 'AI 적극 코칭';
-      document.getElementById('modal-univ-name').textContent = item.title || '대학 상세 정보';
-      document.getElementById('modal-univ-depts').textContent = deptHint ? ('선택·추천 모집단위: ' + deptHint) : '주요 모집단위 안내';
-      document.getElementById('modal-univ-info').textContent = item.badge || '정시 전형 기준';
-      document.getElementById('modal-univ-quota').textContent = '대학별 정시 모집요강 기준';
-      document.getElementById('modal-univ-avg5').textContent = '최근 5개년 추이 반영';
-      document.getElementById('modal-trend-tag').textContent = 'AI 전략 리포트';
-      document.getElementById('modal-5yr-tbody').innerHTML = '<tr><td colspan="6" class="py-3 px-2 text-xs text-slate-500">AI가 성적·선택과목·군 구성을 분석해 제시한 맞춤형 지원 카드입니다.</td></tr>';
-      document.getElementById('modal-univ-bonus').textContent = '선택과목·가중치 반영';
-      document.getElementById('modal-detail-analysis').innerHTML =
-        '<p>• <strong>✔ 핵심 장점:</strong> ' + (item.pros || '') + '</p>' +
-        '<p>• <strong>⚠ 단점·리스크:</strong> ' + (item.cons || '') + '</p>' +
-        (item.action ? '<p class="text-amber-300">• <strong>🎯 AI 적극 방향 제시:</strong> ' + item.action + '</p>' : '');
-      document.getElementById('univ-detail-modal').classList.remove('hidden');
-    }
-
-    function renderProsConsCards(containerId, items, theme) {
-      var box = document.getElementById(containerId);
-      if (!box) return;
-      if (theme === 'ai') lastRenderedAiCards = Array.isArray(items) ? items : [];
-      else lastRenderedMyCards = Array.isArray(items) ? items : [];
-
-      if (!items || items.length === 0) {
-        box.innerHTML = '<p class="text-[11px] text-slate-500 bg-slate-50 rounded-2xl border border-slate-200 p-3">현재 담은 대학이 없습니다. 좌측 대학 카드에서 <strong>[☆ 담기]</strong>를 눌러 관심 대학을 담으면 학생 선택 대학별 장점·단점과 AI의 적극적인 배치 전략이 표시됩니다.</p>';
-        return;
-      }
-
-      var cardBg = theme === 'ai'
-        ? 'bg-emerald-50/50 border-emerald-200 hover:border-emerald-400 hover:shadow-sm'
-        : 'bg-slate-50 border-slate-200 hover:border-blue-400 hover:shadow-sm';
-      var titleColor = theme === 'ai' ? 'text-emerald-950' : 'text-slate-900';
-      var srcType = theme === 'ai' ? 'ai' : 'my';
-
-      box.innerHTML = items.map(function(it, idx) {
-        return (
-          '<div onclick="openCardDetailModal(\'' + srcType + '\', ' + idx + ')" class="rounded-2xl border ' + cardBg + ' p-3.5 space-y-1.5 cursor-pointer transition">' +
-            '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
-              '<span class="text-xs font-black ' + titleColor + '">' + it.title + '</span>' +
-              '<div class="flex items-center gap-1">' +
-                (it.badge ? '<span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-extrabold text-slate-700">' + it.badge + '</span>' : '') +
-                '<span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-black">상세보기</span>' +
-              '</div>' +
-            '</div>' +
-            '<p class="text-[11px] text-emerald-800 leading-snug"><strong class="font-black">✔ 장점:</strong> ' + it.pros + '</p>' +
-            '<p class="text-[11px] text-rose-800 leading-snug"><strong class="font-black">⚠ 단점·리스크:</strong> ' + it.cons + '</p>' +
-            (it.action ? '<div class="rounded-xl bg-blue-50/90 border border-blue-200/80 px-2.5 py-1.5 text-[11px] text-blue-950 leading-snug"><strong class="font-black text-blue-700">🎯 AI 방향 제시:</strong> ' + it.action + '</div>' : '') +
-          '</div>'
-        );
-      }).join('');
-    }
-
-    function buildProactiveActionAdvice(u, scoreInfo, myUnivs, isMySelection) {
-      var tier = classifyUniv(u, scoreInfo);
-      var prob = calcPassProb(u, scoreInfo);
-      var is2y = u.termType === '2년제';
-      var sameGroup4y = !is2y ? myUnivs.filter(function(m) { return m.termType !== '2년제' && m.group === u.group; }) : [];
-
-      if (isMySelection && sameGroup4y.length >= 2) {
-        var others = sameGroup4y.filter(function(m) { return m.id !== u.id; }).map(function(m) { return m.name; }).join(', ');
-        var altGroupSuggestion = u.group === '다군'
-          ? '가군(덕성여대·인천대·성신여대)이나 나군(상명대·동덕여대·가톨릭대)'
-          : (u.group === '가군' ? '나군(상명대·숙명여대·가톨릭대)이나 다군(삼육대·한성대·단국대)' : '가군(덕성여대·서울여대·인천대)이나 다군(삼육대·가천대)');
-        return '현재 포트폴리오에 ' + u.group + ' 대학이 중복(' + others + ') 담겨 있습니다. 정시 4년제는 군별 1곳만 지원 가능하므로 ' + u.group + '에서는 1곳만 확정하고, 나머지는 ' + altGroupSuggestion + '으로 군을 분산하세요.';
-      }
-      if (is2y) {
-        return '전문대학은 4년제 정시 3회(가·나·다군)와 별도로 복수 지원이 가능합니다. 4년제 희망 학과 3장을 그대로 유지하면서, 취업·실무 안전판으로 함께 원서를 접수해 합격 확률을 극대화하세요.';
-      }
-
-      var aff = getSubjectAffinityInfo(u, scoreInfo);
-      var electiveAdvice = '';
-      if (aff.tag === '확통 가산 불리') electiveAdvice = ' 확통 응시자이므로 가산점 감점이 없는 인문·사회계열 모집단위로 돌리거나 한국외대·동국대·성신여대 쪽으로 선회하는 것이 유리합니다.';
-      else if (aff.tag === '영어 감점 주의') electiveAdvice = ' 영어 3등급 이하 감점이 큰 편이므로 영어 비중이 낮은 서강대·국민대·가천대 계열과 병행 배치하세요.';
-      else if (aff.tag === '우수영역 반영 유리') electiveAdvice = ' 과목 간 편차가 큰 현재 성적 구조에 잘 맞으므로 이 대학을 우수 영역 반영 안전판으로 고정하고 타 군에서 한 단계 위 대학을 노리세요.';
-
-      if (!scoreInfo.hasInput) return u.strategy + ' (상단 수능 점수를 입력하면 현재 점수 기준 합격 확률과 군별 상향·안정 조합을 구체적으로 지정해 드립니다.)';
-      if (tier === '안정') return '현재 환산 성적 기준 안정권(예상 ' + prob + '%)입니다. 이 대학을 ' + u.group + ' 확실한 안전판으로 잠가두고, 나머지 군에서는 커트라인이 0.3~0.5등급 높은 상위 대학으로 과감히 상향 지원하세요.' + electiveAdvice;
-      if (tier === '적정') return '적정권(예상 ' + prob + '%)으로 최초합과 초기 추합이 갈리는 구간입니다. ' + u.group + ' 주력 카드로 배치하되, 다른 군에 예상 확률 75% 이상 안정 대학 1곳을 반드시 확보해 두세요.' + electiveAdvice;
-      return '소신·상향권(예상 ' + prob + '%)이라 최초 합격보다 막판 추합을 노려야 합니다. 단독 지원은 위험하므로 나머지 두 군을 모두 적정·안정 대학으로 채운 뒤 도전 카드로만 활용하세요.' + electiveAdvice;
-    }
-
-    function buildDetailedLocalComparison(myUnivs, aiPicks, scoreInfo, baseAvg) {
-      var s = scoreInfo.raw;
-      var overlapNames = aiPicks.filter(function(u) { return portfolioIds.indexOf(u.id) !== -1; }).map(function(u) { return u.name; });
-      var my4y = myUnivs.filter(function(u) { return u.termType !== '2년제'; });
-      var my2y = myUnivs.filter(function(u) { return u.termType === '2년제'; });
-      var myGroups = myUnivs.map(function(u) { return u.group + '(' + u.termType + ')'; });
-      var aiGroups = aiPicks.map(function(u) { return u.group + '(' + u.termType + ')'; });
-
-      var groupCounts = { '가군': 0, '나군': 0, '다군': 0 };
-      my4y.forEach(function(u) { if (groupCounts[u.group] !== undefined) groupCounts[u.group]++; });
-      var dupGroups = Object.keys(groupCounts).filter(function(g) { return groupCounts[g] >= 2; });
-
-      var mySafeOrFit = myUnivs.filter(function(u) { return classifyUniv(u, scoreInfo) !== '소신'; }).length;
-      var aiSafeOrFit = aiPicks.filter(function(u) { return classifyUniv(u, scoreInfo) !== '소신'; }).length;
-
-      var groupDiagnosis = dupGroups.length > 0
-        ? ('⚠ 군 중복 경고: 현재 4년제 선택 중 [' + dupGroups.join(', ') + ']에 2개 이상 몰려 있습니다! 정시는 군별 1곳만 지원 가능하므로 중복 군은 1곳만 남기고 빈 군(가/나/다)으로 분산하세요.')
-        : (my4y.length > 0
-          ? ('✔ 군 분산 양호: 4년제 선택이 겹치는 군 없이 배치되어 있으며' + (my2y.length > 0 ? ', 2년제(' + my2y.length + '곳)는 4년제 3회 제한 외 추가 지원 가능합니다.' : ', 빈 군을 AI 추천 대학으로 채우면 3장 조합이 완성됩니다.'))
-          : '먼저 좌측에서 관심 대학 2~4곳을 [☆ 담기]로 담아주시면 군별 중복 여부와 1:1 장단점·방향 제시가 생성됩니다.');
-
-      var summaryLines = [
-        '1. 선택과목·성적 환산: 국어(' + s.korSubj + '·가중 ' + s.wgtKor.toFixed(1) + ')·수학(' + s.mathSubj + '·가중 ' + s.wgtMath.toFixed(1) + ') 환산 가중 평균 ' + baseAvg.toFixed(2) + '등급 · 환산 표점합 ' + scoreInfo.weightedStdSum.toFixed(1) + ' · 평균 백분위 ' + scoreInfo.avgPct.toFixed(1),
-        '2. 군별·안정성 비교: 학생 선택(' + myUnivs.length + '곳: ' + (myGroups.join(', ') || '미선택') + ', 적정·안정 ' + mySafeOrFit + '곳) vs AI 추천(' + aiPicks.length + '곳: ' + aiGroups.join(', ') + ', 적정·안정 ' + aiSafeOrFit + '곳)',
-        '3. 공통 일치 대학: ' + (overlapNames.length > 0 ? overlapNames.join(', ') : '직접 겹치는 대학 없음 — AI는 가·나·다군 분산과 선택과목 유불리 중심으로 추천'),
-        '4. ' + groupDiagnosis
-      ];
-
-      var searchRaw = (document.getElementById('search-input').value || '').trim();
-      var myCards = myUnivs.map(function(u) {
-        var tier = classifyUniv(u, scoreInfo);
-        var prob = calcPassProb(u, scoreInfo);
-        var deptLabel = getMatchedDeptHighlight(u, searchRaw) || u.depts.split('·')[0];
-        return {
-          univId: u.id, title: u.name + ' · ' + deptLabel,
-          badge: u.group + ' · ' + u.termType + ' · ' + tier + '(' + prob + '%)',
-          pros: u.pros + ' (최근 5개년 평균 경쟁률 ' + (u.rates5yr.reduce(function(a, b) { return a + b; }, 0) / 5).toFixed(1) + ':1)',
-          cons: u.cons, action: buildProactiveActionAdvice(u, scoreInfo, myUnivs, true)
-        };
-      });
-
-      var aiCards = aiPicks.map(function(u) {
-        var tier = classifyUniv(u, scoreInfo);
-        var prob = calcPassProb(u, scoreInfo);
-        var deptLabel = getMatchedDeptHighlight(u, searchRaw) || u.depts.split('·')[0];
-        return {
-          univId: u.id, title: u.name + ' · ' + deptLabel,
-          badge: u.group + ' · ' + u.termType + ' · ' + tier + '(' + prob + '%)',
-          pros: u.pros + ' (' + s.korSubj + '·' + s.mathSubj + ' 환산 반영 예상 합격 가능성 ' + prob + '%)',
-          cons: u.cons, action: buildProactiveActionAdvice(u, scoreInfo, myUnivs, false)
-        };
-      });
-
-      return { summary: summaryLines.join('\n'), myCards: myCards, aiCards: aiCards };
-    }
-
-    async function runAiUniversityComparison() {
-      if (!aiConfig.apiKey) autoLoadApiKey(false);
-      var scoreInfo = computeAverageGrade();
-      var btn = document.getElementById('btn-run-ai-compare');
-      var modeTag = document.getElementById('ai-compare-mode-tag');
-      var aiListBox = document.getElementById('compare-ai-list');
-      var summaryBox = document.getElementById('compare-summary-box');
-
-      renderMySideInCompare(scoreInfo);
-
-      var myUnivs = portfolioIds.map(function(id) { return UNIVS.find(function(x) { return x.id === id; }); }).filter(Boolean);
-      var mySelectedText = myUnivs.map(function(u) { return u.name + ' - ' + u.depts.split('·')[0] + '(' + u.group + ', ' + u.termType + ', ' + classifyUniv(u, scoreInfo) + ')'; });
-      var baseAvg = scoreInfo.hasInput ? scoreInfo.avg : 2.50;
-      var s = scoreInfo.raw;
-
-      var sortedByProb = UNIVS.slice().sort(function(a, b) { return calcPassProb(b, scoreInfo) - calcPassProb(a, scoreInfo); });
-      var aiPicks = sortedByProb.slice(0, 4);
-      var localReport = buildDetailedLocalComparison(myUnivs, aiPicks, scoreInfo, baseAvg);
-
-      function applyReport(aiListStrings, summaryText, myCardsArr, aiCardsArr, badgeLabel) {
-        if (Array.isArray(aiListStrings) && aiListStrings.length > 0) {
-          aiListBox.innerHTML = aiListStrings.map(function(txt, i) {
-            return '<div onclick="openCardDetailModal(\'ai\', ' + i + ')" class="font-bold hover:text-blue-700 cursor-pointer underline decoration-emerald-300">' + (i + 1) + '. ' + txt + '</div>';
-          }).join('');
-        } else {
-          aiListBox.innerHTML = aiPicks.map(function(u, i) {
-            var t = classifyUniv(u, scoreInfo);
-            var prob = calcPassProb(u, scoreInfo);
-            var mainDept = u.depts.split('·')[0];
-            var isOverlap = portfolioIds.indexOf(u.id) !== -1;
-            return '<div onclick="openUnivModal(\'' + u.id + '\', \'' + mainDept.replace(/'/g, '') + '\')" class="font-bold hover:text-blue-700 cursor-pointer underline decoration-emerald-300">' +
-              (i + 1) + '. ' + u.name + ' <span class="text-[10px] text-emerald-700">(' + mainDept + '·' + u.group + '·' + t + ' ' + prob + '%' + (isOverlap ? '·일치' : '') + ')</span></div>';
-          }).join('');
-        }
-        summaryBox.textContent = summaryText || localReport.summary;
-        renderProsConsCards('my-pros-cons-box', myCardsArr && myCardsArr.length > 0 ? myCardsArr : localReport.myCards, 'my');
-        renderProsConsCards('ai-pros-cons-box', aiCardsArr && aiCardsArr.length > 0 ? aiCardsArr : localReport.aiCards, 'ai');
-        if (modeTag && badgeLabel) modeTag.textContent = badgeLabel;
-      }
-
-      applyReport(null, null, null, null, aiConfig.apiKey ? '⏳ AI 적극 방향 분석 중...' : '✅ 비교·방향 제시 완료');
-      if (summaryBox && summaryBox.scrollIntoView) summaryBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      if (!aiConfig.apiKey) return;
-
-      btn.disabled = true;
-      btn.textContent = '⏳ AI 적극 분석 중...';
-      try {
-        var sys = '대한민국 정시 입시 컨설턴트입니다(4년제·2년제 포함). 아래 JSON 형식으로만 답하세요. 수동적 문장 대신 구체적 군 배치, 대체 대학, 상향/안정 조합 지침(action)을 제시하세요.\n' +
-          '{"aiUniversities":["대학명1 - 학과명 (가군·적정)","대학명2 - 학과명 (나군·안정)","대학명3 - 학과명 (다군·안정)","대학명4 - 학과명 (2년제·안정)"],' +
-          '"comparison":"군 중복 진단, 성적·선택과목 유불리, 3군 최적 조합 전략을 4줄 불릿으로 요약",' +
-          '"myProsCons":[{"title":"대학명 · 학과","badge":"가군·적정","pros":"장점","cons":"리스크","action":"AI 적극 방향 제시"}],' +
-          '"aiProsCons":[{"title":"대학명 · 학과","badge":"나군·안정","pros":"장점","cons":"리스크","action":"AI 적극 방향 제시"}]}';
-        var usr = '성적: 국어(' + s.korSubj + ') ' + s.kor.toFixed(1) + '등급, 수학(' + s.mathSubj + ') ' + s.math.toFixed(1) + '등급, 영어 ' + s.eng.toFixed(1) + '등급, ' + s.satamName + ' ' + s.satam.toFixed(1) + '등급, ' + s.gwamName + ' ' + s.gwam.toFixed(1) + '등급 / 환산평균 ' + baseAvg.toFixed(2) + '\n학생 선택: ' + (mySelectedText.length > 0 ? mySelectedText.join(', ') : '없음');
-        var aiRes = await callGenerativeAI(sys, usr, true);
-        var cleaned = aiRes.text.replace(/```json/gi, '').replace(/```/g, '').trim();
-        var jsonMatch = cleaned.match(/\{[\s\S]*\}/);
-        var parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
-        applyReport(Array.isArray(parsed.aiUniversities) ? parsed.aiUniversities : null, parsed.comparison || null, Array.isArray(parsed.myProsCons) ? parsed.myProsCons : null, Array.isArray(parsed.aiProsCons) ? parsed.aiProsCons : null, '🟢 AI 적극 전략 완료');
-      } catch (err) {
-        if (modeTag) modeTag.textContent = '✅ 맞춤 전략 분석 완료';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '🤖 상세 비교·장단점 생성';
-      }
-    }
-
-    var CONVERTER_PROFILES = {
-      kor_unmae: { label: '국어 · 언어와 매체 (언매)', maxRaw: 100, minStd: 54, maxStd: 144, slope: 0.90, targetPanel: 'kor', elective: '언매', defaultWgt: 1.1 },
-      kor_hwajak: { label: '국어 · 화법과 작문 (화작)', maxRaw: 100, minStd: 53, maxStd: 140, slope: 0.87, targetPanel: 'kor', elective: '화작', defaultWgt: 1.0 },
-      math_mijeok: { label: '수학 · 미적분 (미적)', maxRaw: 100, minStd: 56, maxStd: 146, slope: 0.90, targetPanel: 'math', elective: '미적', defaultWgt: 1.2 },
-      math_giha: { label: '수학 · 기하', maxRaw: 100, minStd: 55, maxStd: 144, slope: 0.89, targetPanel: 'math', elective: '기하', defaultWgt: 1.1 },
-      math_hwaktong: { label: '수학 · 확률과 통계 (확통)', maxRaw: 100, minStd: 53, maxStd: 140, slope: 0.87, targetPanel: 'math', elective: '확통', defaultWgt: 1.0 },
-      satam: { label: '사회탐구 (1과목)', maxRaw: 50, minStd: 24, maxStd: 69, slope: 0.90, targetPanel: 'satam', elective: null, defaultWgt: 1.0 },
-      gwam: { label: '과학탐구 (1과목)', maxRaw: 50, minStd: 24, maxStd: 71, slope: 0.94, targetPanel: 'gwam', elective: null, defaultWgt: 1.0 }
-    };
-
-    function estimatePctAndGradeFromRaw(rawVal, maxRaw) {
-      var ratio = Math.max(0, Math.min(1, rawVal / maxRaw));
-      var estPct = 0;
-      if (ratio >= 0.96) estPct = Math.round(97 + (ratio - 0.96) * 75);
-      else if (ratio >= 0.88) estPct = Math.round(89 + (ratio - 0.88) * 100);
-      else if (ratio >= 0.76) estPct = Math.round(77 + (ratio - 0.76) * 100);
-      else if (ratio >= 0.60) estPct = Math.round(60 + (ratio - 0.60) * 106);
-      else if (ratio >= 0.40) estPct = Math.round(35 + (ratio - 0.40) * 125);
-      else estPct = Math.round(ratio * 87.5);
-      estPct = Math.max(1, Math.min(99, estPct));
-
-      var estGrade = 9;
-      if (estPct >= 96) estGrade = 1;
-      else if (estPct >= 89) estGrade = 2;
-      else if (estPct >= 77) estGrade = 3;
-      else if (estPct >= 60) estGrade = 4;
-      else if (estPct >= 40) estGrade = 5;
-      else if (estPct >= 23) estGrade = 6;
-      else if (estPct >= 11) estGrade = 7;
-      else if (estPct >= 4) estGrade = 8;
-      return { pct: estPct, grade: estGrade };
-    }
-
-    function updateConverterSummary(rawVal, stdVal, prof) {
-      var stats = estimatePctAndGradeFromRaw(rawVal, prof.maxRaw);
-      var gradePill = document.getElementById('conv-grade-pill');
-      var mainLine = document.getElementById('conv-result-main');
-      if (gradePill) gradePill.textContent = '예상 ' + stats.grade + '등급';
-      if (mainLine) mainLine.textContent = prof.label + ': 원점수 ' + rawVal + '점 ↔ 표준점수 ' + stdVal + '점 (예상 백분위 ~' + stats.pct + ')';
-      return stats;
-    }
-
-    function onConverterSubjectChange() {
-      var prof = CONVERTER_PROFILES[document.getElementById('conv-subject-select').value] || CONVERTER_PROFILES.kor_unmae;
-      var rawInp = document.getElementById('conv-raw-input');
-      var stdInp = document.getElementById('conv-std-input');
-      document.getElementById('conv-max-badge').textContent = prof.maxRaw + '점 만점 기준';
-      document.getElementById('conv-raw-range').textContent = '0~' + prof.maxRaw;
-      document.getElementById('conv-std-range').textContent = prof.minStd + '~' + prof.maxStd;
-      rawInp.max = prof.maxRaw;
-
-      var curRaw = parseFloat(rawInp.value);
-      if (isNaN(curRaw)) curRaw = prof.maxRaw === 50 ? 44 : 88;
-      if (curRaw > prof.maxRaw) curRaw = Math.round(prof.maxRaw * 0.88);
-      if (curRaw < 0) curRaw = 0;
-      rawInp.value = curRaw;
-
-      var calcStd = Math.round(prof.minStd + curRaw * prof.slope);
-      stdInp.value = calcStd;
-      updateConverterSummary(curRaw, calcStd, prof);
-    }
-
-    function convertRawToStd() {
-      var prof = CONVERTER_PROFILES[document.getElementById('conv-subject-select').value] || CONVERTER_PROFILES.kor_unmae;
-      var rawVal = parseFloat(document.getElementById('conv-raw-input').value);
-      if (isNaN(rawVal)) return;
-      rawVal = Math.max(0, Math.min(prof.maxRaw, rawVal));
-      var calcStd = Math.round(prof.minStd + rawVal * prof.slope);
-      document.getElementById('conv-std-input').value = calcStd;
-      updateConverterSummary(rawVal, calcStd, prof);
-    }
-
-    function convertStdToRaw() {
-      var prof = CONVERTER_PROFILES[document.getElementById('conv-subject-select').value] || CONVERTER_PROFILES.kor_unmae;
-      var stdVal = parseFloat(document.getElementById('conv-std-input').value);
-      if (isNaN(stdVal)) return;
-      var calcRaw = Math.max(0, Math.min(prof.maxRaw, Math.round((stdVal - prof.minStd) / prof.slope)));
-      document.getElementById('conv-raw-input').value = calcRaw;
-      updateConverterSummary(calcRaw, stdVal, prof);
-    }
-
-    function applyConvertedToTopPanel() {
-      var prof = CONVERTER_PROFILES[document.getElementById('conv-subject-select').value] || CONVERTER_PROFILES.kor_unmae;
-      var rawVal = parseFloat(document.getElementById('conv-raw-input').value) || 0;
-      var stdVal = parseFloat(document.getElementById('conv-std-input').value) || 0;
-      var stats = estimatePctAndGradeFromRaw(rawVal, prof.maxRaw);
-
-      if (prof.targetPanel === 'kor') {
-        document.getElementById('sel-kor').value = prof.elective;
-        document.getElementById('inp-kor').value = stats.grade.toFixed(1);
-        document.getElementById('std-kor').value = stdVal;
-        document.getElementById('pct-kor').value = stats.pct;
-        document.getElementById('wgt-kor').value = prof.defaultWgt.toFixed(1);
-      } else if (prof.targetPanel === 'math') {
-        document.getElementById('sel-math').value = prof.elective;
-        document.getElementById('inp-math').value = stats.grade.toFixed(1);
-        document.getElementById('std-math').value = stdVal;
-        document.getElementById('pct-math').value = stats.pct;
-        document.getElementById('wgt-math').value = prof.defaultWgt.toFixed(1);
-      } else if (prof.targetPanel === 'satam') {
-        document.getElementById('inp-satam').value = stats.grade.toFixed(1);
-        document.getElementById('std-satam').value = stdVal;
-        document.getElementById('pct-satam').value = stats.pct;
-      } else if (prof.targetPanel === 'gwam') {
-        document.getElementById('inp-gwam').value = stats.grade.toFixed(1);
-        document.getElementById('std-gwam').value = stdVal;
-        document.getElementById('pct-gwam').value = stats.pct;
-      }
-      onScoreChange();
-      var topSec = document.getElementById('suneung-avg-pill');
-      if (topSec && topSec.scrollIntoView) topSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function openUnivModal(id, rawQ, extraCardInfo) {
-      var u = UNIVS.find(function(x) { return x.id === id; });
-      if (!u) return;
-      var scoreInfo = computeAverageGrade();
-      var tier = classifyUniv(u, scoreInfo);
-      var prob = calcPassProb(u, scoreInfo);
-      var aff = getSubjectAffinityInfo(u, scoreInfo);
-      activeModalUnivId = id;
-
-      var myUnivs = portfolioIds.map(function(pid) { return UNIVS.find(function(x) { return x.id === pid; }); }).filter(Boolean);
-      var regionText = u.region === '지방거점' ? '지방' : u.region;
-      document.getElementById('modal-group-tag').textContent = u.group + ' · ' + regionText + ' · ' + u.termType;
-      document.getElementById('modal-fit-badge').textContent = scoreInfo.hasInput ? ('판정: ' + tier) : '점수 미입력(기본)';
-      document.getElementById('modal-prob-badge').textContent = scoreInfo.hasInput
-        ? ('예상 합격 가능성 ' + prob + '%' + (aff.tag ? ' (' + aff.tag + ')' : '')) : '기준 백분위 ~' + u.cutPct;
-      document.getElementById('modal-univ-name').textContent = u.name;
-
-      var matchedDept = getMatchedDeptHighlight(u, rawQ || (document.getElementById('search-input').value || '').trim());
-      var fullMajorsText = u.allMajors || u.depts;
-      document.getElementById('modal-univ-depts').textContent = matchedDept
-        ? ('선택·일치 학과: ' + matchedDept + ' (전체 개설 모집단위: ' + fullMajorsText + ')')
-        : ('주요 모집단위(학과): ' + fullMajorsText);
-
-      document.getElementById('modal-univ-info').textContent = '~' + u.cut.toFixed(1) + '등급 · 백분위 ~' + u.cutPct;
-      document.getElementById('modal-univ-quota').textContent = u.quotaLabel;
-      document.getElementById('modal-univ-bonus').textContent = u.bonus;
-
-      var rates = u.rates5yr, quotas = u.quotas5yr;
-      var avgRate = (rates.reduce(function(a, b) { return a + b; }, 0) / rates.length).toFixed(1);
-      var minRate = Math.min.apply(null, rates).toFixed(1);
-      var maxRate = Math.max.apply(null, rates).toFixed(1);
-      var diffFromAvg = (rates[4] - parseFloat(avgRate)).toFixed(1);
-
-      document.getElementById('modal-univ-avg5').textContent = avgRate + ':1 (최저 ' + minRate + ' · 최고 ' + maxRate + ')';
-      document.getElementById('modal-trend-tag').textContent = diffFromAvg > 0.2
-        ? '최근 경쟁률 5년 평균 대비 높음(+' + diffFromAvg + ')'
-        : (diffFromAvg < -0.2 ? '최근 경쟁률 5년 평균 대비 낮음(' + diffFromAvg + ')' : '5년 평균과 비슷한 안정 흐름');
-
-      document.getElementById('modal-5yr-tbody').innerHTML =
-        '<tr><td class="py-2 px-2 bg-slate-50 font-extrabold text-slate-600">경쟁률</td>' +
-        rates.map(function(r, idx) { return '<td class="py-2 px-2 ' + (idx === 4 ? 'bg-blue-50/70 font-black text-blue-700' : '') + '">' + r.toFixed(1) + ':1</td>'; }).join('') +
-        '</tr><tr><td class="py-2 px-2 bg-slate-50 font-extrabold text-slate-600">모집인원</td>' +
-        quotas.map(function(qVal, idx) { return '<td class="py-2 px-2 text-slate-600 ' + (idx === 4 ? 'bg-blue-50/70 font-extrabold text-blue-900' : '') + '">' + qVal + '명</td>'; }).join('') + '</tr>';
-
-      var gradeCompareLine = scoreInfo.hasInput
-        ? ('• <strong>선택과목·점수 진단:</strong> 국어(' + scoreInfo.raw.korSubj + '·가중 ' + scoreInfo.raw.wgtKor.toFixed(1) + ')·수학(' + scoreInfo.raw.mathSubj + '·가중 ' + scoreInfo.raw.wgtMath.toFixed(1) + ') 환산 가중 평균 ' + scoreInfo.avg.toFixed(2) + '등급 · 평균 백분위 ' + scoreInfo.avgPct.toFixed(1) + ' · 환산 표점합 ' + scoreInfo.weightedStdSum.toFixed(1) + ' 기준 예상 합격 가능성은 <strong>' + prob + '% (' + tier + ')</strong>입니다.' + (aff.tag ? ' [선택과목 유불리 반영: ' + aff.tag + ']' : ''))
-        : ('• <strong>점수·백분위 진단:</strong> 상단 선택과목 및 성적을 입력하면 대학·학과별 예상 합격 가능성(%)이 실시간 계산됩니다.');
-
-      var prosText = (extraCardInfo && extraCardInfo.pros) ? extraCardInfo.pros : u.pros;
-      var consText = (extraCardInfo && extraCardInfo.cons) ? extraCardInfo.cons : u.cons;
-      var actionText = (extraCardInfo && extraCardInfo.action) ? extraCardInfo.action : buildProactiveActionAdvice(u, scoreInfo, myUnivs, portfolioIds.indexOf(u.id) !== -1);
-
-      document.getElementById('modal-detail-analysis').innerHTML =
-        '<p class="text-amber-300">• <strong>🎯 AI 적극 방향 제시:</strong> ' + actionText + '</p>' +
-        '<p>• <strong>✔ 핵심 장점:</strong> ' + prosText + '</p>' +
-        '<p>• <strong>⚠ 단점·리스크:</strong> ' + consText + '</p>' +
-        '<p>• <strong>주요 개설 학과:</strong> ' + fullMajorsText + '</p>' +
-        '<p>• <strong>5개년 경쟁률 요약:</strong> 2022~2026학년도 5개년 평균 <strong>' + avgRate + ':1</strong> (최저 ' + minRate + ':1 ~ 최고 ' + maxRate + ':1)</p>' +
-        gradeCompareLine;
-
-      document.getElementById('univ-detail-modal').classList.remove('hidden');
-    }
-
-    function confirmAddFromModal() {
-      if (activeModalUnivId && portfolioIds.indexOf(activeModalUnivId) === -1) {
-        if (portfolioIds.length >= 6) { alert('지원 포트폴리오는 최대 6개 대학까지 담을 수 있습니다.'); return; }
-        portfolioIds.push(activeModalUnivId);
-        renderAll();
-      }
-      closeUnivModal();
-    }
-
-    function cancelRemoveFromModal() {
-      if (activeModalUnivId) {
-        var idx = portfolioIds.indexOf(activeModalUnivId);
-        if (idx !== -1) { portfolioIds.splice(idx, 1); renderAll(); }
-      }
-      closeUnivModal();
-    }
-
-    function closeUnivModal() {
-      activeModalUnivId = null;
-      document.getElementById('univ-detail-modal').classList.add('hidden');
-    }
-
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') { closeUnivModal(); closeApiKeyModal(); }
-    });
-
-    syncAiStatusBadge();
-    onConverterSubjectChange();
-    renderAll();
-  </script>
-</body>
-</html>
+      card.className = 'rounded-2xl bg-white border ' + ringCls + ' p-4 shadow-xs transition cursor-
