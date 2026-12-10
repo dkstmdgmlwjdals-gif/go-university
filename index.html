@@ -1385,6 +1385,7 @@
       var tier = prob >= 75 ? '안정' : (prob >= 52 ? '적정' : '소신');
       var isPass = prob >= 52;
       var passLabel = isPass ? '합격예측' : '불합격예측';
+      var combinedLabel = tier + '·' + passLabel;
 
       return {
         convertedScore: finalScore,
@@ -1394,6 +1395,7 @@
         prob: prob,
         tier: tier,
         passLabel: passLabel,
+        combinedLabel: combinedLabel,
         isPass: isPass,
         tag: tag,
         usedTop3: usedTop3
@@ -1642,7 +1644,6 @@
       var added = portfolioIds.indexOf(u.id) !== -1;
       var tierCls = !scoreInfo.hasInput ? 'bg-indigo-50 text-indigo-800'
         : (p.tier === '안정' ? 'bg-emerald-100 text-emerald-900' : (p.tier === '적정' ? 'bg-blue-100 text-blue-900' : 'bg-rose-100 text-rose-800'));
-      var passBadgeCls = p.isPass ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white';
       var card = document.createElement('div');
       card.onclick = function() { openUnivModal(u.id); };
       card.className = 'rounded-2xl bg-white border border-slate-200 hover:border-blue-400 p-4 shadow-xs transition cursor-pointer flex flex-col justify-between space-y-2.5';
@@ -1654,13 +1655,12 @@
               '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-50 text-indigo-700">' + u.group + '</span>' +
             '</div>' +
             '<div class="flex items-center gap-1">' +
-              '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ' + tierCls + '">' + (scoreInfo.hasInput ? (p.tier + ' · ' + p.prob + '%') : ('컷 ' + u.cutPct.toFixed(1) + '%')) + '</span>' +
+              '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ' + tierCls + '">' + (scoreInfo.hasInput ? (p.combinedLabel + ' ' + p.prob + '%') : ('컷 ' + u.cutPct.toFixed(1) + '%')) + '</span>' +
               '<button type="button" onclick="event.stopPropagation(); togglePortfolio(\'' + u.id + '\')" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ' + (added ? 'bg-amber-400 text-slate-950' : 'bg-slate-50 text-slate-600 hover:bg-slate-100') + '">' + (added ? '★ 담김' : '☆ 담기') + '</button>' +
             '</div>' +
           '</div>' +
           '<div class="flex flex-wrap items-center gap-1">' +
             '<h3 class="text-sm font-black text-slate-900">' + u.name + '</h3>' +
-            (scoreInfo.hasInput ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-black ' + passBadgeCls + '">' + p.passLabel + '</span>' : '') +
             (scoreInfo.hasInput && p.tag ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-emerald-100 text-emerald-900">✨ ' + p.tag + '</span>' : '') +
           '</div>' +
           '<p class="text-[11px] font-bold text-slate-700 line-clamp-1">' + u.deptName + ' · <span class="text-slate-500">국' + u.wKor + '/수' + u.wMath + '/영' + u.wEng + '/탐' + u.wTam + '</span></p>' +
@@ -1669,7 +1669,7 @@
             '<span class="' + (p.diff >= 0 ? 'text-emerald-700' : 'text-rose-700') + '">' + (scoreInfo.hasInput ? ('환산 ' + p.convertedScore.toFixed(1) + '% (' + (p.diff >= 0 ? '+' : '') + p.diff.toFixed(1) + ')') : ('충원 ' + u.addPassPct + '%')) + '</span>' +
           '</div>' +
           (scoreInfo.hasInput && p.diff < -12.0
-            ? '<p class="text-[10px] font-extrabold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1 leading-snug">⚠️ 70% 컷 대비 ' + Math.abs(p.diff).toFixed(1) + '%p 낮음 · 불합격예측(초상향)</p>'
+            ? '<p class="text-[10px] font-extrabold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1 leading-snug">⚠️ 70% 컷 대비 ' + Math.abs(p.diff).toFixed(1) + '%p 낮음 · 소신·불합격예측(초상향)</p>'
             : '') +
         '</div>' +
         '<p class="text-[11px] font-bold text-blue-600">경쟁률 ' + u.rates5yr[4].toFixed(1) + ':1 · 충원 ' + u.addPassPct + '% → 상세</p>';
@@ -1702,7 +1702,7 @@
         if (!u) return '';
         var p = calcUnivPrecision(u, scoreInfo);
         return '<div onclick="openUnivModal(\'' + id + '\')" class="flex items-center justify-between rounded-xl bg-slate-800/90 hover:bg-slate-800 px-3 py-2 text-xs cursor-pointer transition">' +
-          '<div class="min-w-0 pr-2"><span class="text-amber-400 font-black mr-1.5">' + (idx + 1) + '.</span><span class="font-bold text-white">' + u.name + '</span> <span class="text-slate-300 text-[11px]">' + u.deptName + ' (' + u.group + ' · ' + (scoreInfo.hasInput ? (p.passLabel + ' ' + p.prob + '%') : (u.cutPct + '%')) + ')</span></div>' +
+          '<div class="min-w-0 pr-2"><span class="text-amber-400 font-black mr-1.5">' + (idx + 1) + '.</span><span class="font-bold text-white">' + u.name + '</span> <span class="text-slate-300 text-[11px]">' + u.deptName + ' (' + u.group + ' · ' + (scoreInfo.hasInput ? (p.combinedLabel + ' ' + p.prob + '%') : (u.cutPct + '%')) + ')</span></div>' +
           '<button type="button" onclick="event.stopPropagation(); togglePortfolio(\'' + id + '\')" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold cursor-pointer shrink-0">삭제</button>' +
         '</div>';
       }).join('');
@@ -1758,7 +1758,7 @@
         var u = UNIVS.find(function(x) { return x.id === id; });
         if (!u) return;
         var p = calcUnivPrecision(u, scoreInfo);
-        lines.push((i + 1) + '. [' + u.group + '] ' + u.name + ' ' + u.deptName + ' (환산 ' + p.convertedScore.toFixed(1) + '% / 컷 ' + u.cutPct.toFixed(1) + '% · ' + p.tier + ' · ' + p.passLabel + ' ' + p.prob + '%)');
+        lines.push((i + 1) + '. [' + u.group + '] ' + u.name + ' ' + u.deptName + ' (환산 ' + p.convertedScore.toFixed(1) + '% / 컷 ' + u.cutPct.toFixed(1) + '% · ' + p.combinedLabel + ' ' + p.prob + '%)');
       });
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(lines.join('\n')).then(function() { alert('포트폴리오가 복사되었습니다.'); });
@@ -1793,11 +1793,11 @@
         var u = UNIVS.find(function(x) { return x.id === id; });
         if (!u) return;
         var p = calcUnivPrecision(u, scoreInfo);
-        var verdict = '', cls = '';
-        if (p.prob >= 75) { passCount++; verdict = '합격예측(유력)'; cls = 'bg-emerald-100 text-emerald-800'; }
-        else if (p.prob >= 52) { passCount++; verdict = '합격예측(가능)'; cls = 'bg-blue-100 text-blue-800'; }
-        else if (p.prob >= 35) { verdict = '불합격예측(소신)'; cls = 'bg-amber-100 text-amber-900'; }
-        else { verdict = '불합격예측(주의)'; cls = 'bg-rose-100 text-rose-800'; }
+        var verdict = p.combinedLabel, cls = '';
+        if (p.prob >= 75) { passCount++; cls = 'bg-emerald-100 text-emerald-800'; }
+        else if (p.prob >= 52) { passCount++; cls = 'bg-blue-100 text-blue-800'; }
+        else if (p.prob >= 35) { cls = 'bg-amber-100 text-amber-900'; }
+        else { cls = 'bg-rose-100 text-rose-800'; }
 
         var item = document.createElement('div');
         item.onclick = function() { openUnivModal(id); };
@@ -1823,7 +1823,7 @@
         if (!u) return '';
         var p = calcUnivPrecision(u, scoreInfo);
         return '<div onclick="openUnivModal(\'' + id + '\')" class="font-bold text-slate-800 hover:text-blue-700 cursor-pointer underline decoration-slate-300">' +
-          (i + 1) + '. ' + u.name + ' (' + u.group + '·' + p.passLabel + ' ' + p.prob + '%)</div>';
+          (i + 1) + '. ' + u.name + ' (' + u.group + '·' + p.combinedLabel + ' ' + p.prob + '%)</div>';
       }).join('');
     }
 
@@ -1915,22 +1915,56 @@
         ? realisticPool
         : (semiRealisticPool.length > 0 ? semiRealisticPool : scoredAll);
 
+      var preferredTrack = scoreInfo.tamType === '과탐' ? '자연' : (scoreInfo.tamType === '사탐' ? '인문' : '');
       candidatePool.sort(function(a, b) {
         var aSweet = (a.p.prob >= 52 && a.p.prob <= 92) ? 1 : 0;
         var bSweet = (b.p.prob >= 52 && b.p.prob <= 92) ? 1 : 0;
         if (aSweet !== bSweet) return bSweet - aSweet;
+        if (preferredTrack) {
+          var aTrk = (a.u.track === preferredTrack || a.u.track === '통합') ? 1 : 0;
+          var bTrk = (b.u.track === preferredTrack || b.u.track === '통합') ? 1 : 0;
+          if (aTrk !== bTrk) return bTrk - aTrk;
+        }
         var aGap = Math.abs(a.p.diff);
         var bGap = Math.abs(b.p.diff);
         if (Math.abs(aGap - bGap) > 0.3) return aGap - bGap;
         return b.p.prob - a.p.prob;
       });
+
+      function normalizeBaseUnivName(name) {
+        return String(name || '').replace(/\(.*?\)/g, '').trim();
+      }
+
       var aiPicks = [];
+      var usedBaseUnivs = {};
+
       ['가군', '나군', '다군'].forEach(function(grp) {
-        var hit = candidatePool.find(function(x) { return x.u.termType === '4년제' && x.u.group === grp && aiPicks.indexOf(x.u) === -1; });
-        if (hit) aiPicks.push(hit.u);
+        var hit = candidatePool.find(function(x) {
+          var baseN = normalizeBaseUnivName(x.u.name);
+          return x.u.termType === '4년제' && x.u.group === grp && !usedBaseUnivs[baseN];
+        });
+        if (hit) {
+          aiPicks.push(hit.u);
+          usedBaseUnivs[normalizeBaseUnivName(hit.u.name)] = true;
+        }
       });
+
       for (var k = 0; k < candidatePool.length && aiPicks.length < 4; k++) {
-        if (aiPicks.indexOf(candidatePool[k].u) === -1) aiPicks.push(candidatePool[k].u);
+        var candU = candidatePool[k].u;
+        var baseName = normalizeBaseUnivName(candU.name);
+        if (candU.termType === '4년제' && !usedBaseUnivs[baseName]) {
+          aiPicks.push(candU);
+          usedBaseUnivs[baseName] = true;
+        }
+      }
+
+      for (var m = 0; m < candidatePool.length && aiPicks.length < 4; m++) {
+        var candAny = candidatePool[m].u;
+        var baseAny = normalizeBaseUnivName(candAny.name);
+        if (!usedBaseUnivs[baseAny]) {
+          aiPicks.push(candAny);
+          usedBaseUnivs[baseAny] = true;
+        }
       }
 
       function toCard(u) {
@@ -1938,7 +1972,7 @@
         return {
           univId: u.id,
           title: u.name + ' · ' + u.deptName,
-          badge: u.group + ' · ' + p.passLabel + '(' + p.prob + '%)',
+          badge: u.group + ' · ' + p.combinedLabel + '(' + p.prob + '%)',
           pros: u.pros,
           cons: u.cons,
           action: u.strategy
@@ -1950,13 +1984,13 @@
 
       aiListBox.innerHTML = aiPicks.map(function(u, i) {
         var p = calcUnivPrecision(u, scoreInfo);
-        return '<div onclick="openUnivModal(\'' + u.id + '\')" class="font-bold hover:text-blue-700 cursor-pointer underline decoration-emerald-300">' + (i + 1) + '. ' + u.name + ' ' + u.deptName + ' (' + u.group + '·' + p.passLabel + ' ' + p.prob + '%)</div>';
+        return '<div onclick="openUnivModal(\'' + u.id + '\')" class="font-bold hover:text-blue-700 cursor-pointer underline decoration-emerald-300">' + (i + 1) + '. ' + u.name + ' ' + u.deptName + ' (' + u.group + '·' + p.combinedLabel + ' ' + p.prob + '%)</div>';
       }).join('');
 
       var lessonSummary = distilledAiLessons.slice(0, 2).map(function(l, idx) { return '• 교정규칙 ' + (idx + 1) + ': ' + l; }).join('\n');
       summaryBox.textContent =
         '1. 정밀 환산 기준: 평균 백분위 ' + scoreInfo.avgPct.toFixed(1) + '% (환산 ' + scoreInfo.avg.toFixed(2) + '등급 · 보정 v' + (trainerParams.version || 1) + ')\n' +
-        '2. 학생 선택(' + myUnivs.length + '곳) vs AI 군별 균형 추천(' + aiPicks.length + '곳: 가·나·다군 합격예측 조합)\n' +
+        '2. 학생 선택(' + myUnivs.length + '곳) vs AI 군별 균형 추천(' + aiPicks.length + '곳: 서로 다른 대학 가·나·다군 조합)\n' +
         lessonSummary;
 
       renderProsConsCards('my-pros-cons-box', myCards, 'my');
@@ -1993,8 +2027,8 @@
 
       document.getElementById('modal-term-tag').textContent = u.termType;
       document.getElementById('modal-group-tag').textContent = u.group + ' · ' + u.region;
-      document.getElementById('modal-fit-badge').textContent = scoreInfo.hasInput ? ('판정: ' + p.tier + ' · ' + p.passLabel) : '점수 미입력';
-      document.getElementById('modal-prob-badge').textContent = scoreInfo.hasInput ? (p.passLabel + ' · 예상 확률 ' + p.prob + '%') : ('70% 컷 ' + u.cutPct.toFixed(1) + '%');
+      document.getElementById('modal-fit-badge').textContent = scoreInfo.hasInput ? ('판정: ' + p.combinedLabel) : '점수 미입력';
+      document.getElementById('modal-prob-badge').textContent = scoreInfo.hasInput ? (p.combinedLabel + ' · 예상 확률 ' + p.prob + '%') : ('70% 컷 ' + u.cutPct.toFixed(1) + '%');
       document.getElementById('modal-univ-name').textContent = u.name;
       document.getElementById('modal-univ-major').textContent = u.deptName + ' (' + u.track + ')';
 
@@ -2059,7 +2093,7 @@
           return b.u.cutPct - a.u.cutPct;
         });
         var top3 = ranked.slice(0, 3).map(function(it, i) {
-          return '<div class="py-0.5"><span class="font-black">' + (i + 1) + '. ' + it.u.name + '</span> ' + it.u.deptName + ' <span class="text-blue-700 font-bold">(' + it.p.passLabel + ' ' + it.p.prob + '%)</span></div>';
+          return '<div class="py-0.5"><span class="font-black">' + (i + 1) + '. ' + it.u.name + '</span> ' + it.u.deptName + ' <span class="text-blue-700 font-bold">(' + it.p.combinedLabel + ' ' + it.p.prob + '%)</span></div>';
         }).join('');
         return '<tr class="hover:bg-slate-50">' +
           '<td class="py-2 px-3 font-black">' + st.label + '</td>' +
