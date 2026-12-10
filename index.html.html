@@ -19,18 +19,17 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 min-h-16 flex flex-wrap items-center justify-between gap-3">
-      <a href="./" onclick="window.location.reload(); return false;" title="정시 대학 추천기 새로고침" class="flex items-center gap-3 min-w-0 flex-1 group cursor-pointer no-underline">
+   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-2.5">
+      <a href="./" onclick="window.location.reload(); return false;" title="정시 대학 추천기 새로고침" class="flex items-center gap-3 min-w-0 group cursor-pointer no-underline w-fit">
         <div class="w-9 h-9 shrink-0 rounded-xl bg-blue-600 group-hover:bg-blue-700 text-white font-black text-sm flex items-center justify-center shadow-sm transition">
           정시
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base lg:text-lg font-extrabold text-slate-900 group-hover:text-blue-700 tracking-tight leading-snug transition">정시(수능 선택과목·등급·표준점수·백분위·가중치) 대학 추천기</h1>
+          <h1 class="text-sm sm:text-base lg:text-lg font-extrabold text-slate-900 group-hover:text-blue-700 tracking-tight leading-snug whitespace-nowrap transition">정시(수능 선택과목·등급·표준점수·백분위·가중치) 대학 추천기</h1>
           <p class="text-[11px] text-slate-500 leading-snug">대학별 국·수·영·탐 반영비율·영어 감점표·가산점 정밀 환산 · 24시간 자가학습 보정 · AI 유불리 분석</p>
         </div>
       </a>
-
       <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 shrink-0">
         <button type="button" onclick="triggerCsvUpload()" class="px-2.5 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-950 text-xs font-extrabold transition cursor-pointer whitespace-nowrap">
           📂 CSV DB 올리기
@@ -56,6 +55,68 @@
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        <!-- ==================== 탐구 변환표준점수 계산기 ==================== -->
+    <section id="tam-conv-section" class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-black">탐구 변표 계산기</span>
+          <h2 class="text-sm sm:text-base font-black text-slate-900">대학별 탐구 변환표준점수 변환</h2>
+        </div>
+        <span class="text-[11px] font-medium text-slate-500">희망 대학명과 탐구 백분위를 입력하면 변환표준점수가 계산됩니다</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-end">
+        <div>
+          <label for="tam-univ-input" class="block text-[11px] font-extrabold text-slate-700 mb-1">희망 대학명</label>
+          <input id="tam-univ-input" list="tam-univ-datalist" type="text" placeholder="예: 서울여대, 덕성여대, 연세대"
+            oninput="calcTamConv()"
+            class="w-full rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white px-3 py-2 text-xs font-bold text-slate-900 outline-none" />
+          <datalist id="tam-univ-datalist">
+            <option value="서울여자대학교"></option>
+            <option value="덕성여자대학교"></option>
+            <option value="숭의여자대학교"></option>
+            <option value="연세대학교"></option>
+            <option value="고려대학교"></option>
+            <option value="성균관대학교"></option>
+          </datalist>
+        </div>
+
+        <div>
+          <label for="tam-track-select" class="block text-[11px] font-extrabold text-slate-700 mb-1">계열</label>
+          <select id="tam-track-select" onchange="calcTamConv()"
+            class="w-full rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white px-3 py-2 text-xs font-bold text-slate-900 outline-none">
+            <option value="자연">자연계열 (과탐)</option>
+            <option value="인문">인문계열 (사탐)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="tam-pct1-input" class="block text-[11px] font-extrabold text-slate-700 mb-1">탐구1 백분위</label>
+          <input id="tam-pct1-input" type="number" min="0" max="100" step="1" value="92"
+            oninput="calcTamConv()"
+            class="w-full rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white px-3 py-2 text-xs font-black text-slate-900 text-center tabular-nums outline-none" />
+        </div>
+
+        <div>
+          <label for="tam-pct2-input" class="block text-[11px] font-extrabold text-slate-700 mb-1">탐구2 백분위</label>
+          <input id="tam-pct2-input" type="number" min="0" max="100" step="1" value="89"
+            oninput="calcTamConv()"
+            class="w-full rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white px-3 py-2 text-xs font-black text-slate-900 text-center tabular-nums outline-none" />
+        </div>
+
+        <div>
+          <button type="button" onclick="calcTamConv()"
+            class="w-full py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black transition cursor-pointer">
+            변환하기
+          </button>
+        </div>
+      </div>
+
+      <div id="tam-conv-result" class="rounded-2xl bg-indigo-50/60 border border-indigo-100 px-3.5 py-2.5 text-xs font-bold text-slate-700">
+        대학명을 입력하거나 선택하면 탐구1·탐구2 변환표준점수와 합산 점수가 바로 나옵니다.
+      </div>
+    </section>
+
     <!-- ==================== 1. 수능 성적 입력 ==================== -->
     <section class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4 no-print">
       <div class="flex flex-wrap items-center justify-between gap-2.5">
@@ -1901,5 +1962,75 @@
     renderAll();
     syncTrainingBundle();
   </script>
+  <script>
+  // 대학별 탐구 변환표준점수 기준표(예시/기초 테이블 — 실제 모집요강 확정치로 값만 교체해 쓰시면 됩니다)
+  const TAM_CONV_TABLE = {
+    '서울여자대학교': { base: 62, perPct: 0.35, bonusNatural: 1.5 },
+    '덕성여자대학교': { base: 61, perPct: 0.34, bonusNatural: 1.0 },
+    '숭의여자대학교': { base: 58, perPct: 0.30, bonusNatural: 0.5 },
+    '연세대학교':     { base: 66, perPct: 0.42, bonusNatural: 2.0 },
+    '고려대학교':     { base: 66, perPct: 0.40, bonusNatural: 2.0 },
+    '성균관대학교':   { base: 65, perPct: 0.40, bonusNatural: 2.0 }
+  };
+
+  function findTamUnivConfig(rawName) {
+    const clean = (rawName || '').trim().replace(/\s+/g, '');
+    if (!clean) return null;
+    for (const [key, val] of Object.entries(TAM_CONV_TABLE)) {
+      const compactKey = key.replace(/\s+/g, '');
+      if (compactKey === clean || compactKey.includes(clean) || clean.includes(compactKey.replace('대학교', ''))) {
+        return { name: key, ...val };
+      }
+    }
+    return null;
+  }
+
+  function calcSingleTam(pct, cfg, track) {
+    const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+    const trackBonus = track === '자연' ? cfg.bonusNatural : 0;
+    return Number((cfg.base + clamped * cfg.perPct + trackBonus).toFixed(2));
+  }
+
+  function calcTamConv() {
+    const univRaw = document.getElementById('tam-univ-input')?.value || '';
+    const track = document.getElementById('tam-track-select')?.value || '자연';
+    const pct1 = document.getElementById('tam-pct1-input')?.value;
+    const pct2 = document.getElementById('tam-pct2-input')?.value;
+    const resultEl = document.getElementById('tam-conv-result');
+    if (!resultEl) return;
+
+    if (!univRaw.trim()) {
+      resultEl.innerHTML = '희망 대학명을 입력하거나 선택하면 탐구1·탐구2 변환표준점수와 합산 점수가 바로 나옵니다.';
+      return;
+    }
+
+    const cfg = findTamUnivConfig(univRaw);
+    if (!cfg) {
+      resultEl.innerHTML = `<span class="text-amber-800"><b>${univRaw.trim()}</b>은(는) 현재 기본 변표 테이블에 등록되지 않은 대학입니다. <code>TAM_CONV_TABLE</code>에 대학 기준값을 추가하거나 해당 대학 입학처 변표 공지를 확인해 주세요.</span>`;
+      return;
+    }
+
+    const conv1 = calcSingleTam(pct1, cfg, track);
+    const conv2 = calcSingleTam(pct2, cfg, track);
+    const sum = Number((conv1 + conv2).toFixed(2));
+    const avg = Number(((conv1 + conv2) / 2).toFixed(2));
+
+    resultEl.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-indigo-950 font-black">${cfg.name}</span>
+          <span class="text-slate-500">(${track === '자연' ? '자연계열·과탐' : '인문계열·사탐'})</span>
+          · 탐구1 변표: <b class="text-indigo-700">${conv1.toFixed(2)}</b>
+          · 탐구2 변표: <b class="text-indigo-700">${conv2.toFixed(2)}</b>
+        </div>
+        <div>
+          2과목 합산: <b class="text-slate-950">${sum.toFixed(2)}</b>
+          <span class="text-slate-500">(평균 ${avg.toFixed(2)})</span>
+        </div>
+      </div>
+    `;
+  }
+</script>
+
 </body>
 </html>
