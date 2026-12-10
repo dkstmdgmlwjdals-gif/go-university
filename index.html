@@ -1192,9 +1192,6 @@
         if (q) {
           var hay = (u.name + ' ' + u.deptName + ' ' + u.region + ' ' + u.group).toLowerCase();
           if (hay.indexOf(q) === -1) return false;
-        } else if (scoreInfo.hasInput && tierF === '전체' && !priorityTier && p.diff < -12.0) {
-          // 내 성적(환산점수)보다 12점 이상 터무니없이 높은 대학은 기본 추천 목록에서 제외(검색어나 '소신' 선택 시 확인 가능)
-          return false;
         }
         return true;
       });
@@ -1240,8 +1237,14 @@
         return b.p.prob - a.p.prob;
       });
 
+      var lowScoreGapCount = scoreInfo.hasInput
+        ? filtered.filter(function(it) { return it.p.diff < -12.0; }).length
+        : 0;
+      var warningSuffix = lowScoreGapCount > 0
+        ? (' ⚠️ 주의: 70% 컷 대비 환산점수가 12점 이상 낮은 대학(' + lowScoreGapCount + '곳)도 함께 표시 중입니다. 상향 지원 시 합격 가능성을 신중히 확인하세요.')
+        : '';
       document.getElementById('list-summary-text').textContent =
-        '총 ' + filtered.length + '개 대학·학과 표시 · ' + (scoreInfo.hasInput ? '내 성적 맞춤 추천순' : '성적 입력 시 합격 확률·유불리 자동 정렬');
+        '총 ' + filtered.length + '개 대학·학과 표시 · ' + (scoreInfo.hasInput ? '내 성적 맞춤 추천순' : '성적 입력 시 합격 확률·유불리 자동 정렬') + warningSuffix;
 
       var container = document.getElementById('univ-sections-container');
       container.innerHTML = '';
@@ -1297,6 +1300,9 @@
             '<span class="text-slate-500">70% 컷 ' + u.cutPct.toFixed(1) + '%</span>' +
             '<span class="' + (p.diff >= 0 ? 'text-emerald-700' : 'text-rose-700') + '">' + (scoreInfo.hasInput ? ('환산 ' + p.convertedScore.toFixed(1) + '% (' + (p.diff >= 0 ? '+' : '') + p.diff.toFixed(1) + ')') : ('충원 ' + u.addPassPct + '%')) + '</span>' +
           '</div>' +
+          (scoreInfo.hasInput && p.diff < -12.0
+            ? '<p class="text-[10px] font-extrabold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1 leading-snug">⚠️ 70% 컷 대비 ' + Math.abs(p.diff).toFixed(1) + '%p 낮음 · 초상향 주의</p>'
+            : '') +
         '</div>' +
         '<p class="text-[11px] font-bold text-blue-600">경쟁률 ' + u.rates5yr[4].toFixed(1) + ':1 · 충원 ' + u.addPassPct + '% → 상세</p>';
       return card;
