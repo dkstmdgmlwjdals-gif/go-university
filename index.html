@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>정시 대학 추천기 · 24시간 자가학습 &amp; 2차 정밀 환산기 통합판</title>
+  <title>정시 대학 추천기 · 24시간 자가학습 &amp; 2차 정밀 환산 · 심층 포트폴리오</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
@@ -13,8 +13,39 @@
       color: #0F172A;
     }
     @media print {
-      .no-print { display: none !important; }
-      body { background: #fff; }
+      @page {
+        size: A4 portrait;
+        margin: 12mm 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0F172A !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #deep-portfolio-report-section {
+        display: block !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-avoid-break {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .print-page-break {
+        break-before: page !important;
+        page-break-before: always !important;
+      }
     }
   </style>
 </head>
@@ -28,7 +59,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base lg:text-lg font-extrabold text-slate-900 group-hover:text-blue-700 tracking-tight leading-snug transition">정시(수능 선택과목·등급·표준점수·백분위·가중치) 대학 추천기</h1>
-          <p class="text-[11px] text-slate-500 leading-snug">대학별 국·수·영·탐 반영비율·영어 감점표·가산점 정밀 환산 · 24시간 자가학습 보정 · 2차 정밀 환산기 통합</p>
+          <p class="text-[11px] text-slate-500 leading-snug">대학별 국·수·영·탐 반영비율·영어 감점표·가산점 정밀 환산 · 24시간 자가학습 보정 · AI 유불리 분석</p>
         </div>
       </a>
 
@@ -48,6 +79,9 @@
         </button>
         <button type="button" onclick="sendToStage2Precision()" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition cursor-pointer whitespace-nowrap">
           🎯 2차 정밀 환산기
+        </button>
+        <button type="button" onclick="generateAndOpenDeepReport(true)" class="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition cursor-pointer whitespace-nowrap">
+          🖨️ 심층 리포트 출력
         </button>
         <a href="https://susi-university.vercel.app/" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold transition whitespace-nowrap">
           수시 분석기
@@ -246,9 +280,9 @@
     </section>
 
     <!-- ==================== 3. 좌측 8컬럼 (검색 + 3열 대학 카드) / 우측 4컬럼 ==================== -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start no-print">
       <div class="lg:col-span-8 space-y-5">
-        <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-xs space-y-2.5 no-print">
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-xs space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <input id="search-input" type="text" oninput="onFilterInputChange()" placeholder="전국 대학·학과 검색 (덕성여대/경영/컴퓨터/간호/의예/교대...)" class="sm:col-span-4 w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-sm font-bold focus:bg-white focus:border-blue-500 focus:outline-none" />
             <select id="group-filter" onchange="onFilterInputChange()" class="sm:col-span-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs sm:text-sm font-bold">
@@ -298,20 +332,23 @@
               <h2 class="text-base font-black">나만의 정시 포트폴리오</h2>
               <span id="portfolio-badge-cnt" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">0 / 6</span>
             </div>
-            <button type="button" onclick="clearPortfolio()" class="text-xs font-bold text-slate-400 hover:text-white cursor-pointer no-print">초기화</button>
+            <button type="button" onclick="clearPortfolio()" class="text-xs font-bold text-slate-400 hover:text-white cursor-pointer">초기화</button>
           </div>
           <p id="portfolio-sub-info" class="text-xs text-slate-400">백분위 기준 · 평균 0.0% · 0.00등급</p>
           <div id="portfolio-list-box" class="rounded-2xl bg-slate-900 border border-slate-800 p-5 min-h-[140px] flex flex-col items-center justify-center text-center space-y-1">
             <p class="text-xs font-extrabold text-slate-300">아직 담은 대학이 없습니다.</p>
             <p class="text-[11px] text-slate-500">대학 카드의 [☆ 담기] 또는 상세 팝업에서 가·나·다군 조합을 만들어 보세요.</p>
           </div>
-          <div class="space-y-2 pt-1 no-print">
+          <div class="space-y-2 pt-1">
             <button type="button" onclick="sendToStage2Precision()" class="w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition cursor-pointer shadow-xs">
               🎯 학생 OK 확정 → 2차 정밀 계산기로 보내기
             </button>
+            <button type="button" onclick="generateAndOpenDeepReport(false)" class="w-full py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition cursor-pointer shadow-xs">
+              📄 심층 포트폴리오 리포트 생성 &amp; 인쇄
+            </button>
             <div class="grid grid-cols-2 gap-2.5">
               <button type="button" onclick="copyPortfolioText()" class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black transition cursor-pointer">카톡/텍스트 복사</button>
-              <button type="button" onclick="window.print()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black transition cursor-pointer">인쇄 / PDF 저장</button>
+              <button type="button" onclick="generateAndOpenDeepReport(true)" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black transition cursor-pointer">인쇄 / PDF 저장</button>
             </div>
           </div>
         </section>
@@ -323,7 +360,7 @@
               <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-black">합격 시뮬레이션</span>
               <h3 class="text-sm sm:text-base font-black text-blue-950 mt-1">포트폴리오 합격 여부 확인</h3>
             </div>
-            <button type="button" onclick="runPassSimulation(true)" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer no-print">시뮬레이션 확인</button>
+            <button type="button" onclick="runPassSimulation(true)" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer">시뮬레이션 확인</button>
           </div>
           <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-700 bg-white rounded-xl px-3 py-2 border border-blue-200">
             <span id="sim-status-text">포트폴리오 대학 기준 합격 예측</span>
@@ -337,7 +374,7 @@
         </section>
 
         <!-- 3) 심층 비교 분석: 학생 선택 대학 vs AI 추천 비교 & 장단점 -->
-        <section id="ai-compare-section" class="rounded-3xl bg-white border-2 border-emerald-400 p-5 shadow-xs space-y-4 no-print">
+        <section id="ai-compare-section" class="rounded-3xl bg-white border-2 border-emerald-400 p-5 shadow-xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="flex items-center gap-1.5">
@@ -388,8 +425,7 @@
     </div>
 
     <!-- ==================== 4. 통합 2차 정밀 환산기 섹션 ==================== -->
-    <section id="stage2-precision-section" class="rounded-3xl bg-white border-2 border-amber-400 p-5 sm:p-7 shadow-md space-y-6 transition">
-      <!-- 2차 헤더 -->
+    <section id="stage2-precision-section" class="rounded-3xl bg-white border-2 border-amber-400 p-5 sm:p-7 shadow-md space-y-6 transition no-print">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 font-black text-sm flex items-center justify-center shadow-xs shrink-0">
@@ -403,17 +439,20 @@
             <h2 class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">2차 정밀 환산기 · 군별 중복 진단 &amp; 실제 모집요강 산식 심층 분석</h2>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2 no-print">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="generateAndOpenDeepReport(false)" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer transition shadow-xs">
+            📄 심층 포트폴리오 리포트 생성 &amp; 인쇄
+          </button>
           <button type="button" onclick="syncAndHighlightStage2(true)" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer transition">
-            ↺ 1차 성적·포트폴리오 다시 불러오기
+            ↺ 1차 자료 다시 불러오기
           </button>
           <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer transition">
-            ↑ 위로 올라가기
+            ↑ 위로
           </button>
         </div>
       </div>
 
-      <!-- 2차-1) 연동된 학생 성적 요약 & 과목 편차/유불리 정밀 진단 -->
+      <!-- 2차-1) 연동 성적 & 편차 진단 -->
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="px-3 py-1 rounded-full bg-slate-900 text-amber-300 text-xs font-black">1) 1차 연동 성적·선택과목 확인 및 과목 편차 정밀 진단</span>
@@ -433,13 +472,11 @@
         </div>
       </div>
 
-      <!-- 2차-2) 가·나·다군 모집군 중복 및 공백 진단 -->
+      <!-- 2차-2) 가·나·다군 중복 진단 -->
       <div class="space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-black">2) 가·나·다군 모집군 중복 및 빈 군 진단</span>
-            <p class="text-xs text-slate-500 mt-1">정시 원서는 가군 1장 · 나군 1장 · 다군 1장(총 3장)만 접수할 수 있습니다. 겹친 군은 정리하고 비어 있는 군은 보완하세요.</p>
-          </div>
+        <div>
+          <span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-black">2) 가·나·다군 모집군 중복 및 빈 군 진단</span>
+          <p class="text-xs text-slate-500 mt-1">정시 원서는 가군 1장 · 나군 1장 · 다군 1장(총 3장)만 접수할 수 있습니다.</p>
         </div>
 
         <div id="s2-group-alerts" class="space-y-2 text-xs"></div>
@@ -471,13 +508,10 @@
         </div>
       </div>
 
-      <!-- 2차-3) 대학별 1차 단순환산 vs 2차 실제산식 정밀 비교표 -->
+      <!-- 2차-3) 대학별 2차 정밀 산식 비교표 -->
       <div class="space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black">3) 대학별 2차 정밀 산식 비교표 (4영역 vs 우수3영역 · 영어감점 · 탐구1과목 · 교차지원)</span>
-            <p class="text-xs text-slate-500 mt-1">포트폴리오에 담은 대학(6개 미만일 경우 성적 맞춤 대안 대학 자동 보충)의 1차 환산점수와 2차 실제 요강 산식 결과를 비교합니다.</p>
-          </div>
+        <div>
+          <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black">3) 대학별 2차 정밀 산식 비교표 (4영역 vs 우수3영역 · 영어감점 · 탐구1과목 · 교차지원)</span>
         </div>
 
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
@@ -498,16 +532,21 @@
         </div>
       </div>
 
-      <!-- 2차-4) 최적 최종 3장 원서 조합 (가군 1개 + 나군 1개 + 다군 1개) -->
+      <!-- 2차-4) 최적 최종 3장 원서 조합 -->
       <div class="rounded-3xl bg-slate-950 text-white p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[11px] font-black">4) 최종 실전 원서 3장 추천안</span>
             <h3 class="text-base sm:text-lg font-black text-white mt-1">최적 최종 3장 원서 조합 (가군 1개 + 나군 1개 + 다군 1개)</h3>
           </div>
-          <button type="button" onclick="copyStage2Final3Text()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black cursor-pointer transition no-print">
-            📋 최종 3장 원서 조합 카톡/텍스트 복사
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="generateAndOpenDeepReport(true)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer transition">
+              🖨️ 심층 포트폴리오 리포트 출력
+            </button>
+            <button type="button" onclick="copyStage2Final3Text()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black cursor-pointer transition">
+              📋 최종 3장 텍스트 복사
+            </button>
+          </div>
         </div>
 
         <div id="s2-optimal-3-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
@@ -517,10 +556,91 @@
         </p>
       </div>
     </section>
+
+    <!-- ==================== 5. 다중 페이지 인쇄용 심층 컨설팅 포트폴리오 리포트 ==================== -->
+    <section id="deep-portfolio-report-section" class="hidden rounded-3xl bg-white border-2 border-slate-900 p-5 sm:p-8 shadow-xl space-y-8">
+      <!-- 상단 인쇄 제어 바 (인쇄 시 숨김) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 text-white rounded-2xl p-4 no-print">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-lg bg-rose-500 text-white text-xs font-black">다중 페이지 정밀 리포트</span>
+          <span class="text-xs sm:text-sm font-bold text-slate-200">그래프·도표·대학별 상세 분석이 포함된 상담 출력용 정시 포트폴리오입니다.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black cursor-pointer transition">
+            🖨️ 리포트 전체 인쇄 / PDF 저장
+          </button>
+          <button type="button" onclick="closeDeepReport()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer transition">
+            닫기
+          </button>
+        </div>
+      </div>
+
+      <!-- 리포트 공식 표지 헤더 -->
+      <div class="border-b-4 border-slate-900 pb-5 flex flex-wrap items-end justify-between gap-4 print-avoid-break">
+        <div>
+          <span class="px-3 py-1 rounded-md bg-blue-600 text-white text-xs font-black tracking-wide">2027학년도 정시 합격 예측 &amp; 맞춤 지원 전략 심층 보고서</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2 tracking-tight">수능 정밀 환산 · 지원 대학 심층 분석 포트폴리오</h2>
+          <p class="text-xs text-slate-600 mt-1">대학별 영역 반영비율 · 영어 등급 감점 실반영액 · 우수영역 제외 산식 · 5개년 경쟁률 추이 · 가·나·다군 원서 배치 분석</p>
+        </div>
+        <div class="text-right text-xs text-slate-600 space-y-0.5">
+          <p id="report-meta-date" class="font-black text-slate-900">생성일시: -</p>
+          <p id="report-meta-summary" class="font-bold text-blue-700">평균 백분위 - · 환산 -등급</p>
+        </div>
+      </div>
+
+      <!-- 제1장: 수험생 수능 성적 프로파일 & 영역별 편차 그래프 -->
+      <div class="space-y-4 print-avoid-break">
+        <div class="flex items-center gap-2 border-l-4 border-blue-600 pl-3">
+          <h3 class="text-base sm:text-lg font-black text-slate-900">제1장. 수험생 수능 성적 프로파일 &amp; 영역별 강·약점 시각화 그래프</h3>
+        </div>
+        <div id="report-ch1-content" class="grid grid-cols-1 md:grid-cols-12 gap-4"></div>
+      </div>
+
+      <!-- 제2장: 1차 단순환산 vs 2차 실제산식 비교 막대 그래프 & 상세 도표 -->
+      <div class="space-y-4 print-avoid-break">
+        <div class="flex items-center gap-2 border-l-4 border-emerald-600 pl-3">
+          <h3 class="text-base sm:text-lg font-black text-slate-900">제2장. 1차 단순환산 vs 2차 대학별 실제산식 비교 그래프 &amp; 정밀 도표</h3>
+        </div>
+        <div id="report-ch2-bars" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3"></div>
+        <div id="report-ch2-table-wrap" class="overflow-x-auto rounded-2xl border border-slate-300"></div>
+      </div>
+
+      <!-- 제3장: 지원 대학별 최근 5개년(2022~2026) 경쟁률 추이 그래프 & 합격 확률 게이지 -->
+      <div class="space-y-4 print-avoid-break">
+        <div class="flex items-center gap-2 border-l-4 border-sky-600 pl-3">
+          <h3 class="text-base sm:text-lg font-black text-slate-900">제3장. 지원 대학별 최근 5개년(2022~2026) 경쟁률 추이 그래프 &amp; 충원 역학</h3>
+        </div>
+        <div id="report-ch3-rates-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- 제4장: 지원 대학별 초정밀 개별 심층 분석 카드 (최대 6개교) -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-2 border-l-4 border-indigo-600 pl-3 print-avoid-break">
+          <h3 class="text-base sm:text-lg font-black text-slate-900">제4장. 지원 희망 대학별 초정밀 개별 심층 분석 (반영비율·영어감점·탐구·실전전략)</h3>
+        </div>
+        <div id="report-ch4-cards" class="space-y-4"></div>
+      </div>
+
+      <!-- 제5장: 가·나·다군 최종 원서 3장 확정 조합 & 상향·적정·안정 시나리오 -->
+      <div class="space-y-4 print-avoid-break">
+        <div class="flex items-center gap-2 border-l-4 border-amber-500 pl-3">
+          <h3 class="text-base sm:text-lg font-black text-slate-900">제5장. 가·나·다군 최종 실전 원서 3장 확정 조합 &amp; 군별 중복 해소 전략</h3>
+        </div>
+        <div id="report-ch5-final3" class="space-y-3"></div>
+      </div>
+
+      <!-- 제6장: AI 맞춤 대안 대학(중복 없는 4개교) 비교표 & 종합 컨설팅 총평 -->
+      <div class="space-y-4 print-avoid-break">
+        <div class="flex items-center gap-2 border-l-4 border-rose-600 pl-3">
+          <h3 class="text-base sm:text-lg font-black text-slate-900">제6장. AI 맞춤 대안 대학(서로 다른 4개교) 비교표 &amp; 종합 컨설팅 총평</h3>
+        </div>
+        <div id="report-ch6-ai-wrap" class="space-y-4"></div>
+      </div>
+    </section>
   </main>
 
   <!-- ==================== 대학 상세 팝업 모달 ==================== -->
-  <div id="univ-detail-modal" onclick="if(event.target===this) closeUnivModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+  <div id="univ-detail-modal" onclick="if(event.target===this) closeUnivModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3 gap-3">
         <div>
@@ -572,7 +692,7 @@
   </div>
 
   <!-- 24시간 자가학습 연동 설정 모달 -->
-  <div id="trainer-sync-modal" onclick="if(event.target===this) closeTrainerSyncModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="trainer-sync-modal" onclick="if(event.target===this) closeTrainerSyncModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3">
         <div>
@@ -605,7 +725,7 @@
   </div>
 
   <!-- API 키 설정 모달 -->
-  <div id="api-key-modal" onclick="if(event.target===this) closeApiKeyModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="api-key-modal" onclick="if(event.target===this) closeApiKeyModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3">
         <div>
@@ -635,7 +755,7 @@
   </div>
 
   <!-- 10명 일괄검증 모달 -->
-  <div id="batch-verify-modal" onclick="if(event.target===this) closeBatchVerifyModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+  <div id="batch-verify-modal" onclick="if(event.target===this) closeBatchVerifyModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
     <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3 gap-3">
         <div>
@@ -661,7 +781,7 @@
   </div>
 
   <!-- 표준점수·백분위·등급 환산 계산기 모달 -->
-  <div id="score-converter-modal" onclick="if(event.target===this) closeScoreConverterModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="score-converter-modal" onclick="if(event.target===this) closeScoreConverterModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3">
         <div>
@@ -1081,7 +1201,7 @@
       }
     }
 
-    function onTamSlotChange(slotIdx) {
+    function onTamSlotChange() {
       syncTamSlotDisabledState();
       onTamSplitInput();
     }
@@ -1734,6 +1854,10 @@
       runPassSimulation(false, scoreInfo);
       renderMySideInCompare(scoreInfo);
       renderStage2PrecisionSection(scoreInfo, false);
+      var repSec = document.getElementById('deep-portfolio-report-section');
+      if (repSec && !repSec.classList.contains('hidden')) {
+        populateDeepPortfolioReport(scoreInfo);
+      }
       return scoreInfo;
     }
 
@@ -1793,7 +1917,7 @@
       if (existing) existing.remove();
       var div = document.createElement('div');
       div.id = 'jeongsi-toast';
-      div.className = 'fixed bottom-5 right-5 z-50 rounded-2xl bg-slate-900 text-white border border-slate-700 px-4 py-3 text-xs font-extrabold shadow-xl';
+      div.className = 'fixed bottom-5 right-5 z-50 rounded-2xl bg-slate-900 text-white border border-slate-700 px-4 py-3 text-xs font-extrabold shadow-xl no-print';
       div.textContent = msg;
       document.body.appendChild(div);
       setTimeout(function() { if (div.parentNode) div.remove(); }, 3000);
@@ -1871,7 +1995,6 @@
       var eEngPct = ENG_GRADE_TO_PCT[engInt] || 60;
       var rawEngPen = getEngPenaltyForUniv(u, engInt);
 
-      // 탐구 1과목 반영 여부 판별 (2년제 및 주요 수도권/중위권 대학 1과목 반영)
       var oneTamUnivs = ['덕성여자대학교', '동덕여자대학교', '서울여자대학교', '상명대학교', '명지대학교', '한성대학교', '서경대학교', '삼육대학교', '가천대학교', '수원대학교', '강남대학교', '용인대학교', '안양대학교', '한신대학교', '협성대학교', '대진대학교', '대구대학교', '상명대학교(천안)', '단국대학교(천안)'];
       var isOneTam = (u.termType === '2년제') || (oneTamUnivs.indexOf(u.name) !== -1);
       var eTamUsed = isOneTam ? Math.max(pTam1, pTam2) : ((pTam1 > 0 && pTam2 > 0) ? ((pTam1 + pTam2) / 2) : pTam1);
@@ -1916,7 +2039,6 @@
         engImpactText = '영어 ' + engInt + '등급 실감점 ' + engDed.toFixed(1) + 'p';
       }
 
-      // 교차지원(과탐→인문 / 사탐→자연) 및 가산점 정밀 보정
       var crossNote = '';
       if (scoreInfo.tamType === '과탐' && u.track === '인문') {
         crossNote = '과탐→인문 교차(불이익 없음)';
@@ -1977,7 +2099,6 @@
           : '1차 성적 미입력 상태 (성적 입력 시 자동 심층 분석)';
       }
 
-      // 1) 연동 성적 카드 5칸 렌더링
       var gridEl = document.getElementById('s2-imported-score-grid');
       if (gridEl) {
         var kPct = scoreInfo.effPctKor > 0 ? scoreInfo.effPctKor.toFixed(1) + '%' : '미입력';
@@ -1994,7 +2115,6 @@
           '<div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3"><p class="text-[11px] font-bold text-emerald-700">탐구 2 · 추가가산</p><p class="text-sm font-black text-slate-900 mt-0.5">' + t2Txt + ' (' + (scoreInfo.manualBonus >= 0 ? '+' : '') + scoreInfo.manualBonus.toFixed(1) + '%)</p></div>';
       }
 
-      // 2) 과목 편차 및 2차 산식 자동 진단
       var tagEl = document.getElementById('s2-student-pattern-tag');
       var diagEl = document.getElementById('s2-diagnosis-lines');
       if (tagEl && diagEl) {
@@ -2028,7 +2148,6 @@
         }
       }
 
-      // 3) 포트폴리오 대학 평가 및 군별 중복 진단
       var myUnivs = portfolioIds.map(function(id) { return UNIVS.find(function(x) { return x.id === id; }); }).filter(Boolean);
       var myEval = myUnivs.map(function(u) { return evaluateStage2Deep(u, scoreInfo); });
 
@@ -2084,7 +2203,6 @@
         }).join('');
       });
 
-      // 4) 대학별 2차 정밀 산식 비교표 (포트폴리오 대학 + 6개 미만 시 성적 맞춤 대안 보충)
       var compareEvalList = myEval.slice();
       if (compareEvalList.length < 6) {
         var usedBase = {};
@@ -2133,7 +2251,6 @@
         }).join('');
       }
 
-      // 5) 최적 최종 3장 원서 조합 (가군 1개 + 나군 1개 + 다군 1개, 서로 다른 대학)
       var usedOptBase = {};
       var opt3 = { '가군': null, '나군': null, '다군': null };
       var allPool = UNIVS.map(function(u) { return evaluateStage2Deep(u, scoreInfo); });
@@ -2189,6 +2306,330 @@
         var passCnt3 = ['가군', '나군', '다군'].filter(function(g) { return opt3[g] && opt3[g].prob >= 52; }).length;
         optNote.innerHTML = '• 위 최종 3장 조합은 중복 군을 정리하고 빈 군을 보완한 결과이며, 3개 군 중 <strong>' + passCnt3 + '곳</strong>이 <strong>적정·합격예측 이상</strong>으로 산출되었습니다.<br/>• 각 카드를 클릭하면 5개년 경쟁률과 상세 장단점 리포트를 바로 확인할 수 있습니다.';
       }
+    }
+
+    // ==================== 5. 다중 페이지 심층 컨설팅 포트폴리오 리포트 생성 & 출력 ====================
+    function generateAndOpenDeepReport(autoPrint) {
+      var scoreInfo = computeAverageGrade();
+      renderStage2PrecisionSection(scoreInfo, false);
+      populateDeepPortfolioReport(scoreInfo);
+
+      var sec = document.getElementById('deep-portfolio-report-section');
+      if (sec) {
+        sec.classList.remove('hidden');
+        try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      }
+      if (autoPrint) {
+        setTimeout(function() { window.print(); }, 350);
+      } else {
+        showToastMessage('심층 컨설팅 포트폴리오 리포트가 생성되었습니다. 상단 [인쇄 / PDF 저장]을 눌러 출력하세요.');
+      }
+    }
+
+    function closeDeepReport() {
+      var sec = document.getElementById('deep-portfolio-report-section');
+      if (sec) sec.classList.add('hidden');
+    }
+
+    function getAiDistinctPicks(scoreInfo) {
+      var scoredAll = UNIVS.map(function(u) { return { u: u, p: calcUnivPrecision(u, scoreInfo) }; });
+      var realisticPool = scoredAll.filter(function(item) {
+        if (!scoreInfo.hasInput) return true;
+        return item.p.prob >= 35 && item.p.diff >= -8.0;
+      });
+      var candidatePool = realisticPool.length > 0 ? realisticPool : scoredAll;
+      var preferredTrack = scoreInfo.tamType === '과탐' ? '자연' : (scoreInfo.tamType === '사탐' ? '인문' : '');
+
+      candidatePool.sort(function(a, b) {
+        var aSweet = (a.p.prob >= 52 && a.p.prob <= 92) ? 1 : 0;
+        var bSweet = (b.p.prob >= 52 && b.p.prob <= 92) ? 1 : 0;
+        if (aSweet !== bSweet) return bSweet - aSweet;
+        if (preferredTrack) {
+          var aTrk = (a.u.track === preferredTrack || a.u.track === '통합') ? 1 : 0;
+          var bTrk = (b.u.track === preferredTrack || b.u.track === '통합') ? 1 : 0;
+          if (aTrk !== bTrk) return bTrk - aTrk;
+        }
+        var aGap = Math.abs(a.p.diff);
+        var bGap = Math.abs(b.p.diff);
+        if (Math.abs(aGap - bGap) > 0.3) return aGap - bGap;
+        return b.p.prob - a.p.prob;
+      });
+
+      var aiPicks = [];
+      var usedBaseUnivs = {};
+      ['가군', '나군', '다군'].forEach(function(grp) {
+        var hit = candidatePool.find(function(x) {
+          var baseN = normalizeBaseUnivName(x.u.name);
+          return x.u.termType === '4년제' && x.u.group === grp && !usedBaseUnivs[baseN];
+        });
+        if (hit) {
+          aiPicks.push(hit.u);
+          usedBaseUnivs[normalizeBaseUnivName(hit.u.name)] = true;
+        }
+      });
+      for (var k = 0; k < candidatePool.length && aiPicks.length < 4; k++) {
+        var candU = candidatePool[k].u;
+        var baseName = normalizeBaseUnivName(candU.name);
+        if (candU.termType === '4년제' && !usedBaseUnivs[baseName]) {
+          aiPicks.push(candU);
+          usedBaseUnivs[baseName] = true;
+        }
+      }
+      return aiPicks;
+    }
+
+    function populateDeepPortfolioReport(scoreInfo) {
+      var now = new Date();
+      var dateStr = now.getFullYear() + '.' + String(now.getMonth() + 1).padStart(2, '0') + '.' + String(now.getDate()).padStart(2, '0') + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('report-meta-date').textContent = '리포트 생성일시: ' + dateStr;
+      document.getElementById('report-meta-summary').textContent =
+        '평균 백분위 ' + scoreInfo.avgPct.toFixed(1) + '% · 환산 ' + scoreInfo.avg.toFixed(2) + '등급 · 분석 대상 ' + portfolioIds.length + '개교';
+
+      // 대상 대학 목록 (포트폴리오 우선, 미선택 시 AI 추천 4개교)
+      var targetUnivs = portfolioIds.map(function(id) { return UNIVS.find(function(x) { return x.id === id; }); }).filter(Boolean);
+      var isFallbackDemo = false;
+      if (targetUnivs.length === 0) {
+        targetUnivs = getAiDistinctPicks(scoreInfo);
+        isFallbackDemo = true;
+      }
+      var targetEvals = targetUnivs.map(function(u) { return evaluateStage2Deep(u, scoreInfo); });
+
+      // ---------------- 제1장: 성적 프로파일 & 시각화 막대 그래프 ----------------
+      var kPct = Math.round((scoreInfo.effPctKor || 0) * 10) / 10;
+      var mPct = Math.round((scoreInfo.effPctMath || 0) * 10) / 10;
+      var eGrade = scoreInfo.engGrade || 0;
+      var ePct = eGrade > 0 ? (ENG_GRADE_TO_PCT[eGrade] || 60) : 0;
+      var t1Pct = Math.round((scoreInfo.effPctTam1 || scoreInfo.effPctTam || 0) * 10) / 10;
+      var t2Pct = Math.round((scoreInfo.effPctTam2 || 0) * 10) / 10;
+
+      var subjBars = [
+        { label: '국어 (' + scoreInfo.raw.korSubj + ')', pct: kPct, sub: kPct > 0 ? ('환산 ' + pctToGrade(kPct) + '등급') : '미입력', color: 'bg-blue-600' },
+        { label: '수학 (' + scoreInfo.raw.mathSubj + ')', pct: mPct, sub: mPct > 0 ? ('환산 ' + pctToGrade(mPct) + '등급') : '미입력', color: 'bg-indigo-600' },
+        { label: '영어 (절대평가)', pct: ePct, sub: eGrade > 0 ? (eGrade + '등급 (백분위 환산 ' + ePct + '%)') : '미입력', color: 'bg-slate-700' },
+        { label: '탐구1 (' + (scoreInfo.tamSubj1 || scoreInfo.tamType) + ')', pct: t1Pct, sub: t1Pct > 0 ? ('환산 ' + pctToGrade(t1Pct) + '등급') : '미입력', color: 'bg-emerald-600' }
+      ];
+      if (t2Pct > 0) {
+        subjBars.push({ label: '탐구2 (' + (scoreInfo.tamSubj2 || scoreInfo.tamType) + ')', pct: t2Pct, sub: '환산 ' + pctToGrade(t2Pct) + '등급', color: 'bg-teal-600' });
+      }
+
+      var ch1BarsHtml = subjBars.map(function(b) {
+        var w = Math.max(4, Math.min(100, b.pct));
+        return '<div class="space-y-1">' +
+          '<div class="flex items-center justify-between text-xs">' +
+            '<span class="font-black text-slate-800">' + b.label + '</span>' +
+            '<span class="font-extrabold text-slate-700">' + (b.pct > 0 ? b.pct.toFixed(1) + '%' : '0%') + ' <span class="text-slate-400 font-bold">(' + b.sub + ')</span></span>' +
+          '</div>' +
+          '<div class="w-full h-3.5 rounded-full bg-slate-200 overflow-hidden">' +
+            '<div class="h-full rounded-full ' + b.color + '" style="width:' + w + '%"></div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      var activeSubs = [
+        { n: '국어', v: kPct }, { n: '수학', v: mPct }, { n: '탐구1', v: t1Pct }
+      ].filter(function(x) { return x.v > 0; }).sort(function(a, b) { return b.v - a.v; });
+      var spreadGap = activeSubs.length >= 2 ? Math.round((activeSubs[0].v - activeSubs[activeSubs.length - 1].v) * 10) / 10 : 0;
+
+      document.getElementById('report-ch1-content').innerHTML =
+        '<div class="md:col-span-7 rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">' +
+          '<p class="text-xs font-black text-slate-900">📊 영역별 백분위 수준 비교 그래프</p>' +
+          ch1BarsHtml +
+        '</div>' +
+        '<div class="md:col-span-5 rounded-2xl bg-blue-50/60 border border-blue-200 p-4 flex flex-col justify-between space-y-3 text-xs">' +
+          '<div class="space-y-2">' +
+            '<p class="font-black text-blue-950">📌 수험생 성적 구조 요약 지표</p>' +
+            '<table class="w-full text-left border-collapse text-[11px]">' +
+              '<tbody class="divide-y divide-blue-200/70">' +
+                '<tr><td class="py-1.5 font-bold text-slate-600">국·수·탐 평균 백분위</td><td class="py-1.5 text-right font-black text-slate-900">' + scoreInfo.avgPct.toFixed(1) + '%</td></tr>' +
+                '<tr><td class="py-1.5 font-bold text-slate-600">환산 평균 등급</td><td class="py-1.5 text-right font-black text-blue-800">' + scoreInfo.avg.toFixed(2) + '등급</td></tr>' +
+                '<tr><td class="py-1.5 font-bold text-slate-600">영역 간 최고-최저 편차</td><td class="py-1.5 text-right font-black ' + (spreadGap >= 18 ? 'text-rose-700' : 'text-emerald-700') + '">' + spreadGap.toFixed(1) + '%p (' + (spreadGap >= 18 ? '우수영역 선택형 유리' : '전영역 균형형') + ')</td></tr>' +
+                '<tr><td class="py-1.5 font-bold text-slate-600">탐구 응시 반영 방식</td><td class="py-1.5 text-right font-black text-slate-900">' + (scoreInfo.tamSubjectCount === 1 ? '1과목 집중 반영 유리' : '2과목 평균 반영') + '</td></tr>' +
+                '<tr><td class="py-1.5 font-bold text-slate-600">추가 보정 가산점</td><td class="py-1.5 text-right font-black text-amber-800">' + (scoreInfo.manualBonus >= 0 ? '+' : '') + scoreInfo.manualBonus.toFixed(1) + '%</td></tr>' +
+              '</tbody>' +
+            '</table>' +
+          '</div>' +
+          '<p class="text-[11px] text-blue-900 bg-white rounded-xl p-2.5 border border-blue-200 leading-relaxed">' +
+            (spreadGap >= 18
+              ? '💡 <strong>핵심 전략:</strong> ' + activeSubs[0].n + '(' + activeSubs[0].v + '%) 강점을 살리고 ' + activeSubs[activeSubs.length - 1].n + '(' + activeSubs[activeSubs.length - 1].v + '%) 반영을 피하는 우수 2~3영역 산식 대학에서 환산점수가 대폭 상승합니다.'
+              : '💡 <strong>핵심 전략:</strong> 전 영역이 고르게 분포되어 4영역 정밀 반영 대학 및 가산점 적용 모집단위에서 안정적인 경쟁력을 발휘합니다.') +
+          '</p>' +
+        '</div>';
+
+      // ---------------- 제2장: 1차 vs 2차 정밀 환산 비교 막대 그래프 & 상세 도표 ----------------
+      var ch2BarsHtml = targetEvals.map(function(ev) {
+        var u = ev.u;
+        var s1W = Math.max(5, Math.min(100, ev.stage1Score));
+        var s2W = Math.max(5, Math.min(100, ev.stage2Score));
+        var cutW = Math.max(5, Math.min(100, u.cutPct));
+        var diffSign = ev.diff >= 0 ? '+' : '';
+        return '<div class="rounded-xl bg-white border border-slate-200 p-3 space-y-1.5">' +
+          '<div class="flex flex-wrap items-center justify-between gap-1 text-xs">' +
+            '<span class="font-black text-slate-900">[' + u.group + '] ' + u.name + ' · ' + u.deptName + '</span>' +
+            '<span class="font-black ' + (ev.diff >= 0 ? 'text-emerald-700' : 'text-rose-700') + '">2차 환산 ' + ev.stage2Score.toFixed(1) + '% vs 컷 ' + u.cutPct.toFixed(1) + '% (' + diffSign + ev.diff.toFixed(1) + 'p) · ' + ev.combinedLabel + ' ' + ev.prob + '%</span>' +
+          '</div>' +
+          '<div class="space-y-1 text-[10px] font-bold">' +
+            '<div class="flex items-center gap-2"><span class="w-16 text-slate-500 shrink-0">1차 환산</span><div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-slate-400 rounded-full" style="width:' + s1W + '%"></div></div><span class="w-12 text-right text-slate-700">' + ev.stage1Score.toFixed(1) + '%</span></div>' +
+            '<div class="flex items-center gap-2"><span class="w-16 text-blue-700 shrink-0">2차 정밀</span><div class="flex-1 h-2.5 bg-blue-50 rounded-full overflow-hidden"><div class="h-full bg-blue-600 rounded-full" style="width:' + s2W + '%"></div></div><span class="w-12 text-right font-black text-blue-800">' + ev.stage2Score.toFixed(1) + '%</span></div>' +
+            '<div class="flex items-center gap-2"><span class="w-16 text-rose-700 shrink-0">70% 컷선</span><div class="flex-1 h-2.5 bg-rose-50 rounded-full overflow-hidden"><div class="h-full bg-rose-500 rounded-full" style="width:' + cutW + '%"></div></div><span class="w-12 text-right text-rose-700">' + u.cutPct.toFixed(1) + '%</span></div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      document.getElementById('report-ch2-bars').innerHTML =
+        '<p class="text-xs font-black text-slate-800">📈 대학별 1차 환산점 · 2차 실제산식 환산점 · 대학 70% 합격컷 비교 막대 차트' + (isFallbackDemo ? ' (포트폴리오 미선택으로 AI 추천 4개교 기준 표시)' : '') + '</p>' +
+        ch2BarsHtml;
+
+      document.getElementById('report-ch2-table-wrap').innerHTML =
+        '<table class="w-full text-left text-xs border-collapse">' +
+          '<thead><tr class="bg-slate-900 text-white font-black">' +
+            '<th class="py-2.5 px-3">모집군·대학·학과</th>' +
+            '<th class="py-2.5 px-3">반영비율 (국/수/영/탐)</th>' +
+            '<th class="py-2.5 px-3">2차 실제 적용 산식</th>' +
+            '<th class="py-2.5 px-3 text-right">1차점</th>' +
+            '<th class="py-2.5 px-3 text-right">2차정밀</th>' +
+            '<th class="py-2.5 px-3 text-right">70%컷</th>' +
+            '<th class="py-2.5 px-3 text-center">합격예측</th>' +
+          '</tr></thead>' +
+          '<tbody class="divide-y divide-slate-200">' +
+            targetEvals.map(function(ev) {
+              var u = ev.u;
+              return '<tr>' +
+                '<td class="py-2 px-3 font-black text-slate-900">[' + u.group + '] ' + u.name + ' ' + u.deptName + '</td>' +
+                '<td class="py-2 px-3 font-bold text-slate-600">' + u.wKor + '/' + u.wMath + '/' + u.wEng + '/' + u.wTam + '</td>' +
+                '<td class="py-2 px-3 text-[11px] text-slate-700">' + ev.formulaText + ' · ' + ev.tamDiffNote + '</td>' +
+                '<td class="py-2 px-3 text-right font-bold text-slate-600">' + ev.stage1Score.toFixed(1) + '%</td>' +
+                '<td class="py-2 px-3 text-right font-black text-blue-800">' + ev.stage2Score.toFixed(1) + '%</td>' +
+                '<td class="py-2 px-3 text-right font-bold text-slate-800">' + u.cutPct.toFixed(1) + '%</td>' +
+                '<td class="py-2 px-3 text-center font-black ' + (ev.prob >= 75 ? 'text-emerald-700' : (ev.prob >= 52 ? 'text-blue-700' : 'text-rose-700')) + '">' + ev.combinedLabel + ' ' + ev.prob + '%</td>' +
+              '</tr>';
+            }).join('') +
+          '</tbody>' +
+        '</table>';
+
+      // ---------------- 제3장: 5개년 경쟁률 추이 그래프 & 충원 역학 ----------------
+      var yrs = ['22', '23', '24', '25', '26'];
+      document.getElementById('report-ch3-rates-grid').innerHTML = targetEvals.map(function(ev) {
+        var u = ev.u;
+        var maxRate = Math.max.apply(null, u.rates5yr.concat([10]));
+        var avgRate = (u.rates5yr.reduce(function(a, b) { return a + b; }, 0) / 5).toFixed(1);
+        var colsHtml = u.rates5yr.map(function(r, idx) {
+          var hPct = Math.max(15, Math.round((r / maxRate) * 100));
+          var barCol = idx === 4 ? 'bg-blue-600' : 'bg-slate-400';
+          return '<div class="flex flex-col items-center gap-1 flex-1">' +
+            '<span class="text-[10px] font-black text-slate-800">' + r.toFixed(1) + '</span>' +
+            '<div class="w-full h-20 bg-slate-100 rounded-lg flex items-end p-1">' +
+              '<div class="w-full rounded-md ' + barCol + '" style="height:' + hPct + '%"></div>' +
+            '</div>' +
+            '<span class="text-[10px] font-bold text-slate-500">\'' + yrs[idx] + '</span>' +
+          '</div>';
+        }).join('');
+
+        return '<div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-2.5 print-avoid-break">' +
+          '<div class="flex items-start justify-between gap-1">' +
+            '<div><span class="text-[10px] font-black text-indigo-700">' + u.group + ' · ' + u.region + '</span><h4 class="text-sm font-black text-slate-900">' + u.name + '</h4><p class="text-[11px] font-bold text-slate-600">' + u.deptName + '</p></div>' +
+            '<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-900 text-[10px] font-black">5년평균 ' + avgRate + ':1</span>' +
+          '</div>' +
+          '<div class="flex items-end gap-1.5 pt-1">' + colsHtml + '</div>' +
+          '<div class="flex items-center justify-between text-[11px] bg-slate-50 rounded-xl px-2.5 py-1.5 font-bold text-slate-700">' +
+            '<span>모집인원 ' + u.quota + '명</span>' +
+            '<span class="text-emerald-700 font-black">전년 충원율 ' + u.addPassPct + '%</span>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      // ---------------- 제4장: 지원 대학별 초정밀 개별 심층 분석 카드 ----------------
+      document.getElementById('report-ch4-cards').innerHTML = targetEvals.map(function(ev, idx) {
+        var u = ev.u;
+        var badgeCls = ev.prob >= 75 ? 'bg-emerald-100 text-emerald-900' : (ev.prob >= 52 ? 'bg-blue-100 text-blue-900' : 'bg-rose-100 text-rose-800');
+        var engArr = Array.isArray(u.engPenalty) ? u.engPenalty : [0, -2, -5, -9, -14];
+        return '<div class="rounded-2xl border-2 border-slate-300 bg-white p-4 sm:p-5 space-y-3 print-avoid-break">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">' +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-black">분석 #' + (idx + 1) + '</span>' +
+              '<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 text-xs font-black">' + u.group + ' · ' + u.termType + ' · ' + u.region + '</span>' +
+              '<h4 class="text-base sm:text-lg font-black text-slate-900">' + u.name + ' <span class="text-blue-700">' + u.deptName + '</span></h4>' +
+            '</div>' +
+            '<span class="px-3 py-1 rounded-xl text-xs font-black ' + badgeCls + '">' + ev.combinedLabel + ' · 예상 확률 ' + ev.prob + '%</span>' +
+          '</div>' +
+
+          '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">' +
+            '<div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5"><p class="text-[10px] font-bold text-slate-500">1차 환산 → 2차 정밀점</p><p class="text-sm font-black text-slate-900 mt-0.5">' + ev.stage1Score.toFixed(1) + '% → <span class="text-blue-700">' + ev.stage2Score.toFixed(1) + '%</span></p></div>' +
+            '<div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5"><p class="text-[10px] font-bold text-slate-500">대학 70% 컷 (격차)</p><p class="text-sm font-black ' + (ev.diff >= 0 ? 'text-emerald-700' : 'text-rose-700') + ' mt-0.5">' + u.cutPct.toFixed(1) + '% (' + (ev.diff >= 0 ? '+' : '') + ev.diff.toFixed(1) + 'p)</p></div>' +
+            '<div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5"><p class="text-[10px] font-bold text-slate-500">영어 등급별 감점표(1~5)</p><p class="text-xs font-black text-slate-800 mt-1">' + engArr.join(' / ') + '</p></div>' +
+            '<div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5"><p class="text-[10px] font-bold text-slate-500">모집정원 · 충원 회전율</p><p class="text-sm font-black text-emerald-800 mt-0.5">' + u.quota + '명 · 충원 ' + u.addPassPct + '%</p></div>' +
+          '</div>' +
+
+          '<div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5 text-xs leading-relaxed">' +
+            '<p><strong class="text-indigo-800 font-black">📐 정밀 산식 및 유불리 진단:</strong> ' + ev.formulaText + ' | ' + ev.engImpactText + ' | ' + ev.tamDiffNote + ' | ' + ev.crossNote + '</p>' +
+            '<p><strong class="text-emerald-800 font-black">✔ 핵심 강점(유리한 점):</strong> ' + u.pros + '</p>' +
+            '<p><strong class="text-rose-800 font-black">⚠ 주의 리스크(불리한 점):</strong> ' + u.cons + '</p>' +
+            '<p><strong class="text-blue-800 font-black">🎯 실전 지원 액션 플랜:</strong> ' + u.strategy + (ev.prob < 52 ? ' (현재 컷 대비 부족하므로 동일 군 내 적정·안정 대안 대학과 반드시 교차 비교 후 상향 카드로만 활용하세요.)' : ' (충원율 ' + u.addPassPct + '% 감안 시 추합권 이상 안정적 접근이 가능합니다.)') + '</p>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      // ---------------- 제5장: 가·나·다군 최종 원서 3장 확정 조합 ----------------
+      var opt3 = lastStage2Final3;
+      document.getElementById('report-ch5-final3').innerHTML =
+        '<div class="overflow-x-auto rounded-2xl border border-slate-300">' +
+          '<table class="w-full text-left text-xs border-collapse">' +
+            '<thead><tr class="bg-slate-900 text-white font-black">' +
+              '<th class="py-2.5 px-3">모집군</th>' +
+              '<th class="py-2.5 px-3">선정 구분</th>' +
+              '<th class="py-2.5 px-3">대학명 · 학과</th>' +
+              '<th class="py-2.5 px-3 text-right">2차 정밀점 / 70% 컷</th>' +
+              '<th class="py-2.5 px-3">적용 산식</th>' +
+              '<th class="py-2.5 px-3 text-center">최종 예측</th>' +
+            '</tr></thead>' +
+            '<tbody class="divide-y divide-slate-200">' +
+              ['가군', '나군', '다군'].map(function(g) {
+                var ev = opt3[g];
+                if (!ev) return '';
+                return '<tr>' +
+                  '<td class="py-2.5 px-3 font-black text-indigo-900">' + g + '</td>' +
+                  '<td class="py-2.5 px-3 font-bold text-slate-600">' + (ev.fromAutoFill ? 'AI 군 보완 추천' : '학생 포트폴리오 확정') + '</td>' +
+                  '<td class="py-2.5 px-3 font-black text-slate-900">' + ev.u.name + ' ' + ev.u.deptName + '</td>' +
+                  '<td class="py-2.5 px-3 text-right font-black text-blue-800">' + ev.stage2Score.toFixed(1) + '% / ' + ev.u.cutPct.toFixed(1) + '%</td>' +
+                  '<td class="py-2.5 px-3 text-[11px] text-slate-700">' + ev.formulaText + '</td>' +
+                  '<td class="py-2.5 px-3 text-center font-black ' + (ev.prob >= 75 ? 'text-emerald-700' : (ev.prob >= 52 ? 'text-blue-700' : 'text-rose-700')) + '">' + ev.combinedLabel + ' ' + ev.prob + '%</td>' +
+                '</tr>';
+              }).join('') +
+            '</tbody>' +
+          '</table>' +
+        '</div>';
+
+      // ---------------- 제6장: AI 맞춤 대안 대학(중복 없는 4개교) 비교표 & 종합 컨설팅 총평 ----------------
+      var ai4 = getAiDistinctPicks(scoreInfo).map(function(u) { return evaluateStage2Deep(u, scoreInfo); });
+      var passInOpt3 = ['가군', '나군', '다군'].filter(function(g) { return opt3[g] && opt3[g].prob >= 52; }).length;
+
+      document.getElementById('report-ch6-ai-wrap').innerHTML =
+        '<div class="overflow-x-auto rounded-2xl border border-emerald-300">' +
+          '<table class="w-full text-left text-xs border-collapse">' +
+            '<thead><tr class="bg-emerald-900 text-white font-black">' +
+              '<th class="py-2.5 px-3">추천 순위</th>' +
+              '<th class="py-2.5 px-3">모집군 · 대학명 · 학과</th>' +
+              '<th class="py-2.5 px-3 text-right">2차 정밀점 / 70% 컷</th>' +
+              '<th class="py-2.5 px-3">추천 사유 (유불리 핵심)</th>' +
+              '<th class="py-2.5 px-3 text-center">예측 판정</th>' +
+            '</tr></thead>' +
+            '<tbody class="divide-y divide-emerald-100 bg-emerald-50/20">' +
+              ai4.map(function(ev, i) {
+                return '<tr>' +
+                  '<td class="py-2 px-3 font-black text-emerald-900">AI 추천 ' + (i + 1) + '</td>' +
+                  '<td class="py-2 px-3 font-black text-slate-900">[' + ev.u.group + '] ' + ev.u.name + ' ' + ev.u.deptName + '</td>' +
+                  '<td class="py-2 px-3 text-right font-black text-emerald-800">' + ev.stage2Score.toFixed(1) + '% / ' + ev.u.cutPct.toFixed(1) + '%</td>' +
+                  '<td class="py-2 px-3 text-[11px] text-slate-700">' + ev.formulaText + ' · ' + ev.engImpactText + '</td>' +
+                  '<td class="py-2 px-3 text-center font-black text-emerald-800">' + ev.combinedLabel + ' ' + ev.prob + '%</td>' +
+                '</tr>';
+              }).join('') +
+            '</tbody>' +
+          '</table>' +
+        '</div>' +
+        '<div class="rounded-2xl bg-slate-900 text-slate-100 p-4 sm:p-5 space-y-2 text-xs leading-relaxed">' +
+          '<p class="text-sm font-black text-amber-300">🎓 수석 입시 컨설턴트 종합 총평</p>' +
+          '<p>• <strong>성적 구조 평가:</strong> 국·수·탐 평균 백분위 <strong>' + scoreInfo.avgPct.toFixed(1) + '%(환산 ' + scoreInfo.avg.toFixed(2) + '등급)</strong> 기준으로, 단순 평균 반영 대학보다 <strong>강점 영역 가중치가 높거나 최저 영역을 제외하는 대학</strong>을 선택할 때 실제 환산점이 평균 대비 우위를 보입니다.</p>' +
+          '<p>• <strong>가·나·다군 원서 포트폴리오 균형:</strong> 최종 추천 3장 조합(가군·나군·다군 각 1곳) 중 <strong>' + passInOpt3 + '개 군이 합격예측(52% 이상)</strong>으로 설계되었습니다. 다군(충원율 120~190%대)의 높은 추가합격 회전율을 활용해 가·나군 중 1곳은 적정~소신 상향 카드로 배치하는 전략을 권장합니다.</p>' +
+          '<p>• <strong>최종 원서 접수 전 체크리스트:</strong> 실제 원서 마감 직전 대학별 최종 모집인원(수시 이월 인원 반영)과 최근 5개년 경쟁률 추이(제3장 참조)를 마지막으로 대조해 경쟁률 급등 학과를 피하면 합격 확률을 더욱 높일 수 있습니다.</p>' +
+        '</div>';
     }
 
     function copyStage2Final3Text() {
@@ -2355,66 +2796,7 @@
       renderMySideInCompare(scoreInfo);
 
       var myUnivs = portfolioIds.map(function(id) { return UNIVS.find(function(x) { return x.id === id; }); }).filter(Boolean);
-      var scoredAll = UNIVS.map(function(u) { return { u: u, p: calcUnivPrecision(u, scoreInfo) }; });
-      var realisticPool = scoredAll.filter(function(item) {
-        if (!scoreInfo.hasInput) return true;
-        return item.p.prob >= 35 && item.p.diff >= -8.0;
-      });
-      var semiRealisticPool = scoredAll.filter(function(item) {
-        if (!scoreInfo.hasInput) return true;
-        return item.p.diff >= -12.0;
-      });
-      var candidatePool = realisticPool.length > 0
-        ? realisticPool
-        : (semiRealisticPool.length > 0 ? semiRealisticPool : scoredAll);
-
-      var preferredTrack = scoreInfo.tamType === '과탐' ? '자연' : (scoreInfo.tamType === '사탐' ? '인문' : '');
-      candidatePool.sort(function(a, b) {
-        var aSweet = (a.p.prob >= 52 && a.p.prob <= 92) ? 1 : 0;
-        var bSweet = (b.p.prob >= 52 && b.p.prob <= 92) ? 1 : 0;
-        if (aSweet !== bSweet) return bSweet - aSweet;
-        if (preferredTrack) {
-          var aTrk = (a.u.track === preferredTrack || a.u.track === '통합') ? 1 : 0;
-          var bTrk = (b.u.track === preferredTrack || b.u.track === '통합') ? 1 : 0;
-          if (aTrk !== bTrk) return bTrk - aTrk;
-        }
-        var aGap = Math.abs(a.p.diff);
-        var bGap = Math.abs(b.p.diff);
-        if (Math.abs(aGap - bGap) > 0.3) return aGap - bGap;
-        return b.p.prob - a.p.prob;
-      });
-
-      var aiPicks = [];
-      var usedBaseUnivs = {};
-
-      ['가군', '나군', '다군'].forEach(function(grp) {
-        var hit = candidatePool.find(function(x) {
-          var baseN = normalizeBaseUnivName(x.u.name);
-          return x.u.termType === '4년제' && x.u.group === grp && !usedBaseUnivs[baseN];
-        });
-        if (hit) {
-          aiPicks.push(hit.u);
-          usedBaseUnivs[normalizeBaseUnivName(hit.u.name)] = true;
-        }
-      });
-
-      for (var k = 0; k < candidatePool.length && aiPicks.length < 4; k++) {
-        var candU = candidatePool[k].u;
-        var baseName = normalizeBaseUnivName(candU.name);
-        if (candU.termType === '4년제' && !usedBaseUnivs[baseName]) {
-          aiPicks.push(candU);
-          usedBaseUnivs[baseName] = true;
-        }
-      }
-
-      for (var m = 0; m < candidatePool.length && aiPicks.length < 4; m++) {
-        var candAny = candidatePool[m].u;
-        var baseAny = normalizeBaseUnivName(candAny.name);
-        if (!usedBaseUnivs[baseAny]) {
-          aiPicks.push(candAny);
-          usedBaseUnivs[baseAny] = true;
-        }
-      }
+      var aiPicks = getAiDistinctPicks(scoreInfo);
 
       function toCard(u) {
         var p = calcUnivPrecision(u, scoreInfo);
