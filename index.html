@@ -45,6 +45,9 @@
         <button type="button" onclick="openApiKeyModal()" id="api-status-btn" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition cursor-pointer whitespace-nowrap">
           ⚙️ AI API 키 설정 (기본모드)
         </button>
+        <button type="button" onclick="sendToStage2Precision()" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition cursor-pointer whitespace-nowrap">
+          🎯 2차 정밀 환산기
+        </button>
         <a href="https://susi-university.vercel.app/" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold transition whitespace-nowrap">
           수시 분석기
         </a>
@@ -301,9 +304,14 @@
             <p class="text-xs font-extrabold text-slate-300">아직 담은 대학이 없습니다.</p>
             <p class="text-[11px] text-slate-500">대학 카드의 [☆ 담기] 또는 상세 팝업에서 가·나·다군 조합을 만들어 보세요.</p>
           </div>
-          <div class="grid grid-cols-2 gap-2.5 pt-1 no-print">
-            <button type="button" onclick="copyPortfolioText()" class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black transition cursor-pointer">카톡/텍스트 복사</button>
-            <button type="button" onclick="window.print()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black transition cursor-pointer">인쇄 / PDF 저장</button>
+          <div class="space-y-2 pt-1 no-print">
+            <button type="button" onclick="sendToStage2Precision()" class="w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition cursor-pointer shadow-xs">
+              🎯 학생 OK 확정 → 2차 정밀 계산기로 보내기
+            </button>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="copyPortfolioText()" class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black transition cursor-pointer">카톡/텍스트 복사</button>
+              <button type="button" onclick="window.print()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black transition cursor-pointer">인쇄 / PDF 저장</button>
+            </div>
           </div>
         </section>
 
@@ -1338,6 +1346,48 @@
           '<button type="button" onclick="event.stopPropagation(); togglePortfolio(\'' + id + '\')" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold cursor-pointer shrink-0">삭제</button>' +
         '</div>';
       }).join('');
+    }
+
+    function sendToStage2Precision() {
+      var scoreInfo = computeAverageGrade();
+      var fallbackPct = scoreInfo.avgPct > 0 ? scoreInfo.avgPct : 75;
+      var korPct = Math.round((scoreInfo.effPctKor > 0 ? scoreInfo.effPctKor : fallbackPct) * 10) / 10;
+      var mathPct = Math.round((scoreInfo.effPctMath > 0 ? scoreInfo.effPctMath : fallbackPct) * 10) / 10;
+      var engGrade = scoreInfo.engGrade > 0 ? scoreInfo.engGrade : 3;
+
+      var t1El = document.getElementById('tam-val-1');
+      var t2El = document.getElementById('tam-val-2');
+      var s1El = document.getElementById('tam-subj-1');
+      var s2El = document.getElementById('tam-subj-2');
+      function rawToPct(val) {
+        if (val <= 0) return 0;
+        if (scoreMode === 'pct') return Math.max(1, Math.min(100, val));
+        if (scoreMode === 'std') return stdToPct(val, 'tam');
+        return ENG_GRADE_TO_PCT[Math.round(Math.max(1, Math.min(9, val)))] || 60;
+      }
+      var t1Raw = (s1El && s1El.value && t1El && t1El.value !== '') ? (parseFloat(t1El.value) || 0) : 0;
+      var t2Raw = (s2El && s2El.value && t2El && t2El.value !== '') ? (parseFloat(t2El.value) || 0) : 0;
+      var tam1Pct = t1Raw > 0 ? rawToPct(t1Raw) : (scoreInfo.effPctTam > 0 ? scoreInfo.effPctTam : 0);
+      var tam2Pct = t2Raw > 0 ? rawToPct(t2Raw) : 0;
+
+      var univNames = portfolioIds.map(function(id) {
+        var u = UNIVS.find(function(x) { return x.id === id; });
+        return u ? u.name : '';
+      }).filter(Boolean);
+
+      var params = new URLSearchParams();
+      params.set('kor', String(korPct));
+      params.set('math', String(mathPct));
+      params.set('eng', String(engGrade));
+      params.set('tam1', String(Math.round(tam1Pct * 10) / 10));
+      params.set('tam2', String(Math.round(tam2Pct * 10) / 10));
+      if (univNames.length > 0) {
+        params.set('univs', univNames.join(','));
+      }
+
+      var stage2BaseUrl = window.STAGE2_PRECISION_URL || './jeongsi-stage2-precision.html';
+      var targetUrl = stage2BaseUrl + '?' + params.toString();
+      window.open(targetUrl, '_blank', 'noopener');
     }
 
     function copyPortfolioText() {

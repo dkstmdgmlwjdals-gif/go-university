@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>정시 2차 정밀 환산기 · 중하위권·여대·경기권·2년제 입학처형 시뮬레이터</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    body {
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      background-color: #F4F6FB;
+      color: #0F172A;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 shrink-0 rounded-2xl bg-indigo-600 text-white font-black text-sm flex items-center justify-center shadow-xs">
+          2차정밀
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">중하위권·여대·경기권·2년제 입학처형 2차 정밀 환산기</h1>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-black">go-university 연계 2단계</span>
+          </div>
+          <p class="text-[11px] text-slate-500">1차 go-university에서 추린 후보 대학을 학생이 확정(OK)한 뒤 · 우수 2·3영역 반영 · 영어 등급 환산표 · 탐구 1/2과목 정밀 비교</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="handoff-status-pill" class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-extrabold">
+          1차 성적 대기 중
+        </span>
+        <a href="https://go-university.vercel.app/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-extrabold transition">
+          ← 1차 go-university 열기
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- 2단계 워크플로우 안내 배너 -->
+    <section class="rounded-3xl bg-gradient-to-r from-indigo-950 via-slate-900 to-blue-950 text-white p-5 sm:p-6 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">2단계 정밀 검증 프로세스</span>
+        <span class="text-[11px] text-indigo-200 font-bold">인서울 중하위권 · 여대 포함 · 경기권 · 2년제 전문대 특화</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 space-y-1">
+          <p class="font-black text-amber-300">1단계 · go-university에서 1차 후보 추리기</p>
+          <p class="text-slate-200 leading-relaxed">전체 판에서 내 성적대 대학군을 넓게 보고, 학생과 상의해 실제 검토할 후보 대학을 먼저 추립니다.</p>
+        </div>
+        <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 space-y-1">
+          <p class="font-black text-emerald-300">2단계 · 학생 OK 확정 후 2차 사이트로 넘기기</p>
+          <p class="text-slate-200 leading-relaxed">학생이 "이 라인/대학으로 해보자"고 OK하면, URL 파라미터나 아래 빠른 불러오기·체크박스로 후보 대학을 확정합니다.</p>
+        </div>
+        <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 space-y-1">
+          <p class="font-black text-sky-300">3단계 · 반영과목·영어환산·탐구수 디테일 비교</p>
+          <p class="text-slate-200 leading-relaxed">우수 2·3영역 반영 시 빠지는 약점 과목, 대학별 영어 등급 점수, 탐구 1·2과목 차이를 나란히 비교합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 상단: 학생 성적 입력 + go-university 연동/붙여넣기 -->
+    <section class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-black">학생 수능 성적 입력 (2차 정밀 계산용)</span>
+          <span id="score-overview-badge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold">입력 대기 중</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="loadSamplePreset('midLowGap')" class="px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-[11px] font-extrabold cursor-pointer">예시 · 과목편차형(국3/수6/영3/탐1과목82)</button>
+          <button type="button" onclick="loadSamplePreset('womenMid')" class="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 text-[11px] font-extrabold cursor-pointer">예시 · 여대·인서울형(국84/수76/영2/탐83)</button>
+          <button type="button" onclick="loadSamplePreset('twoYearFit')" class="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[11px] font-extrabold cursor-pointer">예시 · 경기·2년제형(국73/수65/영4/탐1과목75)</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <!-- 국어 -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-slate-800">국어 백분위</span>
+            <select id="in-kor-subj" onchange="recalculateAll()" class="rounded-lg bg-white border border-slate-200 px-1.5 py-0.5 text-[11px] font-bold">
+              <option value="언매">언매</option>
+              <option value="화작" selected>화작</option>
+            </select>
+          </div>
+          <input id="in-kor-pct" type="number" min="0" max="100" step="0.1" value="80" oninput="recalculateAll()" class="w-full rounded-xl bg-white border border-slate-200 px-3 py-1.5 text-sm font-black text-center tabular-nums" />
+          <p class="text-[10px] text-slate-500">0~100 백분위 입력</p>
+        </div>
+
+        <!-- 수학 -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-slate-800">수학 백분위</span>
+            <select id="in-math-subj" onchange="recalculateAll()" class="rounded-lg bg-white border border-slate-200 px-1.5 py-0.5 text-[11px] font-bold">
+              <option value="미적">미적</option>
+              <option value="기하">기하</option>
+              <option value="확통" selected>확통</option>
+            </select>
+          </div>
+          <input id="in-math-pct" type="number" min="0" max="100" step="0.1" value="65" oninput="recalculateAll()" class="w-full rounded-xl bg-white border border-slate-200 px-3 py-1.5 text-sm font-black text-center tabular-nums" />
+          <p class="text-[10px] text-slate-500">0~100 백분위 입력</p>
+        </div>
+
+        <!-- 영어 -->
+        <div class="rounded-2xl bg-amber-50/50 border border-amber-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-slate-800">영어 등급</span>
+            <span class="px-1.5 py-0.5 rounded bg-white border border-amber-200 text-[10px] font-extrabold text-amber-900">1~9등급</span>
+          </div>
+          <select id="in-eng-grade" onchange="recalculateAll()" class="w-full rounded-xl bg-white border border-amber-200 px-3 py-1.5 text-sm font-black text-center">
+            <option value="1">1등급</option>
+            <option value="2">2등급</option>
+            <option value="3" selected>3등급</option>
+            <option value="4">4등급</option>
+            <option value="5">5등급</option>
+            <option value="6">6등급</option>
+            <option value="7">7등급</option>
+            <option value="8">8등급</option>
+            <option value="9">9등급</option>
+          </select>
+          <p class="text-[10px] text-amber-800">대학별 영어 환산표 적용</p>
+        </div>
+
+        <!-- 탐구 1과목 -->
+        <div class="rounded-2xl bg-emerald-50/50 border border-emerald-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-black text-slate-800">탐구 1과목</span>
+            <select id="in-tam1-type" onchange="recalculateAll()" class="rounded-lg bg-white border border-emerald-200 px-1.5 py-0.5 text-[11px] font-bold">
+              <option value="사탐" selected>사탐</option>
+              <option value="과탐">과탐</option>
+            </select>
+          </div>
+          <input id="in-tam1-pct" type="number" min="0" max="100" step="0.1" value="82" oninput="recalculateAll()" class="w-full rounded-xl bg-white border border-emerald-200 px-3 py-1.5 text-sm font-black text-center tabular-nums" />
+          <p class="text-[10px] text-emerald-800">탐구 1과목 반영 대학에 활용</p>
+        </div>
+
+        <!-- 탐구 2과목 -->
+        <div class="rounded-2xl bg-emerald-50/50 border border-emerald-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-black text-slate-800">탐구 2과목</span>
+            <span class="text-[10px] font-extrabold text-emerald-700">미입력 시 1과목만</span>
+          </div>
+          <input id="in-tam2-pct" type="number" min="0" max="100" step="0.1" value="0" oninput="recalculateAll()" class="w-full rounded-xl bg-white border border-emerald-200 px-3 py-1.5 text-sm font-black text-center tabular-nums" />
+          <p class="text-[10px] text-emerald-800">0이면 1과목만 · 0 초과 시 2과목 평균</p>
+        </div>
+      </div>
+
+      <!-- go-university에서 복사한 요약/대학명 일괄 불러오기 바 -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <div class="flex-1 space-y-1">
+          <label for="handoff-paste-input" class="block text-[11px] font-black text-slate-700">
+            🔗 go-university에서 복사한 포트폴리오/대학명 붙여넣기 (학생 OK 확정 목록 자동 매칭)
+          </label>
+          <input id="handoff-paste-input" type="text" placeholder="예: 한성대학교 경영학부, 서경대학교 컴퓨터공학과, 덕성여자대학교 경영학과, 수원대학교 정보보호학과, 동양미래대학교" class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-xs font-bold focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div class="flex items-end gap-2 shrink-0">
+          <button type="button" onclick="applyPastedCandidates()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black cursor-pointer">
+            후보 대학 반영
+          </button>
+          <button type="button" onclick="selectAllVisibleCandidates()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-extrabold cursor-pointer">
+            전체 선택
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 메인 12컬럼: 좌측 7컬럼(학생 OK 확정 후보 대학 선택 및 정밀 산출) / 우측 5컬럼(디테일 유불리·탈락/반영 과목·비교표) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- 좌측: 후보 대학 리스트 -->
+      <section class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-black text-slate-900">1차 추린 후보 대학(학생 OK 확정 목록)</h2>
+            <p class="text-[11px] text-slate-500">인서울 중하위권 · 여대 포함 · 경기권 · 2년제 중 학생과 합의한 대학을 체크해 상세 환산점과 유불리를 비교하세요.</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select id="cat-filter" onchange="renderCandidateList()" class="rounded-xl bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-xs font-extrabold">
+              <option value="전체">전체 라인 보기</option>
+              <option value="인서울중하위">인서울 중하위권</option>
+              <option value="여대">여대 라인</option>
+              <option value="경기권">경기권 4년제</option>
+              <option value="2년제">2년제 전문대</option>
+            </select>
+            <span id="selected-count-pill" class="px-2.5 py-1 rounded-xl bg-indigo-100 text-indigo-900 text-xs font-black">확정 0곳</span>
+          </div>
+        </div>
+
+        <div id="candidate-list-container" class="space-y-2.5"></div>
+      </section>
+
+      <!-- 우측: 학생 OK 대학 정밀 비교 & 디테일 분석 -->
+      <section class="lg:col-span-5 space-y-5">
+        <div class="rounded-3xl bg-slate-950 text-white p-5 sm:p-6 shadow-md space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-black">2차 정밀 비교 리포트</span>
+              <h2 class="text-base font-black mt-1">확정 대학별 환산점 · 반영/제외 과목 분석</h2>
+            </div>
+            <button type="button" onclick="copyDetailedReport()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black cursor-pointer">
+              결과 복사
+            </button>
+          </div>
+
+          <div id="detail-comparison-box" class="space-y-3 text-xs">
+            <p class="text-slate-400 text-center py-6 bg-slate-900 rounded-2xl border border-slate-800">
+              좌측에서 학생이 OK한 후보 대학을 선택하면 대학별 환산점수, 반영/제외 과목, 영어 환산점, 70% 컷 대비 격차가 표시됩니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-white border border-slate-200 p-5 shadow-xs space-y-2.5 text-xs">
+          <h3 class="font-black text-slate-900">💡 중하위권·여대·경기권·2년제 2차 점검 체크포인트</h3>
+          <ul class="space-y-1.5 text-slate-600 leading-relaxed list-disc pl-4">
+            <li><strong>우수 2·3영역 반영 대학:</strong> 약점 과목이 1~2개 있더라도 강점 과목 2~3개가 살아나면 실제 체감 라인이 한 단계 올라갈 수 있습니다.</li>
+            <li><strong>영어 등급 환산표 차이:</strong> 같은 3등급·4등급이라도 대학별 등급 환산점수 표에 따라 유불리가 달라집니다.</li>
+            <li><strong>탐구 1과목 vs 2과목 평균:</strong> 탐구 한 과목 성적이 돋보이는 경우 탐구 1과목 반영 대학의 점수를 별도로 비교해야 합니다.</li>
+            <li><strong>2년제 전문대 병행:</strong> 4년제 가·나·다군 3회 지원과 별도로 복수 지원이 가능하므로 희망 계열·실무 연계 카드로 함께 검토합니다.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    var OFFICIAL_DB = [{"id": "hansung-biz", "name": "한성대학교", "group": "다군", "region": "서울", "termType": "4년제", "deptName": "경영학부", "track": "인문/상경", "totalScore": 1000, "basis": "pct", "pickRule": "best2_plus1", "weights": [35, 35, 30], "tamCount": 1, "engMode": "table", "engTable": [140, 136, 130, 120, 105, 85, 60, 35, 10], "bonusRule": "none", "bonusAmount": 0, "cutOfficial": 762.5, "cutPctApprox": 77.5, "quota": 55, "addPassPct": 145, "rate2026": 11.4, "notes": "다군 모집·충원율 높은 편. 약점 1과목이 빠지는 구조라 편차 있는 3~5등급대에 유리한 편."}, {"id": "hansung-sw", "name": "한성대학교", "group": "다군", "region": "서울", "termType": "4년제", "deptName": "컴퓨터공학부", "track": "자연/공학", "totalScore": 1000, "basis": "pct", "pickRule": "best2_plus1", "weights": [40, 35, 25], "tamCount": 1, "engMode": "table", "engTable": [140, 136, 130, 120, 105, 85, 60, 35, 10], "bonusRule": "math_sci", "bonusAmount": 20, "cutOfficial": 774.0, "cutPctApprox": 78.5, "quota": 48, "addPassPct": 135, "rate2026": 12.8, "notes": "수학·과탐 활용 시 가산 요소가 붙는 구조. 다군 특성상 군 내 경쟁률·추합 변동 폭 확인 필수."}, {"id": "seokyeong-biz", "name": "서경대학교", "group": "다군", "region": "서울", "termType": "4년제", "deptName": "경영학부", "track": "인문/상경", "totalScore": 1000, "basis": "pct", "pickRule": "best3", "weights": [40, 35, 25], "tamCount": 1, "engMode": "table", "engTable": [150, 138, 124, 106, 84, 60, 35, 15, 0], "bonusRule": "none", "bonusAmount": 0, "cutOfficial": 748.0, "cutPctApprox": 75.5, "quota": 42, "addPassPct": 140, "rate2026": 10.9, "notes": "우수 3영역 반영 방식. 영어 3등급 이하 구간에서 점수 낙폭이 커지므로 영어 등급별 환산표 대조가 중요."}, {"id": "seokyeong-cs", "name": "서경대학교", "group": "다군", "region": "서울", "termType": "4년제", "deptName": "컴퓨터공학과", "track": "자연/공학", "totalScore": 1000, "basis": "pct", "pickRule": "best3", "weights": [40, 35, 25], "tamCount": 1, "engMode": "table", "engTable": [150, 138, 124, 106, 84, 60, 35, 15, 0], "bonusRule": "sci", "bonusAmount": 15, "cutOfficial": 754.5, "cutPctApprox": 76.0, "quota": 36, "addPassPct": 130, "rate2026": 11.7, "notes": "우수 3영역 반영 + 탐구 1과목 반영 구조. 3~5등급대 공학계열 탐색 시 비교 대상."}, {"id": "sahmyook-biz", "name": "삼육대학교", "group": "다군", "region": "서울", "termType": "4년제", "deptName": "경영학과", "track": "인문/상경", "totalScore": 1000, "basis": "pct", "pickRule": "best3", "weights": [35, 35, 30], "tamCount": 1, "engMode": "table", "engTable": [200, 194, 186, 174, 158, 136, 100, 60, 20], "bonusRule": "none", "bonusAmount": 0, "cutOfficial": 778.0, "cutPctApprox": 77.0, "quota": 50, "addPassPct": 150, "rate2026": 12.2, "notes": "영어 등급 환산점수 폭이 비교적 완만한 편이라 영어 2~4등급 학생이 국·수·탐과 조합할 때 유불리를 따져볼 만함."}, {"id": "duksung-biz", "name": "덕성여자대학교", "group": "가군", "region": "서울", "termType": "4년제", "deptName": "경영학과", "track": "인문/여대", "totalScore": 1000, "basis": "pct", "pickRule": "best3", "weights": [40, 35, 25], "tamCount": 2, "engMode": "table", "engTable": [150, 144, 136, 122, 102, 78, 50, 25, 0], "bonusRule": "none", "bonusAmount": 0, "cutOfficial": 792.0, "cutPctApprox": 80.5, "quota": 45, "addPassPct": 95, "rate2026": 5.4, "notes": "가군 서울 여대 라인. 우수 3영역 반영이 적용되어 취약 1과목을 빼고 강점 과목을 살릴 수 있는지 확인해야 함."}, {"id": "duksung-cs", "name": "덕성여자대학교", "group": "가군", "region": "서울", "termType": "4년제", "deptName": "컴퓨터공학과", "track": "자연/여대", "totalScore": 1000, "basis": "pct", "pickRule": "best3", "weights": [40, 35, 25], "tamCount": 2, "engMode": "table", "engTable": [150, 144, 136, 122, 102, 78, 50, 25, 0], "bonusRule": "math_sci", "bonusAmount": 20, "cutOfficial": 798.5, "cutPctApprox": 81.2, "quota": 32, "addPassPct": 90, "rate2026": 5.8, "notes": "가군 여대 자연·공학 라인. 수학·탐구 성적과 영어 등급 환산점의 균형을 함께 점검."}, {"id": "dongduk-biz", "name": "동덕여자대학교", "group": "나군", "region": "서울", "termType": "4년제", "deptName": "경영학전공", "track": "인문/여대", "totalScore": 1000, "basis": "pct", "pickRule": "best3", "weights": [40, 35, 25], "tamCount": 2, "engMode": "table", "engTable": [150, 145, 137, 124, 104, 80, 52, 25, 0], "bonusRule": "none", "bonusAmount": 0, "cutOfficial": 795.0, "cutPctApprox": 80.8, "quota": 44, "addPassPct": 90, "rate2026": 5.2, "notes": "나군 서울 여대 라인. 우수 3영역 반영 시 국·수·탐·영 중 어떤 영역이 상위 3개에 들어가는지 시뮬레이션 필요."}, {"id": "swu-biz", "name": "서울여자대학교", "group": "가군", "region": "서울", "termType": "4년제", "deptName": "경영학과", "track": "인문/여대", "totalScore": 1000, "basis": "pct", "pickRule": "best3", "weights": [40, 35, 25], "tamCount": 2, "engMode": "table", "engTable": [200, 192, 180, 162, 138, 108, 70, 35, 0], "bonusRule": "none", "bonusAmount": 0, "cutOfficial": 804.0, "cutPctApprox": 81.8, "quota": 40, "addPassPct": 88, "rate2026": 5.1, "notes": "가군 서울 여대 라인. 영어 반영 비중·등급 환산점 구조가 명확하므로 영어 등급 변동에 따른 민감도를 확인."}, {"id": "suwon-sw", "name": "수원대학교", "group": "다군", "region": "경기권", "termType": "4년제", "deptName": "정보보호학과", "track": "자연/공학", "totalScore": 1000, "basis": "pct", "pickRule": "best2", "weights": [55, 45], "tamCount": 1, "engMode": "table", "engTable": [150, 142, 132, 118, 100, 80, 55, 30, 10], "bonusRule": "none", "bonusAmount": 0, "cutOfficial": 712.0, "cutPctApprox": 71.5, "quota": 52, "addPassPct": 135, "rate2026": 8.9, "notes": "상위 2영역 반영 구조가 핵심! 한두 과목이 낮아도 강한 2개 영역 점수로 만회할 수 있는지 먼저 확인해야 함."}, {"id": "kyonggi-biz", "name": "경기대학교", "group": "다군", "region": "경기권", "termType": "4년제", "deptName": "경영학부", "track": "인문/상경", "totalScore": 1000, "basis": "pct", "pickRule": "best3", "weights": [40, 35, 25], "tamCount": 1, "engMode": "table", "engTable": [150, 140, 128, 110, 88, 65, 40, 20, 0], "bonusRule": "none", "bonusAmount": 0, "cutOfficial": 760.0, "cutPctApprox": 77.0, "quota": 58, "addPassPct": 140, "rate2026": 9.8, "notes": "경기권 다군 주요 선택지. 우수 3영역 반영 + 탐구 1과목 기준으로 3~4등급대 학생이 자주 비교하는 라인."}, {"id": "yongin-health", "name": "용인대학교", "group": "다군", "region": "경기권", "termType": "4년제", "deptName": "보건·경영계열", "track": "인문/실무", "totalScore": 1000, "basis": "pct", "pickRule": "best2", "weights": [50, 50], "tamCount": 1, "engMode": "table", "engTable": [150, 140, 128, 112, 92, 70, 45, 20, 0], "bonusRule": "none", "bonusAmount": 0, "cutOfficial": 735.0, "cutPctApprox": 74.0, "quota": 46, "addPassPct": 130, "rate2026": 8.4, "notes": "상위 2영역 50:50 반영 모델. 편차가 큰 3~5등급대 학생의 대안 시나리오를 빠르게 점검하기 좋음."}, {"id": "dongyang-2y-biz", "name": "동양미래대학교(2년제)", "group": "수시·정시병행", "region": "서울", "termType": "2년제", "deptName": "경영학과", "track": "2년제/실무", "totalScore": 1000, "basis": "pct", "pickRule": "best2", "weights": [50, 50], "tamCount": 1, "engMode": "table", "engTable": [150, 142, 132, 118, 100, 80, 55, 30, 10], "bonusRule": "none", "bonusAmount": 0, "cutOfficial": 725.0, "cutPctApprox": 73.0, "quota": 65, "addPassPct": 125, "rate2026": 7.7, "notes": "4년제 가·나·다군과 별도로 복수 지원 가능. 실무·취업 연계 및 최우수 2영역 반영 구조 확인."}, {"id": "inhartc-2y-air", "name": "인하공업전문대학(2년제)", "group": "정시복수지원", "region": "경기권", "termType": "2년제", "deptName": "항공경영과", "track": "2년제/실무", "totalScore": 1000, "basis": "pct", "pickRule": "best2", "weights": [55, 45], "tamCount": 1, "engMode": "table", "engTable": [150, 142, 132, 118, 100, 80, 55, 30, 10], "bonusRule": "none", "bonusAmount": 0, "cutOfficial": 738.0, "cutPctApprox": 74.0, "quota": 55, "addPassPct": 120, "rate2026": 7.5, "notes": "전문대 인기 모집단위 라인. 4년제 정시 3회 카드와 별도로 안전·실무 카드를 확보할 때 유용."}, {"id": "bucheon-2y-nur", "name": "부천대학교(2년제)", "group": "정시복수지원", "region": "경기권", "termType": "2년제", "deptName": "보건·실무계열", "track": "2년제/실무", "totalScore": 1000, "basis": "pct", "pickRule": "best2", "weights": [50, 50], "tamCount": 1, "engMode": "table", "engTable": [150, 142, 132, 118, 100, 80, 55, 30, 10], "bonusRule": "none", "bonusAmount": 0, "cutOfficial": 688.0, "cutPctApprox": 68.5, "quota": 60, "addPassPct": 120, "rate2026": 6.9, "notes": "4~5등급대 수험생이 4년제와 병행해 현실적인 합불 선을 점검할 수 있는 2년제 모델."}];
+
+    var ENG_GRADE_PCT = { 1: 96, 2: 89, 3: 77, 4: 60, 5: 40, 6: 23, 7: 11, 8: 4, 9: 1 };
+    var selectedIds = ["hansung-biz", "duksung-biz", "suwon-sw", "dongyang-2y-biz"];
+
+    function getCategoryOfUniv(u) {
+      if (u.termType === "2년제") return "2년제";
+      if (u.track && u.track.indexOf("여대") !== -1) return "여대";
+      if (u.region === "경기권") return "경기권";
+      return "인서울중하위";
+    }
+
+    function getStudentScores() {
+      var korPct = Math.max(0, Math.min(100, parseFloat(document.getElementById("in-kor-pct").value) || 0));
+      var mathPct = Math.max(0, Math.min(100, parseFloat(document.getElementById("in-math-pct").value) || 0));
+      var engGrade = Math.max(1, Math.min(9, parseInt(document.getElementById("in-eng-grade").value, 10) || 3));
+      var tam1Pct = Math.max(0, Math.min(100, parseFloat(document.getElementById("in-tam1-pct").value) || 0));
+      var tam2Pct = Math.max(0, Math.min(100, parseFloat(document.getElementById("in-tam2-pct").value) || 0));
+
+      var korSubj = document.getElementById("in-kor-subj").value;
+      var mathSubj = document.getElementById("in-math-subj").value;
+      var tam1Type = document.getElementById("in-tam1-type").value;
+
+      var tam1Effective = tam1Pct > 0 ? tam1Pct : 0;
+      var tam2Effective = tam2Pct > 0 ? tam2Pct : 0;
+      var tamAvg2 = (tam1Effective > 0 && tam2Effective > 0)
+        ? ((tam1Effective + tam2Effective) / 2)
+        : (tam1Effective > 0 ? tam1Effective : tam2Effective);
+      var tamBest1 = Math.max(tam1Effective, tam2Effective);
+
+      var engAsPct = ENG_GRADE_PCT[engGrade] || 60;
+
+      return {
+        korPct: korPct,
+        mathPct: mathPct,
+        engGrade: engGrade,
+        engAsPct: engAsPct,
+        tam1Pct: tam1Effective,
+        tam2Pct: tam2Effective,
+        tamAvg2: tamAvg2,
+        tamBest1: tamBest1,
+        korSubj: korSubj,
+        mathSubj: mathSubj,
+        tam1Type: tam1Type
+      };
+    }
+
+    function calcOfficialUnivScore(u, st) {
+      var tamScorePct = (u.tamCount === 1) ? st.tamBest1 : st.tamAvg2;
+      var tamUsedLabel = (u.tamCount === 1)
+        ? ("탐구 1과목(" + tamScorePct.toFixed(1) + "%)")
+        : ((st.tam1Pct > 0 && st.tam2Pct > 0)
+            ? ("탐구 2과목 평균(" + tamScorePct.toFixed(1) + "%)")
+            : ("탐구 입력 1과목(" + tamScorePct.toFixed(1) + "%)"));
+
+      var candidates = [
+        { key: "kor", label: "국어(" + st.korSubj + ")", pct: st.korPct },
+        { key: "math", label: "수학(" + st.mathSubj + ")", pct: st.mathPct },
+        { key: "eng", label: "영어(" + st.engGrade + "등급)", pct: st.engAsPct },
+        { key: "tam", label: tamUsedLabel, pct: tamScorePct }
+      ];
+
+      candidates.sort(function(a, b) { return b.pct - a.pct; });
+
+      var picked = [];
+      var dropped = [];
+      var weights = u.weights || [40, 35, 25];
+
+      if (u.pickRule === "best2") {
+        picked = candidates.slice(0, 2);
+        dropped = candidates.slice(2);
+      } else if (u.pickRule === "best2_plus1") {
+        picked = candidates.slice(0, 3);
+        dropped = candidates.slice(3);
+      } else {
+        picked = candidates.slice(0, 3);
+        dropped = candidates.slice(3);
+      }
+
+      // 1000점 만점 기준 산출 (기본 비율 점수 820점 + 영어 등급 환산표 180점 근사 스케일링)
+      var wSum = weights.reduce(function(a, b) { return a + b; }, 0) || 100;
+      var ratioWeightedPct = 0;
+      for (var i = 0; i < picked.length; i++) {
+        var w = weights[i] || weights[weights.length - 1] || 25;
+        ratioWeightedPct += picked[i].pct * (w / wSum);
+      }
+
+      var basePts = ratioWeightedPct * 8.2; // 최대 820점
+      var engTableVal = (u.engTable && u.engTable[st.engGrade - 1] !== undefined) ? u.engTable[st.engGrade - 1] : 100;
+      // engTable의 1등급(140~200)을 180점 만점 스케일로 환산
+      var maxEngInTable = Math.max.apply(null, u.engTable || [150]) || 150;
+      var engPts = (engTableVal / maxEngInTable) * 180;
+
+      var bonusPts = 0;
+      if (u.bonusRule === "math_sci" && (st.mathSubj === "미적" || st.mathSubj === "기하" || st.tam1Type === "과탐")) {
+        bonusPts = u.bonusAmount || 0;
+      } else if (u.bonusRule === "sci" && st.tam1Type === "과탐") {
+        bonusPts = u.bonusAmount || 0;
+      }
+
+      var finalPts = Math.round((basePts + engPts + bonusPts) * 10) / 10;
+      var diffPts = Math.round((finalPts - u.cutOfficial) * 10) / 10;
+
+      var judgment = "소신·도전";
+      var badgeCls = "bg-rose-100 text-rose-800";
+      if (diffPts >= 12) {
+        judgment = "안정권";
+        badgeCls = "bg-emerald-100 text-emerald-900";
+      } else if (diffPts >= -8) {
+        judgment = "적정·경합권";
+        badgeCls = "bg-blue-100 text-blue-900";
+      }
+
+      return {
+        finalPts: finalPts,
+        diffPts: diffPts,
+        judgment: judgment,
+        badgeCls: badgeCls,
+        picked: picked,
+        dropped: dropped,
+        engTableVal: engTableVal,
+        bonusPts: bonusPts,
+        tamUsedLabel: tamUsedLabel
+      };
+    }
+
+    function loadSamplePreset(type) {
+      if (type === "midLowGap") {
+        document.getElementById("in-kor-subj").value = "언매";
+        document.getElementById("in-kor-pct").value = 85;
+        document.getElementById("in-math-subj").value = "확통";
+        document.getElementById("in-math-pct").value = 35;
+        document.getElementById("in-eng-grade").value = "3";
+        document.getElementById("in-tam1-type").value = "사탐";
+        document.getElementById("in-tam1-pct").value = 82;
+        document.getElementById("in-tam2-pct").value = 0;
+      } else if (type === "womenMid") {
+        document.getElementById("in-kor-subj").value = "화작";
+        document.getElementById("in-kor-pct").value = 84;
+        document.getElementById("in-math-subj").value = "확통";
+        document.getElementById("in-math-pct").value = 76;
+        document.getElementById("in-eng-grade").value = "2";
+        document.getElementById("in-tam1-type").value = "사탐";
+        document.getElementById("in-tam1-pct").value = 83;
+        document.getElementById("in-tam2-pct").value = 81;
+      } else if (type === "twoYearFit") {
+        document.getElementById("in-kor-subj").value = "화작";
+        document.getElementById("in-kor-pct").value = 73;
+        document.getElementById("in-math-subj").value = "확통";
+        document.getElementById("in-math-pct").value = 65;
+        document.getElementById("in-eng-grade").value = "4";
+        document.getElementById("in-tam1-type").value = "사탐";
+        document.getElementById("in-tam1-pct").value = 75;
+        document.getElementById("in-tam2-pct").value = 0;
+      }
+      recalculateAll();
+    }
+
+    function toggleCandidate(id) {
+      var idx = selectedIds.indexOf(id);
+      if (idx !== -1) selectedIds.splice(idx, 1);
+      else selectedIds.push(id);
+      recalculateAll();
+    }
+
+    function selectAllVisibleCandidates() {
+      var cat = document.getElementById("cat-filter").value;
+      var visible = OFFICIAL_DB.filter(function(u) {
+        return cat === "전체" || getCategoryOfUniv(u) === cat;
+      });
+      visible.forEach(function(u) {
+        if (selectedIds.indexOf(u.id) === -1) selectedIds.push(u.id);
+      });
+      recalculateAll();
+    }
+
+    function applyPastedCandidates() {
+      var raw = (document.getElementById("handoff-paste-input").value || "").trim();
+      if (!raw) return;
+      var tokens = raw.split(/[,·\n|]+/).map(function(t) { return t.trim().toLowerCase(); }).filter(Boolean);
+      var matched = [];
+      OFFICIAL_DB.forEach(function(u) {
+        var hay = (u.name + " " + u.deptName).toLowerCase();
+        var hit = tokens.some(function(tok) {
+          return hay.indexOf(tok) !== -1 || tok.indexOf(u.name.replace("대학교", "").toLowerCase()) !== -1;
+        });
+        if (hit && matched.indexOf(u.id) === -1) matched.push(u.id);
+      });
+      if (matched.length > 0) {
+        selectedIds = matched;
+        recalculateAll();
+        alert(matched.length + "개 후보 대학이 2차 정밀 비교 목록에 반영되었습니다.");
+      } else {
+        alert("입력하신 텍스트와 일치하는 중하위권·여대·경기권·2년제 후보를 찾지 못했습니다. 대학명이나 학과명을 포함해 입력해 보세요.");
+      }
+    }
+
+    function renderCandidateList() {
+      var st = getStudentScores();
+      var cat = document.getElementById("cat-filter").value;
+      var listEl = document.getElementById("candidate-list-container");
+      var list = OFFICIAL_DB.filter(function(u) {
+        return cat === "전체" || getCategoryOfUniv(u) === cat;
+      });
+
+      document.getElementById("selected-count-pill").textContent = "확정 " + selectedIds.length + "곳";
+
+      listEl.innerHTML = list.map(function(u) {
+        var checked = selectedIds.indexOf(u.id) !== -1;
+        var calc = calcOfficialUnivScore(u, st);
+        var catName = getCategoryOfUniv(u);
+        var pickText = u.pickRule === "best2" ? "우수 2영역" : "우수 3영역(차등가중)";
+        return (
+          '<div onclick="toggleCandidate('' + u.id + '')" class="rounded-2xl border ' +
+          (checked ? 'border-indigo-500 bg-indigo-50/40' : 'border-slate-200 bg-white hover:border-slate-300') +
+          ' p-3.5 cursor-pointer transition flex items-start justify-between gap-3">' +
+            '<div class="flex items-start gap-2.5 min-w-0">' +
+              '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onclick="event.stopPropagation(); toggleCandidate('' + u.id + '')" class="mt-1 w-4 h-4 accent-indigo-600 cursor-pointer shrink-0" />' +
+              '<div class="min-w-0 space-y-1">' +
+                '<div class="flex items-center gap-1.5 flex-wrap">' +
+                  '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-black">' + catName + '</span>' +
+                  '<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-extrabold">' + u.group + ' · ' + u.region + '</span>' +
+                  '<span class="text-sm font-black text-slate-900">' + u.name + '</span>' +
+                  '<span class="text-xs font-bold text-slate-600">' + u.deptName + '</span>' +
+                '</div>' +
+                '<p class="text-[11px] text-slate-500">' + pickText + ' · 탐구 ' + u.tamCount + '과목 반영 · 기준컷 ' + u.cutOfficial.toFixed(1) + '/' + u.totalScore + '점</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="text-right shrink-0 space-y-1">' +
+              '<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-black ' + calc.badgeCls + '">' + calc.judgment + '</span>' +
+              '<div class="text-xs font-black text-slate-900 tabular-nums">' + calc.finalPts.toFixed(1) + '점</div>' +
+              '<div class="text-[10px] font-bold ' + (calc.diffPts >= 0 ? 'text-emerald-700' : 'text-rose-700') + ' tabular-nums">' + (calc.diffPts >= 0 ? '+' : '') + calc.diffPts.toFixed(1) + '점</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function renderDetailComparison() {
+      var st = getStudentScores();
+      var box = document.getElementById("detail-comparison-box");
+      var pickedUnivs = OFFICIAL_DB.filter(function(u) { return selectedIds.indexOf(u.id) !== -1; });
+
+      if (pickedUnivs.length === 0) {
+        box.innerHTML = '<p class="text-slate-400 text-center py-6 bg-slate-900 rounded-2xl border border-slate-800">학생이 OK한 후보 대학을 1곳 이상 선택해 주세요.</p>';
+        return;
+      }
+
+      box.innerHTML = pickedUnivs.map(function(u, idx) {
+        var c = calcOfficialUnivScore(u, st);
+        var pickedNames = c.picked.map(function(p) { return p.label; }).join(", ");
+        var droppedNames = c.dropped.length > 0
+          ? c.dropped.map(function(d) { return d.label; }).join(", ")
+          : "없음";
+
+        return (
+          '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div>' +
+                '<span class="text-amber-400 font-black mr-1">' + (idx + 1) + '.</span>' +
+                '<span class="text-sm font-black text-white">' + u.name + '</span> ' +
+                '<span class="text-xs text-slate-300">' + u.deptName + ' (' + u.group + '·' + u.region + ')</span>' +
+              '</div>' +
+              '<span class="px-2 py-0.5 rounded text-[10px] font-black ' + c.badgeCls + '">' + c.judgment + '</span>' +
+            '</div>' +
+            '<div class="flex items-center justify-between bg-slate-950/80 rounded-xl px-3 py-2 border border-slate-800">' +
+              '<span class="text-slate-300">2차 환산점 / 기준컷</span>' +
+              '<span class="font-black text-amber-300 tabular-nums">' + c.finalPts.toFixed(1) + '점 <span class="text-slate-400 font-bold">/ ' + u.cutOfficial.toFixed(1) + '점 (' + (c.diffPts >= 0 ? '+' : '') + c.diffPts.toFixed(1) + ')</span></span>' +
+            '</div>' +
+            '<p class="text-[11px] text-emerald-300 leading-snug"><strong class="font-black">✔ 반영 영역:</strong> ' + pickedNames + '</p>' +
+            '<p class="text-[11px] text-slate-400 leading-snug"><strong class="font-black text-slate-300">➖ 제외(약점) 영역:</strong> ' + droppedNames + '</p>' +
+            '<p class="text-[11px] text-sky-300 leading-snug"><strong class="font-black">📌 영어 환산표(' + st.engGrade + '등급):</strong> ' + c.engTableVal + '점 기준 · ' + c.tamUsedLabel + (c.bonusPts > 0 ? (' · 가산 +' + c.bonusPts + '점') : '') + '</p>' +
+            '<p class="text-[11px] text-slate-300 leading-snug pt-1 border-t border-slate-800">' + u.notes + '</p>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function recalculateAll() {
+      var st = getStudentScores();
+      var parts = [
+        "국 " + st.korPct.toFixed(1) + "%",
+        "수 " + st.mathPct.toFixed(1) + "%",
+        "영 " + st.engGrade + "등급",
+        "탐1 " + st.tam1Pct.toFixed(1) + "%"
+      ];
+      if (st.tam2Pct > 0) parts.push("탐2 " + st.tam2Pct.toFixed(1) + "%");
+      document.getElementById("score-overview-badge").textContent = parts.join(" · ");
+      renderCandidateList();
+      renderDetailComparison();
+    }
+
+    function copyDetailedReport() {
+      var st = getStudentScores();
+      var pickedUnivs = OFFICIAL_DB.filter(function(u) { return selectedIds.indexOf(u.id) !== -1; });
+      if (pickedUnivs.length === 0) {
+        alert("먼저 대학을 선택해 주세요.");
+        return;
+      }
+      var lines = [
+        "[2차 정밀 환산 비교 결과 · 중하위권/여대/경기권/2년제]",
+        "성적: 국어 " + st.korPct + "%(" + st.korSubj + "), 수학 " + st.mathPct + "%(" + st.mathSubj + "), 영어 " + st.engGrade + "등급, 탐구1 " + st.tam1Pct + "%" + (st.tam2Pct > 0 ? (", 탐구2 " + st.tam2Pct + "%") : ""),
+        ""
+      ];
+      pickedUnivs.forEach(function(u, idx) {
+        var c = calcOfficialUnivScore(u, st);
+        lines.push((idx + 1) + ". " + u.name + " " + u.deptName + " [" + u.group + "·" + u.region + "] → " + c.finalPts.toFixed(1) + "점 (기준컷 " + u.cutOfficial.toFixed(1) + ", " + (c.diffPts >= 0 ? "+" : "") + c.diffPts.toFixed(1) + "점 · " + c.judgment + ")");
+        lines.push("   반영: " + c.picked.map(function(p) { return p.label; }).join(", ") + " / 제외: " + (c.dropped.length ? c.dropped.map(function(d) { return d.label; }).join(", ") : "없음"));
+      });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lines.join("\n")).then(function() {
+          alert("2차 정밀 비교 결과가 복사되었습니다.");
+        });
+      }
+    }
+
+    function parseIncomingUrlParams() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var kor = params.get("kor");
+        var math = params.get("math");
+        var eng = params.get("eng");
+        var tam1 = params.get("tam1");
+        var tam2 = params.get("tam2");
+        var univs = params.get("univs");
+        var anyParam = false;
+
+        if (kor !== null && !isNaN(parseFloat(kor))) { document.getElementById("in-kor-pct").value = parseFloat(kor); anyParam = true; }
+        if (math !== null && !isNaN(parseFloat(math))) { document.getElementById("in-math-pct").value = parseFloat(math); anyParam = true; }
+        if (eng !== null && !isNaN(parseInt(eng, 10))) { document.getElementById("in-eng-grade").value = String(Math.max(1, Math.min(9, parseInt(eng, 10)))); anyParam = true; }
+        if (tam1 !== null && !isNaN(parseFloat(tam1))) { document.getElementById("in-tam1-pct").value = parseFloat(tam1); anyParam = true; }
+        if (tam2 !== null && !isNaN(parseFloat(tam2))) { document.getElementById("in-tam2-pct").value = parseFloat(tam2); anyParam = true; }
+
+        if (univs) {
+          var list = univs.split(",").map(function(s) { return s.trim().toLowerCase(); }).filter(Boolean);
+          var matched = [];
+          OFFICIAL_DB.forEach(function(u) {
+            if (list.some(function(item) { return u.id.toLowerCase().indexOf(item) !== -1 || u.name.toLowerCase().indexOf(item) !== -1; })) {
+              matched.push(u.id);
+            }
+          });
+          if (matched.length > 0) {
+            selectedIds = matched;
+            anyParam = true;
+          }
+        }
+
+        if (anyParam) {
+          document.getElementById("handoff-status-pill").textContent = "go-university 연동 성적/후보 적용됨";
+        }
+      } catch (e) {}
+    }
+
+    parseIncomingUrlParams();
+    recalculateAll();
+  </script>
+</body>
+</html>
