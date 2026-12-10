@@ -1504,10 +1504,17 @@
         if (!scoreInfo.hasInput) return true;
         return item.p.prob >= 35 && item.p.diff >= -8.0;
       });
-      var candidatePool = realisticPool.length > 0 ? realisticPool : scoredAll;
+      var semiRealisticPool = scoredAll.filter(function(item) {
+        if (!scoreInfo.hasInput) return true;
+        return item.p.diff >= -12.0;
+      });
+      var candidatePool = realisticPool.length > 0
+        ? realisticPool
+        : (semiRealisticPool.length > 0 ? semiRealisticPool : scoredAll);
+
       candidatePool.sort(function(a, b) {
-        var aSweet = (a.p.prob >= 52 && a.p.prob <= 90) ? 1 : 0;
-        var bSweet = (b.p.prob >= 52 && b.p.prob <= 90) ? 1 : 0;
+        var aSweet = (a.p.prob >= 50 && a.p.prob <= 92) ? 1 : 0;
+        var bSweet = (b.p.prob >= 50 && b.p.prob <= 92) ? 1 : 0;
         if (aSweet !== bSweet) return bSweet - aSweet;
         var aGap = Math.abs(a.p.diff);
         var bGap = Math.abs(b.p.diff);
@@ -1557,7 +1564,7 @@
       btn.disabled = true;
       btn.textContent = '⏳ AI 분석 중...';
       try {
-        var sys = '대한민국 정시 입시 컨설턴트입니다. JSON 형식으로만 답하세요.\n{"comparison":"4줄 핵심 요약"}' + getAiLessonsPromptSuffix();
+        var sys = '대한민국 정시 입시 컨설턴트입니다. 학생 성적에 현실적으로 맞는 대학 위주로만 현실적인 비교 조언을 작성하세요. JSON 형식으로만 답하세요.\n{"comparison":"4줄 핵심 요약"}' + getAiLessonsPromptSuffix();
         var usr = '국어 ' + scoreInfo.effPctKor + '%, 수학 ' + scoreInfo.effPctMath + '%, 영어 ' + scoreInfo.engGrade + '등급, 탐구 ' + scoreInfo.effPctTam + '%\n추천: ' + aiPicks.map(function(u) { return u.name + ' ' + u.deptName; }).join(', ');
         var res = await callGenerativeAI(sys, usr, true);
         var cleaned = res.text.replace(/```json/gi, '').replace(/```/g, '').trim();
