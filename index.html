@@ -443,7 +443,7 @@
           <button type="button" onclick="generateAndOpenDeepReport(false)" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer transition shadow-xs">
             📄 심층 포트폴리오 리포트 생성 &amp; 인쇄
           </button>
-          <button type="button" onclick="syncAndHighlightStage2(true)" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer transition">
+          <button type="button" onclick="syncAndHighlightStage2(true)" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer transition">
             ↺ 1차 자료 다시 불러오기
           </button>
           <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer transition">
@@ -861,6 +861,7 @@
   <script>
     var API_STORAGE_KEY = 'suneungae_hakjong_ai_cfg_v1';
     var CUSTOM_DB_KEY = 'suneungae_jeongsi_custom_db_v3';
+    var COLLECTED_DB_KEY = 'suneungae_jeongsi_collected_db_v1';
     var TRAINER_CFG_KEY = 'suneungae_jeongsi_trainer_cfg_v1';
     var STORAGE_KEYS_TO_SCAN = ['suneungae_hakjong_ai_cfg_v1', 'suneungae_ai_cfg_v1', 'gemini_api_key', 'GEMINI_API_KEY', 'openai_api_key'];
     var GEMINI_MODEL_CANDIDATES = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
@@ -875,7 +876,6 @@
       '자연계열 지원 시 미적분·기하 및 과탐 가산점(sci_bonus, math_sci) 적용 대학과 미적용 대학의 실질 환산 격차를 구분해 전략을 제시할 것.'
     ];
 
-    // 87개 4년제 일반대학(서울 30 · 수도권 21 · 지방거점 36) × 24개 핵심 학과 = 2,088개 + 전문대학 60개 = 총 2,148개
     var UNIV_87_PROFILES = [
       ["서울대학교", "서울", "나군", 97.6, 33, 40, 0, 27, [0, -0.5, -2.0, -4.0, -6.0], "math_sci", 3.0, 22],
       ["연세대학교", "서울", "가군", 96.6, 33, 33, 17, 17, [0, -5.0, -12.5, -25.0, -40.0], "sci_bonus", 3.0, 75],
@@ -1011,6 +1011,7 @@
     ];
 
     var DEFAULT_UNIVS = [];
+    var collectedUnivs = [];
     var UNIVS = [];
     var isUsingCustomDb = false;
     var currentDbLabel = '기본 정밀 DB (102개교 · 2,148개 학과)';
@@ -1136,7 +1137,8 @@
             quotas5yr: quotas5,
             pros: uName + ' ' + dName + '(' + grp + '·' + reg + ') — 국' + wk + '/수' + wm + '/영' + wE + '/탐' + wT + ' 반영, 전년 충원율 ' + addPct + '%',
             cons: '70% 컷 백분위 ' + cutPct.toFixed(1) + '% 수준이며 영어 감점(' + engPen.join(',') + ') 및 군별 경쟁 구도 확인 필수',
-            strategy: grp + ' 모집단위로, 강점 영역 비중과 영어 감점 유불리를 점검해 상향·적정·안정 포트폴리오에 배치하세요.'
+            strategy: grp + ' 모집단위로, 강점 영역 비중과 영어 감점 유불리를 점검해 상향·적정·안정 포트폴리오에 배치하세요.',
+            dataSource: '기본DB'
           });
         });
       });
@@ -1174,7 +1176,8 @@
             quotas5yr: [quota, quota, quota, quota, quota],
             pros: cName + ' ' + dName + '(다군·전문대) — 우수 3영역 반영, 전년 충원율 ' + addPct + '%',
             cons: '전문대학 다군 전형으로 전형일정·면접 유무 및 70% 컷(' + cutPct.toFixed(1) + '%) 확인 필수',
-            strategy: '4년제 상향 지원 시 실무 중심 안전 카드로 다군에 병행 배치하기 유리합니다.'
+            strategy: '4년제 상향 지원 시 실무 중심 안전 카드로 다군에 병행 배치하기 유리합니다.',
+            dataSource: '기본DB'
           });
         });
       });
@@ -1829,7 +1832,6 @@
         return true;
       });
 
-      // 대학별로 1개 대표 카드씩 묶기 (클릭 시 해당 대학의 전체 학과 창 오픈)
       var univMap = {};
       var univOrder = [];
       filtered.forEach(function(it) {
@@ -1856,6 +1858,7 @@
         var minCut = grpObj.items.reduce(function(m, x) { return Math.min(m, x.u.cutPct); }, 999);
         var maxCut = grpObj.items.reduce(function(m, x) { return Math.max(m, x.u.cutPct); }, 0);
         var savedCnt = grpObj.items.filter(function(x) { return portfolioIds.indexOf(x.u.id) !== -1; }).length;
+        var hasWeb = grpObj.items.some(function(x) { return x.u.dataSource === '웹수집DB'; });
         var grpList = ['가군', '나군', '다군'].filter(function(g) { return grpObj.groupsSet[g]; });
         return {
           univName: grpObj.univName,
@@ -1866,6 +1869,7 @@
           minCut: minCut,
           maxCut: maxCut,
           savedCnt: savedCnt,
+          hasWeb: hasWeb,
           groupsText: grpList.join('·')
         };
       });
@@ -1881,7 +1885,7 @@
         ? (' ⚠️ 주의: 70% 컷 대비 환산점수가 12점 이상 낮은 대학(' + lowScoreGapCount + '개교)도 함께 표시 중입니다.')
         : '';
       document.getElementById('list-summary-text').textContent =
-        '총 ' + groupedUnivs.length + '개 대학 (' + filtered.length.toLocaleString() + '개 학과) · 대학 카드를 클릭하면 여러 학과가 한눈에 열립니다.' + warningSuffix;
+        '총 ' + groupedUnivs.length + '개 대학 (' + filtered.length.toLocaleString() + '개 학과) · 대학 카드를 클릭하면 기본DB + 웹수집DB 학과가 함께 열립니다.' + warningSuffix;
 
       var container = document.getElementById('univ-sections-container');
       container.innerHTML = '';
@@ -1936,6 +1940,7 @@
             '<div class="flex items-center gap-1">' +
               '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-black ' + (gObj.termType === '2년제' ? 'bg-violet-100 text-violet-800' : 'bg-slate-100 text-slate-700') + '">' + gObj.termType + '</span>' +
               '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-50 text-indigo-700">' + gObj.groupsText + '</span>' +
+              (gObj.hasWeb ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-amber-100 text-amber-900">+웹수집</span>' : '') +
             '</div>' +
             '<div class="flex items-center gap-1">' +
               '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ' + tierCls + '">' + (scoreInfo.hasInput ? (p.combinedLabel + ' ' + p.prob + '%') : ('컷 ' + gObj.minCut.toFixed(1) + '~' + gObj.maxCut.toFixed(1) + '%')) + '</span>' +
@@ -1997,9 +2002,13 @@
       var allDepts = UNIVS.filter(function(u) { return u.name === activeDeptsModalUnivName; });
       if (allDepts.length === 0) return;
 
+      var baseCnt = allDepts.filter(function(x) { return x.dataSource !== '웹수집DB'; }).length;
+      var webCnt = allDepts.filter(function(x) { return x.dataSource === '웹수집DB'; }).length;
+
       document.getElementById('depts-modal-term').textContent = allDepts[0].termType;
       document.getElementById('depts-modal-region').textContent = allDepts[0].region;
-      document.getElementById('depts-modal-count').textContent = '총 ' + allDepts.length + '개 학과';
+      document.getElementById('depts-modal-count').textContent =
+        webCnt > 0 ? ('총 ' + allDepts.length + '개 학과 (기본 ' + baseCnt + ' · 웹수집 ' + webCnt + ')') : ('총 ' + allDepts.length + '개 학과');
       document.getElementById('depts-modal-title').textContent = activeDeptsModalUnivName + ' 전체 모집단위(학과)';
       document.getElementById('depts-modal-portfolio-pill').textContent = '포트폴리오 ' + portfolioIds.length + ' / 6 담김';
 
@@ -2029,15 +2038,17 @@
       listBox.innerHTML = scoredDepts.map(function(it) {
         var u = it.u, p = it.p;
         var added = portfolioIds.indexOf(u.id) !== -1;
+        var isWeb = u.dataSource === '웹수집DB';
         var tierCls = !scoreInfo.hasInput ? 'bg-indigo-50 text-indigo-800'
           : (p.tier === '안정' ? 'bg-emerald-100 text-emerald-900' : (p.tier === '적정' ? 'bg-blue-100 text-blue-900' : 'bg-rose-100 text-rose-800'));
 
-        return '<div onclick="openUnivModal(\'' + u.id + '\')" class="rounded-2xl bg-white border ' + (added ? 'border-amber-400 ring-2 ring-amber-200' : 'border-slate-200 hover:border-blue-400') + ' p-3.5 shadow-2xs transition cursor-pointer flex flex-col justify-between space-y-2">' +
+        return '<div onclick="openUnivModal(\'' + u.id + '\')" class="rounded-2xl bg-white border ' + (added ? 'border-amber-400 ring-2 ring-amber-200' : (isWeb ? 'border-amber-300 hover:border-amber-500' : 'border-slate-200 hover:border-blue-400')) + ' p-3.5 shadow-2xs transition cursor-pointer flex flex-col justify-between space-y-2">' +
           '<div class="flex items-start justify-between gap-2">' +
             '<div>' +
               '<div class="flex flex-wrap items-center gap-1">' +
                 '<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-black">' + u.group + '</span>' +
                 '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">' + u.track + '</span>' +
+                '<span class="px-1.5 py-0.5 rounded text-[10px] font-black ' + (isWeb ? 'bg-amber-100 text-amber-900' : 'bg-slate-200 text-slate-700') + '">' + (isWeb ? '웹수집DB' : '기본DB') + '</span>' +
                 '<span class="px-2 py-0.5 rounded text-[10px] font-extrabold ' + tierCls + '">' + (scoreInfo.hasInput ? (p.combinedLabel + ' ' + p.prob + '%') : ('컷 ' + u.cutPct.toFixed(1) + '%')) + '</span>' +
               '</div>' +
               '<h4 class="text-sm font-black text-slate-900 mt-1">' + u.deptName + '</h4>' +
@@ -2552,7 +2563,6 @@
       }
       var targetEvals = targetUnivs.map(function(u) { return evaluateStage2Deep(u, scoreInfo); });
 
-      // 제1장
       var kPct = Math.round((scoreInfo.effPctKor || 0) * 10) / 10;
       var mPct = Math.round((scoreInfo.effPctMath || 0) * 10) / 10;
       var eGrade = scoreInfo.engGrade || 0;
@@ -2613,7 +2623,6 @@
           '</p>' +
         '</div>';
 
-      // 제2장
       var ch2BarsHtml = targetEvals.map(function(ev) {
         var u = ev.u;
         var s1W = Math.max(5, Math.min(100, ev.stage1Score));
@@ -2663,7 +2672,6 @@
           '</tbody>' +
         '</table>';
 
-      // 제3장
       var yrs = ['22', '23', '24', '25', '26'];
       document.getElementById('report-ch3-rates-grid').innerHTML = targetEvals.map(function(ev) {
         var u = ev.u;
@@ -2694,7 +2702,6 @@
         '</div>';
       }).join('');
 
-      // 제4장
       document.getElementById('report-ch4-cards').innerHTML = targetEvals.map(function(ev, idx) {
         var u = ev.u;
         var badgeCls = ev.prob >= 75 ? 'bg-emerald-100 text-emerald-900' : (ev.prob >= 52 ? 'bg-blue-100 text-blue-900' : 'bg-rose-100 text-rose-800');
@@ -2725,7 +2732,6 @@
         '</div>';
       }).join('');
 
-      // 제5장
       var opt3 = lastStage2Final3;
       document.getElementById('report-ch5-final3').innerHTML =
         '<div class="overflow-x-auto rounded-2xl border border-slate-300">' +
@@ -2755,7 +2761,6 @@
           '</table>' +
         '</div>';
 
-      // 제6장
       var ai4 = getAiDistinctPicks(scoreInfo).map(function(u) { return evaluateStage2Deep(u, scoreInfo); });
       var passInOpt3 = ['가군', '나군', '다군'].filter(function(g) { return opt3[g] && opt3[g].prob >= 52; }).length;
 
@@ -3019,7 +3024,7 @@
       document.getElementById('modal-fit-badge').textContent = scoreInfo.hasInput ? ('판정: ' + p.combinedLabel) : '점수 미입력';
       document.getElementById('modal-prob-badge').textContent = scoreInfo.hasInput ? (p.combinedLabel + ' · 예상 확률 ' + p.prob + '%') : ('70% 컷 ' + u.cutPct.toFixed(1) + '%');
       document.getElementById('modal-univ-name').textContent = u.name;
-      document.getElementById('modal-univ-major').textContent = u.deptName + ' (' + u.track + ')';
+      document.getElementById('modal-univ-major').textContent = u.deptName + ' (' + u.track + ' · ' + (u.dataSource || '기본DB') + ')';
 
       document.getElementById('modal-univ-cuts').textContent = scoreInfo.hasInput
         ? ('내 환산 ' + p.convertedScore.toFixed(1) + '% / 컷 ' + u.cutPct.toFixed(1) + '% (' + (p.diff >= 0 ? '+' : '') + p.diff.toFixed(1) + ')')
@@ -3095,8 +3100,30 @@
     }
     function closeBatchVerifyModal() { document.getElementById('batch-verify-modal').classList.add('hidden'); }
 
-    // ==================== CSV DB & 24시간 자가학습 동기화 ====================
+    // ==================== CSV DB(기본DB + 웹수집DB 분리보관·병합표시) ====================
+    function rebuildCombinedUnivs() {
+      var baseList = (DEFAULT_UNIVS || []).map(function(u) {
+        return Object.assign({}, u, { dataSource: u.dataSource || '기본DB' });
+      });
+      var webList = (collectedUnivs || []).map(function(u, i) {
+        return Object.assign({}, u, {
+          id: u.id || ('web-' + (i + 1)),
+          dataSource: '웹수집DB'
+        });
+      });
+      UNIVS = baseList.concat(webList);
+      if (webList.length > 0) {
+        isUsingCustomDb = true;
+        currentDbLabel = '기본 ' + baseList.length.toLocaleString() + ' + 웹수집 ' + webList.length.toLocaleString() + '개 학과';
+      } else {
+        isUsingCustomDb = false;
+        currentDbLabel = '기본 정밀 DB (102개교 · 2,148개 학과)';
+      }
+      syncDbBadge();
+    }
+
     function triggerCsvUpload() { var inp = document.getElementById('csv-db-file-input'); if (inp) { inp.value = ''; inp.click(); } }
+
     function handleCsvFileUpload(evt) {
       var file = evt && evt.target && evt.target.files && evt.target.files[0];
       if (!file) return;
@@ -3116,7 +3143,7 @@
             if (!name) continue;
             var cutPct = parseFloat(cols[idxMap['cut_pct_70']]) || 80;
             parsed.push({
-              id: (cols[idxMap['id']] || ('csv-' + r)).trim(),
+              id: (cols[idxMap['id']] || ('web-' + r)).trim(),
               name: name,
               group: (cols[idxMap['group']] || '가군').trim(),
               region: (cols[idxMap['region']] || '서울').trim(),
@@ -3136,18 +3163,17 @@
               addPassPct: parseInt(cols[idxMap['add_pass_pct']], 10) || 85,
               rates5yr: [5.0, 5.2, 5.4, 5.5, parseFloat(cols[idxMap['rate_2026']]) || 5.5],
               quotas5yr: [40, 40, 40, 40, parseInt(cols[idxMap['quota']], 10) || 40],
-              pros: name + ' 모집요강 반영 기준 적용',
+              pros: name + ' (웹수집 데이터 기준)',
               cons: '군별 경쟁률 및 영어 감점 확인 필요',
-              strategy: '강점 영역 반영비율을 고려해 포트폴리오에 배치하세요.'
+              strategy: '기존 DB와 함께 비교해 유리한 전형·학과를 선택하세요.',
+              dataSource: '웹수집DB'
             });
           }
-          UNIVS = parsed;
-          isUsingCustomDb = true;
-          currentDbLabel = 'CSV 적용 (' + parsed.length.toLocaleString() + '개 학과·대학)';
-          try { localStorage.setItem(CUSTOM_DB_KEY, JSON.stringify(parsed)); } catch (se) {}
-          syncDbBadge();
+          collectedUnivs = parsed;
+          try { localStorage.setItem(COLLECTED_DB_KEY, JSON.stringify(parsed)); } catch (se) {}
+          rebuildCombinedUnivs();
           renderAll();
-          showToastMessage('총 ' + parsed.length.toLocaleString() + '개 학과·대학 데이터를 적용했습니다.');
+          showToastMessage('웹수집 ' + parsed.length.toLocaleString() + '개 학과를 기존 DB와 함께 저장·표시했습니다.');
         } catch (err) {
           showToastMessage('CSV 오류: ' + err.message);
         }
@@ -3172,27 +3198,27 @@
     }
 
     function resetToDefaultDb() {
-      UNIVS = DEFAULT_UNIVS.slice();
-      isUsingCustomDb = false;
-      currentDbLabel = '기본 정밀 DB (102개교 · 2,148개 학과)';
-      try { localStorage.removeItem(CUSTOM_DB_KEY); } catch (e) {}
-      syncDbBadge();
+      collectedUnivs = [];
+      try {
+        localStorage.removeItem(COLLECTED_DB_KEY);
+        localStorage.removeItem(CUSTOM_DB_KEY);
+      } catch (e) {}
+      rebuildCombinedUnivs();
       renderAll();
+      showToastMessage('웹수집 DB를 비우고 기본 DB(2,148개 학과)만 표시합니다.');
     }
 
     function initDatabase() {
       DEFAULT_UNIVS = buildExpandedDatabase();
+      collectedUnivs = [];
       try {
-        var saved = localStorage.getItem(CUSTOM_DB_KEY);
-        if (saved) {
-          var arr = JSON.parse(saved);
-          if (Array.isArray(arr) && arr.length > 0) {
-            UNIVS = arr; isUsingCustomDb = true; currentDbLabel = '저장된 CSV (' + arr.length.toLocaleString() + '개)'; syncDbBadge(); return;
-          }
+        var savedCollected = localStorage.getItem(COLLECTED_DB_KEY);
+        if (savedCollected) {
+          var arr = JSON.parse(savedCollected);
+          if (Array.isArray(arr)) collectedUnivs = arr;
         }
       } catch (e) {}
-      UNIVS = DEFAULT_UNIVS.slice();
-      syncDbBadge();
+      rebuildCombinedUnivs();
     }
 
     function syncDbBadge() {
