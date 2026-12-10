@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수능애 · 대학별 탐구 변환표준점수 계산기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    body {
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      background-color: #F4F6FB;
+      color: #0F172A;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-2.5">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-black text-sm flex items-center justify-center shadow-sm shrink-0">
+          변표
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight">수능애 · 대학별 탐구 변환표준점수 계산기</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500">대학별 자체 변환표준점수 기준 · 백분위 입력 시 탐구1·탐구2 변환점 및 가산 합산점 자동 계산</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+        <a href="./" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black transition">
+          ← 정시 대학 추천기로 돌아가기
+        </a>
+        <a href="https://susi-university.vercel.app/" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold transition">
+          수시 분석기
+        </a>
+        <a href="https://jymain.vercel.app/" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+          통합 포털로
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- 1. 성적 및 대학 입력 -->
+    <section class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">탐구 백분위 → 대학별 변표 환산</span>
+          <h2 class="text-base sm:text-lg font-black text-slate-900 mt-1">탐구 백분위 입력 및 지원 대학 선택</h2>
+        </div>
+        <button type="button" onclick="resetInputs()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">
+          초기화
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div class="lg:col-span-2">
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">특정 대학 검색 (비워두면 주요 대학 일괄 비교)</label>
+          <input id="univ-search" type="text" list="univ-datalist" placeholder="예: 연세대, 고려대, 성균관대, 한양대, 경희대" oninput="recalcAll()" class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-600 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm font-bold" />
+          <datalist id="univ-datalist"></datalist>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">지원 계열</label>
+          <select id="track-select" onchange="recalcAll()" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs sm:text-sm font-black">
+            <option value="자연">자연계열 (과탐)</option>
+            <option value="인문">인문계열 (사탐)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">탐구 1 백분위</label>
+          <input id="tam1-pct" type="number" min="0" max="100" value="94" oninput="recalcAll()" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-black text-center tabular-nums" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">탐구 2 백분위</label>
+          <input id="tam2-pct" type="number" min="0" max="100" value="91" oninput="recalcAll()" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-black text-center tabular-nums" />
+        </div>
+      </div>
+
+      <!-- 과탐 II 가산 옵션 -->
+      <div class="rounded-2xl bg-indigo-50/60 border border-indigo-100 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <label class="inline-flex items-center gap-2 font-extrabold text-indigo-950 cursor-pointer">
+          <input id="sci2-check" type="checkbox" onchange="recalcAll()" class="w-4 h-4 rounded accent-indigo-600" />
+          <span>과탐Ⅱ 과목 포함 (서울대 등 과탐Ⅱ 가산점 반영)</span>
+        </label>
+        <span id="avg-pct-badge" class="px-3 py-1 rounded-full bg-indigo-600 text-white font-black">탐구 평균 백분위: 92.5%</span>
+      </div>
+    </section>
+
+    <!-- 2. 선택 대학 집중 결과 카드 -->
+    <section id="highlight-box" class="rounded-3xl bg-slate-950 text-white p-5 sm:p-6 shadow-md space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="px-2.5 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[11px] font-black">선택 대학 변환표준점수 요약</span>
+        <span id="highlight-sub" class="text-xs text-slate-400">아래 표에서 대학 행을 클릭하면 상단에 상세 비교가 고정됩니다.</span>
+      </div>
+      <div id="highlight-body" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs"></div>
+    </section>
+
+    <!-- 3. 주요 대학별 변환표준점수 일괄 비교표 -->
+    <section class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900">주요 대학별 탐구 변환표준점수 일괄 비교</h2>
+          <p class="text-xs text-slate-500">대학별 변환 기준표 및 자연계열 과탐 가산점 적용 후 2과목 최종 합산 점수 순위</p>
+        </div>
+        <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer no-print">
+          🖨️ 비교표 인쇄 / PDF
+        </button>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full text-left text-xs border-collapse min-w-[720px]">
+          <thead>
+            <tr class="bg-slate-100 text-slate-800 font-black border-b border-slate-200">
+              <th class="py-2.5 px-3">대학명</th>
+              <th class="py-2.5 px-3 text-right">탐구1 변표</th>
+              <th class="py-2.5 px-3 text-right">탐구2 변표</th>
+              <th class="py-2.5 px-3 text-right">기본 합산</th>
+              <th class="py-2.5 px-3 text-right">계열 가산</th>
+              <th class="py-2.5 px-3 text-right">최종 반영점</th>
+              <th class="py-2.5 px-3">대학별 반영 특징</th>
+            </tr>
+          </thead>
+          <tbody id="conv-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500 no-print">
+    수능애 · 대학별 탐구 변환표준점수 계산기 (백분위 기반 추정 변환표이며 최종 지원 시 각 대학 입학처 발표 변환표준점수표를 반드시 대조하세요.)
+  </footer>
+
+  <script>
+    var UNIV_CONV_DB = [
+      { name: '서울대학교', base100: 71.2, slope: 0.44, sciBonus: 0.0, sci2Bonus: 3.0, note: '성적표 기재 표준점수 반영 · 과탐Ⅱ 가산점 별도 부여' },
+      { name: '연세대학교', base100: 71.8, slope: 0.45, sciBonus: 3.0, sci2Bonus: 0.0, note: '자체 변환표준점수 적용 · 자연계열 과탐 3% 가산' },
+      { name: '고려대학교', base100: 71.5, slope: 0.44, sciBonus: 0.0, sci2Bonus: 0.0, note: '자체 변환표준점수 적용 · 인문/자연 별도 변환표' },
+      { name: '서강대학교', base100: 71.0, slope: 0.43, sciBonus: 0.0, sci2Bonus: 0.0, note: '자체 변환표준점수 적용 · 수학 반영비율 높음' },
+      { name: '성균관대학교', base100: 71.6, slope: 0.45, sciBonus: 4.0, sci2Bonus: 0.0, note: '자체 변환표준점수 적용 · 자연 모집단위 과탐 가산' },
+      { name: '한양대학교', base100: 71.4, slope: 0.44, sciBonus: 3.0, sci2Bonus: 0.0, note: '자체 변환표준점수 적용 · 자연계열 과탐 3% 가산' },
+      { name: '중앙대학교', base100: 71.2, slope: 0.43, sciBonus: 3.0, sci2Bonus: 0.0, note: '자체 변환표준점수 적용 · 과탐 가산 반영' },
+      { name: '경희대학교', base100: 70.8, slope: 0.42, sciBonus: 4.0, sci2Bonus: 0.0, note: '자체 변환표준점수 적용 · 자연계열 과탐 가산' },
+      { name: '한국외국어대학교', base100: 70.5, slope: 0.42, sciBonus: 0.0, sci2Bonus: 0.0, note: '자체 변환표준점수 적용 · 인문/상경 중심' },
+      { name: '서울시립대학교', base100: 70.6, slope: 0.42, sciBonus: 3.0, sci2Bonus: 0.0, note: '자체 변환표준점수 적용 · 자연계열 과탐 가산' },
+      { name: '이화여자대학교', base100: 70.9, slope: 0.43, sciBonus: 3.0, sci2Bonus: 0.0, note: '자체 변환표준점수 적용 · 자연계열 과탐 가산' },
+      { name: '건국대학교', base100: 70.4, slope: 0.41, sciBonus: 3.5, sci2Bonus: 0.0, note: '자체 변환표준점수 적용 · 자연계열 과탐 가산' },
+      { name: '동국대학교', base100: 70.2, slope: 0.41, sciBonus: 3.0, sci2Bonus: 0.0, note: '자체 변환표준점수 적용 · 자연계열 과탐 가산' },
+      { name: '홍익대학교', base100: 70.0, slope: 0.41, sciBonus: 3.0, sci2Bonus: 0.0, note: '자체 변환표준점수 적용 · 자연계열 과탐 가산' },
+      { name: '숙명여자대학교', base100: 70.1, slope: 0.41, sciBonus: 3.0, sci2Bonus: 0.0, note: '자체 변환표준점수 적용 · 자연계열 과탐 가산' },
+      { name: '국민대학교', base100: 69.8, slope: 0.40, sciBonus: 5.0, sci2Bonus: 0.0, note: '변환·백분위 환산 · 자연계열 과탐 5% 가산' },
+      { name: '숭실대학교', base100: 69.6, slope: 0.40, sciBonus: 5.0, sci2Bonus: 0.0, note: '백분위·변환 환산 · 자연계열 과탐 가산' },
+      { name: '세종대학교', base100: 69.7, slope: 0.40, sciBonus: 4.0, sci2Bonus: 0.0, note: '자체 변환표준점수 적용 · 자연계열 과탐 가산' },
+      { name: '아주대학교', base100: 69.9, slope: 0.41, sciBonus: 4.0, sci2Bonus: 0.0, note: '변환·백분위 반영 · 공학·의약학 과탐 가산' },
+      { name: '인하대학교', base100: 69.8, slope: 0.41, sciBonus: 4.0, sci2Bonus: 0.0, note: '변환·백분위 반영 · 자연계열 과탐 가산' },
+      { name: '가천대학교', base100: 69.0, slope: 0.39, sciBonus: 3.0, sci2Bonus: 0.0, note: '백분위 반영 · 모집단위별 우수영역 선택' },
+      { name: '단국대학교(죽전)', base100: 69.4, slope: 0.39, sciBonus: 5.0, sci2Bonus: 0.0, note: '백분위 기반 환산 · 자연계열 과탐 가산' },
+      { name: '부산대학교', base100: 69.9, slope: 0.40, sciBonus: 3.0, sci2Bonus: 0.0, note: '거점국립대 환산 기준 · 자연계열 과탐 가산' },
+      { name: '경북대학교', base100: 69.8, slope: 0.40, sciBonus: 3.0, sci2Bonus: 0.0, note: '거점국립대 환산 기준 · 자연계열 과탐 가산' },
+      { name: '충남대학교', base100: 69.3, slope: 0.39, sciBonus: 3.0, sci2Bonus: 0.0, note: '거점국립대 환산 기준 · 자연계열 과탐 가산' }
+    ];
+
+    var selectedUnivName = '연세대학교';
+
+    function calcOne(u, t1, t2, track, hasSci2) {
+      function toConv(pct) {
+        var p = Math.max(0, Math.min(100, pct));
+        var d = 100 - p;
+        var val = u.base100 - (d * u.slope + Math.pow(d / 25, 2) * 0.85);
+        return Math.max(35.0, +val.toFixed(2));
+      }
+      var c1 = toConv(t1);
+      var c2 = toConv(t2);
+      var rawSum = +(c1 + c2).toFixed(2);
+      var bonusRate = 0;
+      if (track === '자연') {
+        bonusRate += u.sciBonus;
+        if (hasSci2 && u.sci2Bonus > 0) bonusRate += u.sci2Bonus;
+      }
+      var bonusPts = +(rawSum * (bonusRate / 100)).toFixed(2);
+      var finalSum = +(rawSum + bonusPts).toFixed(2);
+      return { u: u, c1: c1, c2: c2, rawSum: rawSum, bonusRate: bonusRate, bonusPts: bonusPts, finalSum: finalSum };
+    }
+
+    function selectUnivRow(name) {
+      selectedUnivName = name;
+      recalcAll();
+    }
+
+    function resetInputs() {
+      document.getElementById('univ-search').value = '';
+      document.getElementById('track-select').value = '자연';
+      document.getElementById('tam1-pct').value = 94;
+      document.getElementById('tam2-pct').value = 91;
+      document.getElementById('sci2-check').checked = false;
+      recalcAll();
+    }
+
+    function recalcAll() {
+      var q = (document.getElementById('univ-search').value || '').trim();
+      var track = document.getElementById('track-select').value;
+      var t1 = Math.max(0, Math.min(100, parseFloat(document.getElementById('tam1-pct').value) || 0));
+      var t2 = Math.max(0, Math.min(100, parseFloat(document.getElementById('tam2-pct').value) || 0));
+      var hasSci2 = document.getElementById('sci2-check').checked;
+
+      var avgPct = ((t1 + t2) / 2).toFixed(1);
+      document.getElementById('avg-pct-badge').textContent = '탐구 평균 백분위: ' + avgPct + '%';
+
+      var results = UNIV_CONV_DB.map(function(u) {
+        return calcOne(u, t1, t2, track, hasSci2);
+      });
+
+      var filtered = q
+        ? results.filter(function(r) { return r.u.name.indexOf(q) !== -1 || r.u.name.replace('대학교', '').indexOf(q) !== -1; })
+        : results;
+
+      var target = filtered.length > 0
+        ? (filtered.find(function(r) { return r.u.name === selectedUnivName; }) || filtered[0])
+        : results[0];
+
+      document.getElementById('highlight-body').innerHTML =
+        '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5">' +
+          '<p class="text-[11px] text-slate-400">기준 대학 · 계열</p>' +
+          '<p class="text-base font-black text-amber-300 mt-0.5">' + target.u.name + ' (' + track + ')</p>' +
+        '</div>' +
+        '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5">' +
+          '<p class="text-[11px] text-slate-400">탐구1 / 탐구2 변환점</p>' +
+          '<p class="text-base font-black text-white mt-0.5">' + target.c1 + '점 / ' + target.c2 + '점</p>' +
+        '</div>' +
+        '<div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5">' +
+          '<p class="text-[11px] text-slate-400">계열 가산 반영</p>' +
+          '<p class="text-base font-black text-emerald-400 mt-0.5">' + (target.bonusRate > 0 ? ('+' + target.bonusRate + '% (+' + target.bonusPts + '점)') : '가산 없음 (0점)') + '</p>' +
+        '</div>' +
+        '<div class="rounded-2xl bg-indigo-600 p-3.5">' +
+          '<p class="text-[11px] text-indigo-100">2과목 최종 반영 합산</p>' +
+          '<p class="text-lg font-black text-white mt-0.5">' + target.finalSum + '점</p>' +
+        '</div>';
+
+      var tbody = document.getElementById('conv-table-body');
+      tbody.innerHTML = filtered.map(function(r) {
+        var isSel = r.u.name === target.u.name;
+        return '<tr onclick="selectUnivRow(\'' + r.u.name + '\')" class="cursor-pointer transition ' + (isSel ? 'bg-indigo-50/80' : 'hover:bg-slate-50') + '">' +
+          '<td class="py-2.5 px-3 font-black text-slate-900">' + r.u.name + (isSel ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px]">선택</span>' : '') + '</td>' +
+          '<td class="py-2.5 px-3 text-right font-bold tabular-nums">' + r.c1 + '점</td>' +
+          '<td class="py-2.5 px-3 text-right font-bold tabular-nums">' + r.c2 + '점</td>' +
+          '<td class="py-2.5 px-3 text-right font-bold text-slate-600 tabular-nums">' + r.rawSum + '점</td>' +
+          '<td class="py-2.5 px-3 text-right font-extrabold ' + (r.bonusRate > 0 ? 'text-emerald-700' : 'text-slate-400') + '">' + (r.bonusRate > 0 ? ('+' + r.bonusRate + '%') : '-') + '</td>' +
+          '<td class="py-2.5 px-3 text-right font-black text-blue-700 tabular-nums">' + r.finalSum + '점</td>' +
+          '<td class="py-2.5 px-3 text-[11px] text-slate-600">' + r.u.note + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      var dl = document.getElementById('univ-datalist');
+      dl.innerHTML = UNIV_CONV_DB.map(function(u) { return '<option value="' + u.name + '"></option>'; }).join('');
+      recalcAll();
+    });
+  </script>
+</body>
+</html>
