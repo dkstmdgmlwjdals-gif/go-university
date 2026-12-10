@@ -1498,19 +1498,29 @@
 
       var myUnivs = portfolioIds.map(function(id) { return UNIVS.find(function(x) { return x.id === id; }); }).filter(Boolean);
       var scoredAll = UNIVS.map(function(u) { return { u: u, p: calcUnivPrecision(u, scoreInfo) }; });
-      scoredAll.sort(function(a, b) {
-        var aSweet = (a.p.prob >= 55 && a.p.prob <= 90) ? 1 : 0;
-        var bSweet = (b.p.prob >= 55 && b.p.prob <= 90) ? 1 : 0;
+      // 학생 성적 기준 현실 적합도(합격 확률 50~92% 및 컷 차이 근접도) 우선 정렬
+      // 초상향(prob < 35 또는 diff < -8)은 AI 맞춤 추천에서 배제
+      var realisticPool = scoredAll.filter(function(item) {
+        if (!scoreInfo.hasInput) return true;
+        return item.p.prob >= 35 && item.p.diff >= -8.0;
+      });
+      var candidatePool = realisticPool.length > 0 ? realisticPool : scoredAll;
+      candidatePool.sort(function(a, b) {
+        var aSweet = (a.p.prob >= 52 && a.p.prob <= 90) ? 1 : 0;
+        var bSweet = (b.p.prob >= 52 && b.p.prob <= 90) ? 1 : 0;
         if (aSweet !== bSweet) return bSweet - aSweet;
-        return b.u.cutPct - a.u.cutPct;
+        var aGap = Math.abs(a.p.diff);
+        var bGap = Math.abs(b.p.diff);
+        if (Math.abs(aGap - bGap) > 0.3) return aGap - bGap;
+        return b.p.prob - a.p.prob;
       });
       var aiPicks = [];
       ['가군', '나군', '다군'].forEach(function(grp) {
-        var hit = scoredAll.find(function(x) { return x.u.termType === '4년제' && x.u.group === grp && aiPicks.indexOf(x.u) === -1; });
+        var hit = candidatePool.find(function(x) { return x.u.termType === '4년제' && x.u.group === grp && aiPicks.indexOf(x.u) === -1; });
         if (hit) aiPicks.push(hit.u);
       });
-      for (var k = 0; k < scoredAll.length && aiPicks.length < 4; k++) {
-        if (aiPicks.indexOf(scoredAll[k].u) === -1) aiPicks.push(scoredAll[k].u);
+      for (var k = 0; k < candidatePool.length && aiPicks.length < 4; k++) {
+        if (aiPicks.indexOf(candidatePool[k].u) === -1) aiPicks.push(candidatePool[k].u);
       }
 
       function toCard(u) {
