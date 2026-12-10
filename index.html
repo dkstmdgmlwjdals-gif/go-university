@@ -3100,7 +3100,7 @@
     }
     function closeBatchVerifyModal() { document.getElementById('batch-verify-modal').classList.add('hidden'); }
 
-    // ==================== CSV DB(기본DB + 웹수집DB 분리보관·병합표시) ====================
+    // ==================== CSV DB(기본DB + 웹수집DB 누적추가·병합표시) ====================
     function rebuildCombinedUnivs() {
       var baseList = (DEFAULT_UNIVS || []).map(function(u) {
         return Object.assign({}, u, { dataSource: u.dataSource || '기본DB' });
@@ -3114,7 +3114,7 @@
       UNIVS = baseList.concat(webList);
       if (webList.length > 0) {
         isUsingCustomDb = true;
-        currentDbLabel = '기본 ' + baseList.length.toLocaleString() + ' + 웹수집 ' + webList.length.toLocaleString() + '개 학과';
+        currentDbLabel = '기본 ' + baseList.length.toLocaleString() + ' + 웹수집 누적 ' + webList.length.toLocaleString() + '개 학과';
       } else {
         isUsingCustomDb = false;
         currentDbLabel = '기본 정밀 DB (102개교 · 2,148개 학과)';
@@ -3124,29 +3124,64 @@
 
     function triggerCsvUpload() { var inp = document.getElementById('csv-db-file-input'); if (inp) { inp.value = ''; inp.click(); } }
 
+    function splitCsvRowSmart(line) {
+      var out = [];
+      var cur = '';
+      var inQuotes = false;
+      for (var i = 0; i < line.length; i++) {
+        var ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          out.push(cur);
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur);
+      return out;
+    }
+
     function handleCsvFileUpload(evt) {
       var file = evt && evt.target && evt.target.files && evt.target.files[0];
       if (!file) return;
       var reader = new FileReader();
       reader.onload = function(e) {
         try {
-          var lines = String(e.target.result || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
-          if (lines.length < 2) throw new Error('행이 부족합니다.');
-          var headers = lines[0].split(',').map(function(h) { return h.trim().toLowerCase(); });
+          var rawLines = String(e.target.result || '').replace(/^\uFEFF/, '').split(/\r?\n/);
           var idxMap = {};
-          headers.forEach(function(h, i) { idxMap[h] = i; });
-          if (idxMap['univ_name'] === undefined) throw new Error('univ_name 헤더가 필요합니다.');
+          var headerFound = false;
           var parsed = [];
-          for (var r = 1; r < lines.length; r++) {
-            var cols = lines[r].split(',');
+
+          for (var r = 0; r < rawLines.length; r++) {
+            var line = rawLines[r].trim();
+            if (!line) continue;
+            var lowerLine = line.toLowerCase();
+            if (lowerLine.indexOf('univ_name') !== -1 && lowerLine.indexOf('group') !== -1) {
+              var headers = splitCsvRowSmart(line).map(function(h) { return h.trim().toLowerCase(); });
+              idxMap = {};
+              headers.forEach(function(h, i) { idxMap[h] = i; });
+              headerFound = true;
+              continue;
+            }
+            if (!headerFound) {
+              idxMap = {
+                id: 0, univ_name: 1, group: 2, region: 3, term_type: 4,
+                dept_name: 5, track: 6, w_kor: 7, w_math: 8, w_eng: 9,
+                w_tam: 10, eng_penalty_1to5: 11, bonus_type: 12, bonus_val: 13,
+                cut_pct_70: 14, quota: 15, rate_2026: 16, add_pass_pct: 17
+              };
+            }
+            var cols = splitCsvRowSmart(line);
             var name = (cols[idxMap['univ_name']] || '').trim();
             if (!name) continue;
             var cutPct = parseFloat(cols[idxMap['cut_pct_70']]) || 80;
             parsed.push({
-              id: (cols[idxMap['id']] || ('web-' + r)).trim(),
+              id: (cols[idxMap['id']] || ('web-' + Date.now() + '-' + (r + 1))).trim(),
               name: name,
               group: (cols[idxMap['group']] || '가군').trim(),
-              region: (cols[idxMap['region']] || '서울').trim(),
+              region: (cols[idxMap['region']] || '수도권').trim(),
               termType: (cols[idxMap['term_type']] || '4년제').trim(),
               deptName: (cols[idxMap['dept_name']] || '주요학과').trim(),
               track: (cols[idxMap['track']] || '통합').trim(),
@@ -3169,11 +3204,42 @@
               dataSource: '웹수집DB'
             });
           }
-          collectedUnivs = parsed;
-          try { localStorage.setItem(COLLECTED_DB_KEY, JSON.stringify(parsed)); } catch (se) {}
+
+          if (parsed.length === 0) throw new Error('가져올 대학 행이 없습니다.');
+
+          var mergedMap = {};
+          var mergedList = [];
+          (collectedUnivs || []).forEach(function(item) {
+            var k = (item.id || '') + '||' + item.name + '||' + item.deptName + '||' + item.group;
+            mergedMap[k] = mergedList.length;
+            mergedList.push(Object.assign({}, item, { dataSource: '웹수집DB' }));
+          });
+
+          var addedCnt = 0;
+          var updatedCnt = 0;
+          parsed.forEach(function(item) {
+            var k = (item.id || '') + '||' + item.name + '||' + item.deptName + '||' + item.group;
+            var sameDeptIdx = mergedList.findIndex(function(x) {
+              return x.name === item.name && x.deptName === item.deptName && x.group === item.group;
+            });
+            if (sameDeptIdx !== -1) {
+              mergedList[sameDeptIdx] = Object.assign({}, item, { dataSource: '웹수집DB' });
+              updatedCnt++;
+            } else if (mergedMap[k] !== undefined) {
+              mergedList[mergedMap[k]] = Object.assign({}, item, { dataSource: '웹수집DB' });
+              updatedCnt++;
+            } else {
+              mergedMap[k] = mergedList.length;
+              mergedList.push(Object.assign({}, item, { dataSource: '웹수집DB' }));
+              addedCnt++;
+            }
+          });
+
+          collectedUnivs = mergedList;
+          try { localStorage.setItem(COLLECTED_DB_KEY, JSON.stringify(collectedUnivs)); } catch (se) {}
           rebuildCombinedUnivs();
           renderAll();
-          showToastMessage('웹수집 ' + parsed.length.toLocaleString() + '개 학과를 기존 DB와 함께 저장·표시했습니다.');
+          showToastMessage('웹수집DB 누적 반영 완료: 신규 +' + addedCnt + '건, 갱신 ' + updatedCnt + '건 (총 누적 ' + collectedUnivs.length.toLocaleString() + '개 학과)');
         } catch (err) {
           showToastMessage('CSV 오류: ' + err.message);
         }
@@ -3205,7 +3271,7 @@
       } catch (e) {}
       rebuildCombinedUnivs();
       renderAll();
-      showToastMessage('웹수집 DB를 비우고 기본 DB(2,148개 학과)만 표시합니다.');
+      showToastMessage('누적된 웹수집DB를 초기화하고 기본 DB(2,148개 학과)만 표시합니다.');
     }
 
     function initDatabase() {
