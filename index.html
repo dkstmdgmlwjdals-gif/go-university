@@ -743,16 +743,21 @@
       </div>
       <div class="space-y-2.5 text-xs">
         <div>
-          <label for="trainer-webhook-input" class="block font-extrabold text-slate-700 mb-1">Google Apps Script 웹 앱 URL (익명 로그 수집용 · 선택)</label>
+          <label for="trainer-webhook-input" class="block font-extrabold text-slate-700 mb-1">Google Apps Script 웹 앱 URL (로그 수집 &amp; 보정 계수 동기화 · 선택)</label>
           <input id="trainer-webhook-input" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none px-3.5 py-2 text-xs font-bold" />
+          <p class="text-[10px] text-slate-500 mt-1">URL이 비어 있거나 응답이 없으면 같은 저장소의 <code>calibration_params.json</code> · <code>ai_lessons.json</code>을 자동 조회합니다.</p>
         </div>
-        <div id="trainer-status-box" class="rounded-xl bg-slate-900 text-slate-100 px-3 py-2.5 text-[11px] leading-relaxed">
+        <div id="trainer-status-box" class="rounded-xl bg-slate-900 text-slate-100 px-3 py-2.5 text-[11px] leading-relaxed whitespace-pre-line max-h-44 overflow-y-auto">
           현재 보정 계수 로드 대기 중...
         </div>
       </div>
-      <div class="flex justify-end gap-2 pt-1">
-        <button type="button" onclick="closeTrainerSyncModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold cursor-pointer">닫기</button>
-        <button type="button" onclick="saveTrainerSettings()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer">저장 및 동기화</button>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button type="button" onclick="resetTrainerCalibration()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold cursor-pointer">↺ 기본값 복원</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeTrainerSyncModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">닫기</button>
+          <button type="button" id="trainer-sync-now-btn" onclick="syncTrainerCalibration(true)" class="px-3.5 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 text-xs font-black cursor-pointer">🔄 지금 동기화</button>
+          <button type="button" id="trainer-save-sync-btn" onclick="saveTrainerSettings()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer">저장 및 동기화</button>
+        </div>
       </div>
     </div>
   </div>
@@ -862,18 +867,22 @@
     var API_STORAGE_KEY = 'suneungae_hakjong_ai_cfg_v1';
     var CUSTOM_DB_KEY = 'suneungae_jeongsi_custom_db_v3';
     var TRAINER_CFG_KEY = 'suneungae_jeongsi_trainer_cfg_v1';
+    var TRAINER_CACHE_KEY = 'suneungae_jeongsi_trainer_cache_v1';
     var STORAGE_KEYS_TO_SCAN = ['suneungae_hakjong_ai_cfg_v1', 'suneungae_ai_cfg_v1', 'gemini_api_key', 'GEMINI_API_KEY', 'openai_api_key'];
     var GEMINI_MODEL_CANDIDATES = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
     var ENG_GRADE_TO_PCT = { 1: 96, 2: 89, 3: 77, 4: 60, 5: 40, 6: 23, 7: 11, 8: 4, 9: 1 };
 
-    var aiConfig = { provider: 'gemini', apiKey: '' };
-    var trainerConfig = { webhookUrl: '' };
-    var trainerParams = { prob_slope: 11.5, prob_bias: 62.0, min_real_samples: 10, version: 1, updated_at: '기본값' };
-    var distilledAiLessons = [
+    var DEFAULT_TRAINER_PARAMS = { prob_slope: 11.5, prob_bias: 62.0, min_real_samples: 10, version: 1, updated_at: '기본값', source: '기본값', real_samples: 0 };
+    var DEFAULT_AI_LESSONS = [
       '영어 3등급 이하 수험생은 대학별 영어 감점표(eng_penalty_1to5)와 영어 반영비율(w_eng)을 반드시 대조해 감점이 큰 대학은 한 단계 보수적으로 판정할 것.',
       '국·수·영·탐 중 1개 영역 백분위가 15점 이상 낮을 경우 우수 3개 영역 반영 대학(top3_best)을 우선 조합해 환산점수 하락을 방어할 것.',
       '자연계열 지원 시 미적분·기하 및 과탐 가산점(sci_bonus, math_sci) 적용 대학과 미적용 대학의 실질 환산 격차를 구분해 전략을 제시할 것.'
     ];
+
+    var aiConfig = { provider: 'gemini', apiKey: '' };
+    var trainerConfig = { webhookUrl: '' };
+    var trainerParams = Object.assign({}, DEFAULT_TRAINER_PARAMS);
+    var distilledAiLessons = DEFAULT_AI_LESSONS.slice();
 
     // 87개 4년제 일반대학(서울 30 · 수도권 21 · 지방거점 36) × 24개 핵심 학과 = 2,088개 + 전문대학 60개 = 총 2,148개
     var UNIV_87_PROFILES = [
@@ -3269,20 +3278,217 @@
       if (rBtn) rBtn.classList.toggle('hidden', !isUsingCustomDb);
     }
 
+    function updateTrainerUiStatus(extraNote) {
+      var slopeTxt = Number(trainerParams.prob_slope || 11.5).toFixed(1);
+      var biasTxt = Number(trainerParams.prob_bias || 62.0).toFixed(1);
+      var verTxt = trainerParams.version || 1;
+      var srcTxt = trainerParams.source || '기본값';
+      var updTxt = trainerParams.updated_at || '기본값';
+      var realCnt = Number(trainerParams.real_samples) || 0;
+
+      var pill = document.getElementById('trainer-pill-inline');
+      if (pill) {
+        pill.textContent = '🤖 자가학습 v' + verTxt + ' · 기울기 ' + slopeTxt + ' · 기준 ' + biasTxt + ' · 규칙 ' + distilledAiLessons.length + '개 (' + srcTxt + ')';
+      }
+      var syncBtn = document.getElementById('trainer-sync-btn');
+      if (syncBtn) {
+        syncBtn.textContent = (srcTxt && srcTxt !== '기본값')
+          ? ('🤖 자가학습 v' + verTxt + ' 연동됨')
+          : '🤖 24시간 자가학습 연동';
+      }
+      var box = document.getElementById('trainer-status-box');
+      if (box) {
+        var lessonPreview = distilledAiLessons.slice(0, 4).map(function(l, i) {
+          return '  ' + (i + 1) + '. ' + l;
+        }).join('\n');
+        var statusLines = [
+          '• 동기화 출처: ' + srcTxt + (realCnt > 0 ? (' (실데이터 ' + realCnt + '건 학습)') : ''),
+          '• 보정 계수: 기울기(prob_slope) ' + slopeTxt + ' · 기준확률(prob_bias) ' + biasTxt + '% · v' + verTxt,
+          '• 갱신 시각: ' + updTxt,
+          '• 적용 교정 규칙 (' + distilledAiLessons.length + '개):',
+          lessonPreview
+        ];
+        if (extraNote) statusLines.unshift('[' + extraNote + ']');
+        box.textContent = statusLines.join('\n');
+      }
+    }
+
+    function normalizeLessonsList(rawLessons) {
+      if (!Array.isArray(rawLessons)) return [];
+      return rawLessons.map(function(item) {
+        if (typeof item === 'string') return item.trim();
+        if (item && typeof item === 'object') {
+          var txt = item.lesson || item.rule || item.text || item.content || item.summary || '';
+          return String(txt).trim();
+        }
+        return '';
+      }).filter(function(s) { return s.length > 0; });
+    }
+
+    function applyTrainerPayload(payload, sourceLabel) {
+      var appliedParams = false;
+      var appliedLessons = false;
+      if (!payload || typeof payload !== 'object') return { appliedParams: false, appliedLessons: false };
+
+      var pObj = (payload.calibration_params && typeof payload.calibration_params === 'object')
+        ? payload.calibration_params
+        : ((payload.params && typeof payload.params === 'object') ? payload.params : payload);
+
+      var nextSlope = parseFloat(pObj.prob_slope);
+      var nextBias = parseFloat(pObj.prob_bias);
+      if (!isNaN(nextSlope) && nextSlope >= 1 && nextSlope <= 40) {
+        trainerParams.prob_slope = Math.round(nextSlope * 100) / 100;
+        appliedParams = true;
+      }
+      if (!isNaN(nextBias) && nextBias >= 20 && nextBias <= 90) {
+        trainerParams.prob_bias = Math.round(nextBias * 100) / 100;
+        appliedParams = true;
+      }
+      if (appliedParams) {
+        var ver = parseInt(pObj.version, 10);
+        if (!isNaN(ver) && ver > 0) trainerParams.version = ver;
+        var minSamp = parseInt(pObj.min_real_samples, 10);
+        if (!isNaN(minSamp) && minSamp > 0) trainerParams.min_real_samples = minSamp;
+        var realSamp = parseInt(pObj.real_samples || pObj.sample_count || pObj.real_count, 10);
+        if (!isNaN(realSamp) && realSamp >= 0) trainerParams.real_samples = realSamp;
+        trainerParams.updated_at = String(pObj.updated_at || pObj.timestamp || new Date().toLocaleString('ko-KR'));
+        trainerParams.source = sourceLabel;
+      }
+
+      var rawLessons = Array.isArray(payload)
+        ? payload
+        : (payload.lessons || payload.ai_lessons || payload.distilled_lessons || payload.distilledAiLessons || (payload.data && payload.data.lessons));
+      var cleanedLessons = normalizeLessonsList(rawLessons);
+      if (cleanedLessons.length > 0) {
+        distilledAiLessons = cleanedLessons;
+        appliedLessons = true;
+        if (!appliedParams && (!trainerParams.source || trainerParams.source === '기본값')) {
+          trainerParams.source = sourceLabel;
+        }
+      }
+      return { appliedParams: appliedParams, appliedLessons: appliedLessons };
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs) {
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, timeoutMs || 8000) : null;
+      try {
+        var res = await fetch(url, {
+          method: 'GET',
+          cache: 'no-store',
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var txt = await res.text();
+        return JSON.parse(txt);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    function saveTrainerCache() {
+      try {
+        localStorage.setItem(TRAINER_CACHE_KEY, JSON.stringify({
+          params: trainerParams,
+          lessons: distilledAiLessons
+        }));
+      } catch (e) {}
+    }
+
+    function loadTrainerCache() {
+      try {
+        var raw = localStorage.getItem(TRAINER_CACHE_KEY);
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.params) applyTrainerPayload(parsed.params, parsed.params.source || '로컬 캐시');
+        if (parsed && Array.isArray(parsed.lessons)) {
+          var cl = normalizeLessonsList(parsed.lessons);
+          if (cl.length > 0) distilledAiLessons = cl;
+        }
+      } catch (e) {}
+    }
+
+    async function syncTrainerCalibration(notify) {
+      var nowBtn = document.getElementById('trainer-sync-now-btn');
+      var saveBtn = document.getElementById('trainer-save-sync-btn');
+      if (nowBtn) { nowBtn.disabled = true; nowBtn.textContent = '⏳ 동기화 중...'; }
+      if (saveBtn) saveBtn.disabled = true;
+      if (notify) updateTrainerUiStatus('보정 계수·교정 규칙을 불러오는 중...');
+
+      var gotParams = false;
+      var gotLessons = false;
+      var webhookErr = '';
+      var ts = Date.now();
+
+      // 1) Apps Script 웹 앱 URL에서 GET으로 보정 계수·교정 규칙 조회
+      var url = (trainerConfig.webhookUrl || '').trim();
+      if (url && /^https?:\/\//i.test(url)) {
+        try {
+          var sep = url.indexOf('?') === -1 ? '?' : '&';
+          var data = await fetchJsonWithTimeout(url + sep + 'action=get_params&t=' + ts, 9000);
+          var r1 = applyTrainerPayload(data, 'Apps Script 웹훅');
+          gotParams = gotParams || r1.appliedParams;
+          gotLessons = gotLessons || r1.appliedLessons;
+        } catch (err) {
+          webhookErr = (err && err.message) ? err.message : '응답 오류';
+        }
+      }
+
+      // 2) 웹훅 미설정/미지원 항목은 같은 저장소의 calibration_params.json · ai_lessons.json으로 보완
+      if (!gotParams) {
+        try {
+          var pJson = await fetchJsonWithTimeout('./calibration_params.json?t=' + ts, 6000);
+          var r2 = applyTrainerPayload(pJson, '저장소 JSON');
+          gotParams = gotParams || r2.appliedParams;
+          gotLessons = gotLessons || r2.appliedLessons;
+        } catch (e2) {}
+      }
+      if (!gotLessons) {
+        try {
+          var lJson = await fetchJsonWithTimeout('./ai_lessons.json?t=' + ts, 6000);
+          var r3 = applyTrainerPayload(lJson, gotParams ? trainerParams.source : '저장소 JSON');
+          gotLessons = gotLessons || r3.appliedLessons;
+        } catch (e3) {}
+      }
+
+      if (gotParams || gotLessons) {
+        saveTrainerCache();
+        updateTrainerUiStatus('동기화 완료');
+        renderAll();
+        if (notify) {
+          showToastMessage('자가학습 동기화 완료: 기울기 ' + trainerParams.prob_slope + ' · 기준 ' + trainerParams.prob_bias + '% · 교정규칙 ' + distilledAiLessons.length + '개');
+        }
+      } else {
+        var failMsg = webhookErr ? ('웹훅 조회 실패(' + webhookErr + ') · 현재 값 유지') : '외부 보정 데이터 없음 · 기본값 유지';
+        updateTrainerUiStatus(failMsg);
+        if (notify) showToastMessage(failMsg);
+      }
+
+      if (nowBtn) { nowBtn.disabled = false; nowBtn.textContent = '🔄 지금 동기화'; }
+      if (saveBtn) saveBtn.disabled = false;
+      return gotParams || gotLessons;
+    }
+
+    function resetTrainerCalibration() {
+      trainerParams = Object.assign({}, DEFAULT_TRAINER_PARAMS);
+      distilledAiLessons = DEFAULT_AI_LESSONS.slice();
+      try { localStorage.removeItem(TRAINER_CACHE_KEY); } catch (e) {}
+      updateTrainerUiStatus('기본 보정 계수로 복원됨');
+      renderAll();
+      showToastMessage('자가학습 보정 계수를 기본값으로 복원했습니다.');
+    }
+
     function openTrainerSyncModal() {
       document.getElementById('trainer-webhook-input').value = trainerConfig.webhookUrl || '';
-      document.getElementById('trainer-status-box').textContent =
-        '현재 보정 계수: 기울기 ' + trainerParams.prob_slope + ' · 70% 컷 기준 확률 ' + trainerParams.prob_bias + '% (v' + trainerParams.version + ')';
+      updateTrainerUiStatus();
       document.getElementById('trainer-sync-modal').classList.remove('hidden');
     }
     function closeTrainerSyncModal() { document.getElementById('trainer-sync-modal').classList.add('hidden'); }
-    function saveTrainerSettings() {
+    async function saveTrainerSettings() {
       trainerConfig.webhookUrl = (document.getElementById('trainer-webhook-input').value || '').trim();
       try { localStorage.setItem(TRAINER_CFG_KEY, JSON.stringify(trainerConfig)); } catch (e) {}
-      document.getElementById('trainer-pill-inline').textContent =
-        '🤖 자가학습 v' + trainerParams.version + ' · 기울기 ' + trainerParams.prob_slope + ' · 기준 ' + trainerParams.prob_bias;
+      await syncTrainerCalibration(true);
       closeTrainerSyncModal();
-      showToastMessage('24시간 자가학습 연동 설정이 저장되었습니다.');
     }
 
     function sendTrainingTelemetry(scoreInfo, ids) {
@@ -3368,10 +3574,13 @@
         var tSaved = localStorage.getItem(TRAINER_CFG_KEY);
         if (tSaved) trainerConfig = Object.assign(trainerConfig, JSON.parse(tSaved));
       } catch (e) {}
+      loadTrainerCache();
+      updateTrainerUiStatus();
       autoLoadApiKey(false);
       populateTamSubjectSelects('과탐');
       initDatabase();
       renderAll();
+      syncTrainerCalibration(false);
     });
   </script>
 </body>
