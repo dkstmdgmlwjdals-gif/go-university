@@ -3097,50 +3097,115 @@
 
     // ==================== CSV DB & 24시간 자가학습 동기화 ====================
     function triggerCsvUpload() { var inp = document.getElementById('csv-db-file-input'); if (inp) { inp.value = ''; inp.click(); } }
+    function parseCsvRow(line) {
+      var result = [];
+      var cur = '';
+      var inQuotes = false;
+      for (var i = 0; i < line.length; i++) {
+        var ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur.trim());
+      return result;
+    }
+
+    function csvEscapeCell(val) {
+      var s = val === undefined || val === null ? '' : String(val);
+      if (s.indexOf(',') !== -1 || s.indexOf('"') !== -1 || s.indexOf('\n') !== -1 || s.indexOf('\r') !== -1) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
     function handleCsvFileUpload(evt) {
       var file = evt && evt.target && evt.target.files && evt.target.files[0];
       if (!file) return;
       var reader = new FileReader();
       reader.onload = function(e) {
         try {
-          var lines = String(e.target.result || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
+          var lines = String(e.target.result || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(function(l) {
+            return l.trim().length > 0;
+          });
           if (lines.length < 2) throw new Error('행이 부족합니다.');
-          var headers = lines[0].split(',').map(function(h) { return h.trim().toLowerCase(); });
+          var headers = parseCsvRow(lines[0]).map(function(h) { return h.toLowerCase(); });
           var idxMap = {};
           headers.forEach(function(h, i) { idxMap[h] = i; });
           if (idxMap['univ_name'] === undefined) throw new Error('univ_name 헤더가 필요합니다.');
+
+          function numVal(colName, fallback) {
+            if (idxMap[colName] === undefined) return fallback;
+            var n = parseFloat(cols[idxMap[colName]]);
+            return isNaN(n) ? fallback : n;
+          }
+          function intVal(colName, fallback) {
+            if (idxMap[colName] === undefined) return fallback;
+            var n = parseInt(cols[idxMap[colName]], 10);
+            return isNaN(n) ? fallback : n;
+          }
+          function strVal(colName, fallback) {
+            if (idxMap[colName] === undefined) return fallback;
+            var s = (cols[idxMap[colName]] || '').trim();
+            return s || fallback;
+          }
+
           var parsed = [];
           for (var r = 1; r < lines.length; r++) {
-            var cols = lines[r].split(',');
-            var name = (cols[idxMap['univ_name']] || '').trim();
+            var cols = parseCsvRow(lines[r]);
+            var name = strVal('univ_name', '');
             if (!name) continue;
-            var cutPct = parseFloat(cols[idxMap['cut_pct_70']]) || 80;
+
+            var cutPct = numVal('cut_pct_70', 80);
+            var quota = intVal('quota', 40);
+            var addPassPct = intVal('add_pass_pct', 85);
+            var rate26 = numVal('rate_2026', 5.5);
+            var deptName = strVal('dept_name', '주요학과');
+
+            var rawPen = idxMap['eng_penalty_1to5'] !== undefined ? (cols[idxMap['eng_penalty_1to5']] || '') : '';
+            var penNums = rawPen
+              ? rawPen.split(/[,\s/|]+/).map(function(x) { return parseFloat(x); }).filter(function(n) { return !isNaN(n); })
+              : [];
+            var engPenalty = penNums.length >= 2 ? penNums : [0, -2, -5, -9, -14];
+
             parsed.push({
-              id: (cols[idxMap['id']] || ('csv-' + r)).trim(),
+              id: strVal('id', 'csv-' + r),
               name: name,
-              group: (cols[idxMap['group']] || '가군').trim(),
-              region: (cols[idxMap['region']] || '서울').trim(),
-              termType: (cols[idxMap['term_type']] || '4년제').trim(),
-              deptName: (cols[idxMap['dept_name']] || '주요학과').trim(),
-              track: (cols[idxMap['track']] || '통합').trim(),
-              wKor: parseFloat(cols[idxMap['w_kor']]) || 25,
-              wMath: parseFloat(cols[idxMap['w_math']]) || 30,
-              wEng: parseFloat(cols[idxMap['w_eng']]) || 0,
-              wTam: parseFloat(cols[idxMap['w_tam']]) || 25,
-              engPenalty: [0, -2, -5, -9, -14],
-              bonusType: (cols[idxMap['bonus_type']] || 'none').trim(),
-              bonusVal: parseFloat(cols[idxMap['bonus_val']]) || 0,
+              group: strVal('group', '가군'),
+              region: strVal('region', '서울'),
+              termType: strVal('term_type', '4년제'),
+              deptName: deptName,
+              depts: deptName,
+              track: strVal('track', '통합'),
+              wKor: numVal('w_kor', 25),
+              wMath: numVal('w_math', 30),
+              wEng: numVal('w_eng', 0),
+              wTam: numVal('w_tam', 25),
+              engPenalty: engPenalty,
+              bonusType: strVal('bonus_type', 'none'),
+              bonusVal: numVal('bonus_val', 0),
               cut: pctToGrade(cutPct),
               cutPct: cutPct,
-              quota: parseInt(cols[idxMap['quota']], 10) || 40,
-              addPassPct: parseInt(cols[idxMap['add_pass_pct']], 10) || 85,
-              rates5yr: [5.0, 5.2, 5.4, 5.5, parseFloat(cols[idxMap['rate_2026']]) || 5.5],
-              quotas5yr: [40, 40, 40, 40, parseInt(cols[idxMap['quota']], 10) || 40],
+              quota: quota,
+              addPassPct: addPassPct,
+              rates5yr: [5.0, 5.2, 5.4, 5.5, rate26],
+              quotas5yr: [quota, quota, quota, quota, quota],
               pros: name + ' 모집요강 반영 기준 적용',
               cons: '군별 경쟁률 및 영어 감점 확인 필요',
               strategy: '강점 영역 반영비율을 고려해 포트폴리오에 배치하세요.'
             });
           }
+          if (parsed.length === 0) throw new Error('유효한 대학 데이터가 없습니다.');
           UNIVS = parsed;
           isUsingCustomDb = true;
           currentDbLabel = 'CSV 적용 (' + parsed.length.toLocaleString() + '개 학과·대학)';
@@ -3159,11 +3224,13 @@
       var cols = ['id','univ_name','group','region','term_type','dept_name','track','w_kor','w_math','w_eng','w_tam','eng_penalty_1to5','bonus_type','bonus_val','cut_pct_70','quota','rate_2026','add_pass_pct'];
       var lines = [cols.join(',')];
       UNIVS.forEach(function(u) {
+        var penStr = Array.isArray(u.engPenalty) ? u.engPenalty.join(',') : '0,-2,-5,-9,-14';
+        var rate26 = (Array.isArray(u.rates5yr) && u.rates5yr.length > 0) ? u.rates5yr[u.rates5yr.length - 1] : 5.5;
         lines.push([
           u.id, u.name, u.group, u.region, u.termType, u.deptName, u.track,
-          u.wKor, u.wMath, u.wEng, u.wTam, '"' + u.engPenalty.join(',') + '"',
-          u.bonusType, u.bonusVal, u.cutPct, u.quota, u.rates5yr[4], u.addPassPct
-        ].join(','));
+          u.wKor, u.wMath, u.wEng, u.wTam, penStr,
+          u.bonusType, u.bonusVal, u.cutPct, u.quota, rate26, u.addPassPct
+        ].map(csvEscapeCell).join(','));
       });
       var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       var url = URL.createObjectURL(blob);
