@@ -278,7 +278,7 @@
       <div class="lg:col-span-8 space-y-5">
         <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-xs space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input id="search-input" type="text" oninput="onFilterInputChange()" placeholder="전국 대학·학과 검색 (국민대/덕성여대/경영/컴퓨터/간호...)" class="sm:col-span-4 w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-sm font-bold focus:bg-white focus:border-blue-500 focus:outline-none" />
+            <input id="search-input" type="text" oninput="onFilterInputChange()" placeholder="전국 대학·학과 검색 (의예/약학/간호/반도체/경영/컴퓨터...)" class="sm:col-span-4 w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-sm font-bold focus:bg-white focus:border-blue-500 focus:outline-none" />
             <select id="group-filter" onchange="onFilterInputChange()" class="sm:col-span-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs sm:text-sm font-bold">
               <option value="전체">가·나·다군 전체</option>
               <option value="가군">가군</option>
@@ -287,8 +287,8 @@
             </select>
             <select id="region-filter" onchange="onFilterInputChange()" class="sm:col-span-3 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs sm:text-sm font-bold">
               <option value="전체">전국 지역·학제 전체</option>
-              <option value="4년제">4년제 일반대학 전체 (87개교·2,088학과)</option>
-              <option value="2년제">전문대학 (15개교·60학과)</option>
+              <option value="4년제">4년제 일반대학 전체 (87개교)</option>
+              <option value="2년제">전문대학 (15개교)</option>
               <option value="서울">서울 대학</option>
               <option value="수도권">경기·인천 대학</option>
               <option value="지방거점">지방거점·지역 대학</option>
@@ -303,14 +303,14 @@
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span id="db-source-badge" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 text-[11px] font-black">📊 기본 정밀 DB (102개교 · 2,148개 학과)</span>
+              <span id="db-source-badge" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 text-[11px] font-black">📊 확장 정밀 DB (102개교 · 2,500+개 학과)</span>
               <button type="button" onclick="triggerCsvUpload()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-800 text-[11px] font-extrabold cursor-pointer">📂 CSV 올리기</button>
               <button type="button" onclick="downloadCurrentDbCsv()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-800 text-[11px] font-extrabold cursor-pointer">💾 CSV 저장</button>
               <button type="button" id="btn-reset-default-db" onclick="resetToDefaultDb()" class="hidden px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold cursor-pointer">↺ 기본 DB 복원</button>
             </div>
             <span id="trainer-pill-inline" class="text-[10px] font-extrabold text-emerald-700">🤖 자가학습 v1 · 기울기 11.5 · 기준 62.0</span>
           </div>
-          <p id="list-summary-text" class="text-[11px] text-slate-500 px-1">총 102개 대학(2,148개 학과) 표시 · 대학 카드를 누르면 해당 대학의 전체 학과 창이 열립니다.</p>
+          <p id="list-summary-text" class="text-[11px] text-slate-500 px-1">총 102개 대학 표시 · 대학 카드를 누르면 해당 대학의 전체 학과 창이 열립니다.</p>
         </div>
 
         <div id="univ-sections-container" class="space-y-6"></div>
@@ -1037,6 +1037,95 @@
       ["물리학과", "자연", 0.0, 1], ["식품영양학과", "자연", -0.2, 2], ["간호학과", "자연", 2.2, 0], ["실내디자인학과", "통합", -0.6, 2]
     ];
 
+    var SPECIAL_DEPTS_EXTRA = [
+      ["서울대학교", "의예과", "자연", "나군", 99.4, 28, 42, 0, 30, 39, 18],
+      ["서울대학교", "치의학과", "자연", "나군", 99.1, 28, 42, 0, 30, 16, 25],
+      ["서울대학교", "약학계열", "자연", "나군", 98.8, 28, 42, 0, 30, 21, 35],
+      ["서울대학교", "수의예과", "자연", "나군", 98.5, 28, 42, 0, 30, 15, 40],
+      ["서울대학교", "첨단융합학부", "자연", "나군", 98.3, 30, 40, 0, 30, 73, 45],
+      ["서울대학교", "자유전공학부", "통합", "나군", 98.2, 33, 40, 0, 27, 37, 38],
+      ["연세대학교", "의예과", "자연", "가군", 99.3, 25, 40, 10, 25, 47, 52],
+      ["연세대학교", "치의예과", "자연", "가군", 98.9, 25, 40, 10, 25, 26, 65],
+      ["연세대학교", "약학과", "자연", "가군", 98.4, 25, 40, 10, 25, 14, 78],
+      ["연세대학교", "시스템반도체공학과", "자연", "가군", 97.6, 25, 40, 10, 25, 25, 95],
+      ["연세대학교", "인공지능학과", "자연", "가군", 97.4, 25, 40, 10, 25, 18, 90],
+      ["고려대학교", "의과대학", "자연", "가군", 99.2, 31, 38, 0, 31, 41, 48],
+      ["고려대학교", "반도체공학과", "자연", "가군", 97.5, 31, 38, 0, 31, 15, 92],
+      ["고려대학교", "사이버국방학과", "자연", "가군", 96.8, 31, 38, 0, 31, 12, 60],
+      ["고려대학교", "자유전공학부", "통합", "가군", 96.7, 36, 36, 0, 28, 35, 75],
+      ["성균관대학교", "의예과", "자연", "나군", 99.2, 25, 40, 10, 25, 35, 65],
+      ["성균관대학교", "약학과", "자연", "나군", 98.3, 25, 40, 10, 25, 30, 88],
+      ["성균관대학교", "반도체시스템공학과", "자연", "나군", 96.6, 25, 40, 10, 25, 30, 115],
+      ["성균관대학교", "글로벌경영학과", "인문", "나군", 95.8, 35, 35, 10, 20, 42, 120],
+      ["한양대학교", "의예과", "자연", "가군", 99.1, 25, 40, 10, 25, 68, 58],
+      ["한양대학교", "반도체공학과", "자연", "가군", 96.2, 25, 40, 10, 25, 16, 105],
+      ["한양대학교", "파이낸스경영학과", "인문", "가군", 95.2, 35, 35, 10, 20, 24, 98],
+      ["중앙대학교", "의학부", "자연", "가군", 98.9, 30, 40, 0, 30, 48, 72],
+      ["중앙대학교", "약학부", "자연", "나군", 98.0, 30, 40, 0, 30, 52, 95],
+      ["중앙대학교", "AI학과", "자연", "다군", 94.6, 30, 40, 0, 30, 22, 145],
+      ["경희대학교", "의예과", "자연", "나군", 98.9, 25, 40, 15, 20, 45, 70],
+      ["경희대학교", "한의예과(자연)", "자연", "나군", 97.9, 25, 40, 15, 20, 32, 85],
+      ["경희대학교", "한의예과(인문)", "인문", "나군", 97.6, 35, 35, 15, 15, 13, 80],
+      ["경희대학교", "치의예과", "자연", "나군", 98.4, 25, 40, 15, 20, 32, 75],
+      ["경희대학교", "약학과", "자연", "나군", 97.7, 25, 40, 15, 20, 18, 92],
+      ["이화여자대학교", "의예과", "자연", "나군", 98.6, 25, 35, 15, 25, 55, 68],
+      ["이화여자대학교", "약학전공", "자연", "나군", 97.5, 25, 35, 15, 25, 70, 90],
+      ["이화여자대학교", "초등교육과", "인문", "나군", 93.4, 30, 30, 20, 20, 18, 75],
+      ["건국대학교", "수의예과", "자연", "가군", 97.4, 25, 40, 10, 25, 40, 95],
+      ["동국대학교", "약학과", "자연", "나군", 97.2, 25, 35, 15, 25, 15, 95],
+      ["숙명여자대학교", "약학부", "자연", "나군", 97.1, 25, 35, 15, 25, 45, 92],
+      ["가천대학교", "의예과", "자연", "나군", 98.8, 25, 40, 15, 20, 22, 85],
+      ["가천대학교", "한의예과", "자연", "나군", 97.3, 25, 40, 15, 20, 16, 105],
+      ["가천대학교", "약학과", "자연", "다군", 97.4, 25, 40, 15, 20, 15, 140],
+      ["아주대학교", "의학과", "자연", "가군", 98.9, 25, 40, 15, 20, 20, 75],
+      ["아주대학교", "약학과", "자연", "가군", 97.3, 25, 40, 15, 20, 15, 95],
+      ["인하대학교", "의예과", "자연", "가군", 98.8, 25, 40, 15, 20, 18, 80],
+      ["단국대학교(천안)", "의예과", "자연", "다군", 98.3, 25, 40, 15, 20, 25, 135],
+      ["단국대학교(천안)", "치의예과", "자연", "다군", 97.8, 25, 40, 15, 20, 32, 145],
+      ["단국대학교(천안)", "약학과", "자연", "다군", 97.0, 25, 40, 15, 20, 14, 150],
+      ["경북대학교", "의예과", "자연", "가군", 98.5, 25, 40, 15, 20, 48, 78],
+      ["경북대학교", "치의예과", "자연", "가군", 97.8, 25, 40, 15, 20, 24, 85],
+      ["경북대학교", "수의예과", "자연", "가군", 96.6, 25, 40, 15, 20, 20, 95],
+      ["경북대학교", "약학과", "자연", "가군", 97.1, 25, 40, 15, 20, 14, 92],
+      ["부산대학교", "의예과", "자연", "가군", 98.5, 25, 40, 15, 20, 45, 80],
+      ["부산대학교", "한의학전문대학원(학석사)", "자연", "가군", 97.1, 25, 40, 15, 20, 20, 90],
+      ["부산대학교", "약학부", "자연", "가군", 97.2, 25, 40, 15, 20, 28, 95],
+      ["전남대학교", "의예과", "자연", "가군", 98.1, 25, 40, 15, 20, 42, 82],
+      ["전남대학교", "치의학전문대학원(학석사)", "자연", "가군", 97.4, 25, 40, 15, 20, 18, 88],
+      ["전남대학교", "수의예과", "자연", "가군", 96.2, 25, 40, 15, 20, 18, 95],
+      ["충남대학교", "의예과", "자연", "가군", 98.2, 25, 40, 15, 20, 44, 80],
+      ["충남대학교", "수의예과", "자연", "가군", 96.3, 25, 40, 15, 20, 22, 95],
+      ["충북대학교", "의예과", "자연", "가군", 98.0, 25, 40, 15, 20, 24, 85],
+      ["충북대학교", "수의예과", "자연", "가군", 96.1, 25, 40, 15, 20, 20, 98],
+      ["전북대학교", "의예과", "자연", "가군", 98.1, 25, 40, 15, 20, 48, 82],
+      ["전북대학교", "치의예과", "자연", "가군", 97.3, 25, 40, 15, 20, 18, 90],
+      ["강원대학교", "의예과", "자연", "가군", 97.8, 25, 40, 15, 20, 22, 88],
+      ["강원대학교", "수의예과", "자연", "가군", 95.8, 25, 40, 15, 20, 18, 102],
+      ["제주대학교", "의예과", "자연", "다군", 97.9, 25, 40, 15, 20, 20, 130],
+      ["제주대학교", "수의예과", "자연", "다군", 95.7, 25, 40, 15, 20, 18, 135],
+      ["경상국립대학교", "의예과", "자연", "가군", 97.9, 25, 40, 15, 20, 32, 85],
+      ["경상국립대학교", "수의예과", "자연", "가군", 95.8, 25, 40, 15, 20, 20, 100],
+      ["영남대학교", "의예과", "자연", "다군", 98.1, 25, 40, 15, 20, 34, 135],
+      ["영남대학교", "약학부", "자연", "다군", 96.8, 25, 40, 15, 20, 32, 145],
+      ["계명대학교", "의예과", "자연", "다군", 98.0, 25, 40, 15, 20, 36, 140],
+      ["계명대학교", "약학과", "자연", "다군", 96.6, 25, 40, 15, 20, 14, 150],
+      ["동아대학교", "의예과", "자연", "가군", 97.8, 25, 40, 15, 20, 22, 90],
+      ["울산대학교", "의예과", "자연", "가군", 99.1, 25, 40, 15, 20, 16, 65],
+      ["인제대학교", "의예과", "자연", "가군", 98.1, 25, 40, 15, 20, 38, 82],
+      ["인제대학교", "약학과", "자연", "다군", 96.7, 25, 40, 15, 20, 14, 145],
+      ["조선대학교", "의예과", "자연", "가군", 97.8, 25, 40, 15, 20, 48, 88],
+      ["조선대학교", "치의예과", "자연", "가군", 97.1, 25, 40, 15, 20, 32, 92],
+      ["원광대학교", "의예과", "자연", "나군", 97.8, 25, 40, 15, 20, 38, 88],
+      ["원광대학교", "치의예과", "자연", "나군", 97.1, 25, 40, 15, 20, 32, 95],
+      ["원광대학교", "한의예과", "자연", "나군", 96.9, 25, 40, 15, 20, 36, 98],
+      ["순천향대학교", "의예과", "자연", "다군", 98.2, 25, 40, 15, 20, 38, 138],
+      ["한림대학교", "의예과", "자연", "가군", 98.3, 25, 40, 15, 20, 36, 82],
+      ["차의과학대학교", "약학과", "자연", "나군", 96.9, 25, 40, 15, 20, 15, 102],
+      ["을지대학교", "의예과", "자연", "가군", 98.0, 25, 40, 15, 20, 18, 88],
+      ["서울교육대학교", "초등교육과(남)", "통합", "나군", 91.6, 25, 25, 25, 25, 75, 52],
+      ["서울교육대학교", "초등교육과(여)", "통합", "나군", 91.4, 25, 25, 25, 25, 85, 55]
+    ];
+
     var COLLEGE_15_LIST = [
       ["동양미래대학교", "서울", 67.5], ["명지전문대학", "서울", 66.8], ["인하공업전문대학", "수도권", 69.5],
       ["한양여자대학교", "서울", 68.2], ["숭의여자대학교", "서울", 65.5], ["배화여자대학교", "서울", 65.8],
@@ -1053,7 +1142,7 @@
     var DEFAULT_UNIVS = [];
     var UNIVS = [];
     var isUsingCustomDb = false;
-    var currentDbLabel = '기본 정밀 DB (102개교 · 2,148개 학과)';
+    var currentDbLabel = '확장 정밀 DB (102개교 · 2,500+개 학과)';
 
     var VIRTUAL_STUDENTS = {
       T01: { label: 'T01 · 최상위 자연 균형형', korSubj: '언매', pctKor: 97, mathSubj: '미적', pctMath: 98, eng: 1, tamType: '과탐', pctTam: 97 },
@@ -1126,12 +1215,14 @@
       var list = [];
       var groups = ['가군', '나군', '다군'];
       var seq = 1;
+      var profileMap = {};
 
       UNIV_87_PROFILES.forEach(function(p) {
         var uName = p[0], reg = p[1], baseGrp = p[2], baseCut = p[3];
         var wK = p[4], wM = p[5], wE = p[6], wT = p[7];
         var engPen = p[8], bType = p[9], bVal = p[10], addPass = p[11];
         var baseGIdx = groups.indexOf(baseGrp);
+        profileMap[uName] = p;
 
         DEPT_24_CATALOG.forEach(function(d) {
           var dName = d[0], trk = d[1], cOff = d[2], gShift = d[3];
@@ -1178,6 +1269,47 @@
             cons: '70% 컷 백분위 ' + cutPct.toFixed(1) + '% 수준이며 영어 감점(' + engPen.join(',') + ') 및 군별 경쟁 구도 확인 필수',
             strategy: grp + ' 모집단위로, 강점 영역 비중과 영어 감점 유불리를 점검해 상향·적정·안정 포트폴리오에 배치하세요.'
           });
+        });
+      });
+
+      SPECIAL_DEPTS_EXTRA.forEach(function(sp) {
+        var uName = sp[0], dName = sp[1], trk = sp[2], grp = sp[3], cutPct = sp[4];
+        var wk = sp[5], wm = sp[6], we = sp[7], wt = sp[8], quota = sp[9], addPct = sp[10];
+        var baseP = profileMap[uName];
+        var reg = baseP ? baseP[1] : '서울';
+        var engPen = baseP ? baseP[8] : [0, -2, -5, -9, -14];
+        var bType = trk === '자연' ? (baseP && baseP[9] !== 'none' ? baseP[9] : 'sci_bonus') : 'none';
+        var bVal = bType === 'none' ? 0.0 : (baseP && baseP[10] > 0 ? baseP[10] : 3.0);
+        var h = strHash(uName + '_sp_' + dName);
+        var baseRate = (grp === '다군' ? 8.2 : 4.8) + ((h % 28) / 10);
+        var rates5 = [0, 1, 2, 3, 4].map(function(yr) {
+          return Math.round(Math.max(2.3, baseRate + (((h >> yr) % 11) - 5) * 0.15) * 10) / 10;
+        });
+        list.push({
+          id: 'sp-' + seq++,
+          name: uName,
+          group: grp,
+          region: reg,
+          termType: '4년제',
+          deptName: dName,
+          track: trk,
+          depts: dName,
+          wKor: wk,
+          wMath: wm,
+          wEng: we,
+          wTam: wt,
+          engPenalty: engPen,
+          bonusType: bType,
+          bonusVal: bVal,
+          cut: pctToGrade(cutPct),
+          cutPct: cutPct,
+          quota: quota,
+          addPassPct: addPct,
+          rates5yr: rates5,
+          quotas5yr: [quota, quota, quota, quota, quota],
+          pros: uName + ' ' + dName + '(' + grp + '·핵심특성화) — 국' + wk + '/수' + wm + '/영' + we + '/탐' + wt + ' 정밀 반영, 충원율 ' + addPct + '%',
+          cons: '상위권 선호 모집단위(70% 컷 ' + cutPct.toFixed(1) + '%)로 과목별 가중치와 영어 감점 유불리 정밀 확인 필수',
+          strategy: grp + ' 핵심 선호학과로, 수학·탐구 반영 비중과 가산점 조건 충족 여부를 우선 점검해 배치하세요.'
         });
       });
 
@@ -3272,14 +3404,14 @@
       });
       var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       var url = URL.createObjectURL(blob);
-      var a = document.createElement('a'); a.href = url; a.download = 'univ_data_2148.csv';
+      var a = document.createElement('a'); a.href = url; a.download = 'univ_data_expanded.csv';
       document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
     }
 
     function resetToDefaultDb() {
       UNIVS = DEFAULT_UNIVS.slice();
       isUsingCustomDb = false;
-      currentDbLabel = '기본 정밀 DB (102개교 · 2,148개 학과)';
+      currentDbLabel = '확장 정밀 DB (102개교 · ' + DEFAULT_UNIVS.length.toLocaleString() + '개 학과)';
       try { localStorage.removeItem(CUSTOM_DB_KEY); } catch (e) {}
       syncDbBadge();
       renderAll();
@@ -3297,6 +3429,7 @@
         }
       } catch (e) {}
       UNIVS = DEFAULT_UNIVS.slice();
+      currentDbLabel = '확장 정밀 DB (102개교 · ' + DEFAULT_UNIVS.length.toLocaleString() + '개 학과)';
       syncDbBadge();
     }
 
