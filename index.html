@@ -50,7 +50,6 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <!-- ==================== STICKY HEADER ==================== -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 min-h-16 flex flex-wrap items-center justify-between gap-3">
       <a href="./" onclick="window.location.reload(); return false;" title="정시 대학 추천기 새로고침" class="flex items-center gap-3 min-w-0 flex-1 group cursor-pointer no-underline">
@@ -80,6 +79,9 @@
         <button type="button" onclick="sendToStage2Precision()" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition cursor-pointer whitespace-nowrap">
           🎯 2차 정밀 환산기
         </button>
+        <button type="button" onclick="scrollToUecCalculator()" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black transition cursor-pointer whitespace-nowrap">
+          🧮 대학별 계산기
+        </button>
         <button type="button" onclick="generateAndOpenDeepReport(true)" class="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition cursor-pointer whitespace-nowrap">
           🖨️ 심층 리포트 출력
         </button>
@@ -94,7 +96,6 @@
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-    <!-- ==================== 1. 수능 성적·선택과목 입력 ==================== -->
     <section class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4 no-print">
       <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-2">
@@ -128,7 +129,6 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <!-- 국어 -->
         <div class="rounded-2xl bg-blue-50/40 border border-blue-200 p-3.5 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-black text-slate-800">국어 영역</span>
@@ -145,7 +145,6 @@
           <p id="kor-sub-note" class="text-[10px] font-bold text-blue-700">백분위 입력 (0~100)</p>
         </div>
 
-        <!-- 수학 -->
         <div class="rounded-2xl bg-blue-50/40 border border-blue-200 p-3.5 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-black text-slate-800">수학 영역</span>
@@ -163,7 +162,6 @@
           <p id="math-sub-note" class="text-[10px] font-bold text-blue-700">백분위 입력 (0~100)</p>
         </div>
 
-        <!-- 영어 -->
         <div class="rounded-2xl bg-slate-50/80 border border-slate-200 p-3.5 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-black text-slate-800">영어 영역 (절대평가)</span>
@@ -177,7 +175,6 @@
           <p class="text-[10px] font-bold text-slate-500">대학별 영어 감점표(1~5등급) 자동 적용</p>
         </div>
 
-        <!-- 탐구 -->
         <div class="rounded-2xl bg-emerald-50/40 border border-emerald-200 p-3.5 space-y-2">
           <div class="flex items-center justify-between gap-1">
             <span class="text-xs font-black text-slate-800">탐구 영역 (1과목·2과목 선택)</span>
@@ -206,7 +203,6 @@
         </div>
       </div>
 
-      <!-- 추가 가산점(%) 입력 바 -->
       <div class="rounded-2xl bg-amber-50/60 border border-amber-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <span class="px-2.5 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[11px] font-black">가산점 (%)</span>
@@ -222,7 +218,6 @@
       </div>
     </section>
 
-    <!-- ==================== 2. 요약 카드 행 ==================== -->
     <section class="grid grid-cols-1 md:grid-cols-12 gap-4 no-print">
       <div id="avg-score-blue-box" class="md:col-span-3 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-5 shadow-sm flex flex-col justify-between gap-2 transition">
         <div class="flex items-center justify-between gap-1.5">
@@ -279,7 +274,6 @@
       </div>
     </section>
 
-    <!-- ==================== 3. 좌측 8컬럼 (검색 + 대학별 대표 카드 1장씩) / 우측 4컬럼 ==================== -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start no-print">
       <div class="lg:col-span-8 space-y-5">
         <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-xs space-y-2.5">
@@ -322,9 +316,7 @@
         <div id="univ-sections-container" class="space-y-6"></div>
       </div>
 
-      <!-- 우측 4컬럼 -->
       <div class="lg:col-span-4 space-y-5">
-        <!-- 1) 나만의 정시 포트폴리오 -->
         <section class="rounded-3xl bg-slate-950 text-white p-5 sm:p-6 shadow-md space-y-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -353,7 +345,6 @@
           </div>
         </section>
 
-        <!-- 2) 포트폴리오 합격 여부 확인 -->
         <section class="rounded-3xl bg-blue-50 border-2 border-blue-400 p-5 shadow-xs space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -373,7 +364,6 @@
           </div>
         </section>
 
-        <!-- 3) 심층 비교 분석: 학생 선택 대학 vs AI 추천 비교 & 장단점 -->
         <section id="ai-compare-section" class="rounded-3xl bg-white border-2 border-emerald-400 p-5 shadow-xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -424,7 +414,6 @@
       </div>
     </div>
 
-    <!-- ==================== 4. 통합 2차 정밀 환산기 섹션 ==================== -->
     <section id="stage2-precision-section" class="rounded-3xl bg-white border-2 border-amber-400 p-5 sm:p-7 shadow-md space-y-6 transition no-print">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
         <div class="flex items-center gap-3">
@@ -443,7 +432,7 @@
           <button type="button" onclick="generateAndOpenDeepReport(false)" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer transition shadow-xs">
             📄 심층 포트폴리오 리포트 생성 &amp; 인쇄
           </button>
-          <button type="button" onclick="syncAndHighlightStage2(true)" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer transition">
+          <button type="button" onclick="syncAndHighlightStage2(true)" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer transition">
             ↺ 1차 자료 다시 불러오기
           </button>
           <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer transition">
@@ -452,7 +441,6 @@
         </div>
       </div>
 
-      <!-- 2차-1) 연동 성적 & 편차 진단 -->
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="px-3 py-1 rounded-full bg-slate-900 text-amber-300 text-xs font-black">1) 1차 연동 성적·선택과목 확인 및 과목 편차 정밀 진단</span>
@@ -472,7 +460,6 @@
         </div>
       </div>
 
-      <!-- 2차-2) 가·나·다군 중복 진단 -->
       <div class="space-y-3">
         <div>
           <span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-black">2) 가·나·다군 모집군 중복 및 빈 군 진단</span>
@@ -508,7 +495,6 @@
         </div>
       </div>
 
-      <!-- 2차-3) 대학별 2차 정밀 산식 비교표 -->
       <div class="space-y-3">
         <div>
           <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black">3) 대학별 2차 정밀 산식 비교표 (4영역 vs 우수3영역 · 영어감점 · 탐구1과목 · 교차지원)</span>
@@ -532,7 +518,6 @@
         </div>
       </div>
 
-      <!-- 2차-4) 최적 최종 3장 원서 조합 -->
       <div class="rounded-3xl bg-slate-950 text-white p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -557,7 +542,6 @@
       </div>
     </section>
 
-    <!-- ==================== 대학별 평가계산기 추가 블록 ==================== -->
     <section id="uec-calculator-section" class="rounded-3xl bg-white border-2 border-indigo-300 p-5 sm:p-6 shadow-xs space-y-4 no-print">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
@@ -636,7 +620,6 @@
       </div>
     </section>
 
-    <!-- ==================== 5. 다중 페이지 인쇄용 심층 컨설팅 포트폴리오 리포트 ==================== -->
     <section id="deep-portfolio-report-section" class="hidden rounded-3xl bg-white border-2 border-slate-900 p-5 sm:p-8 shadow-xl space-y-8">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 text-white rounded-2xl p-4 no-print">
         <div class="flex items-center gap-2.5">
@@ -710,7 +693,6 @@
     </section>
   </main>
 
-  <!-- ==================== 대학 전체 학과 선택 창 (모달) ==================== -->
   <div id="univ-depts-modal" onclick="if(event.target===this) closeUnivDeptsModal()" class="fixed inset-0 z-40 hidden bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
     <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 sm:px-6 py-4 border-b border-slate-200 flex flex-wrap items-start justify-between gap-3 bg-slate-50">
@@ -726,7 +708,6 @@
         <button type="button" onclick="closeUnivDeptsModal()" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-black text-sm cursor-pointer shrink-0">✕</button>
       </div>
 
-      <!-- 학과 창 내 빠른 필터 -->
       <div class="px-5 sm:px-6 py-2.5 border-b border-slate-100 bg-white flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap items-center gap-1.5">
           <input id="depts-modal-search" type="text" oninput="renderUnivDeptsModalBody()" placeholder="이 대학 내 학과명 검색 (예: 경영, 컴퓨터, 간호)" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold w-56 focus:bg-white focus:border-blue-500 focus:outline-none" />
@@ -746,12 +727,10 @@
         <span id="depts-modal-portfolio-pill" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 font-black">포트폴리오 0 / 6 담김</span>
       </div>
 
-      <!-- 학과 리스트 본문 -->
       <div id="depts-modal-list" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50/50"></div>
     </div>
   </div>
 
-  <!-- ==================== 학과 개별 상세 팝업 모달 ==================== -->
   <div id="univ-detail-modal" onclick="if(event.target===this) closeUnivModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3 gap-3">
@@ -803,7 +782,6 @@
     </div>
   </div>
 
-  <!-- 24시간 자가학습 연동 설정 모달 -->
   <div id="trainer-sync-modal" onclick="if(event.target===this) closeTrainerSyncModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3">
@@ -841,7 +819,6 @@
     </div>
   </div>
 
-  <!-- API 키 설정 모달 -->
   <div id="api-key-modal" onclick="if(event.target===this) closeApiKeyModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3">
@@ -871,7 +848,6 @@
     </div>
   </div>
 
-  <!-- 10명 일괄검증 모달 -->
   <div id="batch-verify-modal" onclick="if(event.target===this) closeBatchVerifyModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
     <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3 gap-3">
@@ -897,7 +873,6 @@
     </div>
   </div>
 
-  <!-- 표준점수·백분위·등급 환산 계산기 모달 -->
   <div id="score-converter-modal" onclick="if(event.target===this) closeScoreConverterModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3">
@@ -963,7 +938,6 @@
     var trainerParams = Object.assign({}, DEFAULT_TRAINER_PARAMS);
     var distilledAiLessons = DEFAULT_AI_LESSONS.slice();
 
-    // 87개 4년제 일반대학(서울 30 · 수도권 21 · 지방거점 36) × 24개 핵심 학과 = 2,088개 + 전문대학 60개 = 총 2,148개
     var UNIV_87_PROFILES = [
       ["서울대학교", "서울", "나군", 97.6, 33, 40, 0, 27, [0, -0.5, -2.0, -4.0, -6.0], "math_sci", 3.0, 22],
       ["연세대학교", "서울", "가군", 96.6, 33, 33, 17, 17, [0, -5.0, -12.5, -25.0, -40.0], "sci_bonus", 3.0, 75],
@@ -995,7 +969,6 @@
       ["삼육대학교", "서울", "다군", 78.4, 25, 30, 20, 25, [0, -2.0, -5.0, -10.0, -16.0], "none", 0.0, 125],
       ["서울과학기술대학교", "서울", "가군", 85.8, 25, 35, 20, 20, [0, -2.0, -5.0, -9.0, -14.0], "math_sci", 3.5, 85],
       ["서울교육대학교", "서울", "나군", 91.5, 25, 25, 25, 25, [0, -3.0, -7.0, -12.0, -18.0], "none", 0.0, 50],
-
       ["아주대학교", "수도권", "가군", 85.6, 25, 35, 15, 25, [0, -2.0, -4.0, -12.0, -25.0], "math_sci", 4.0, 95],
       ["인하대학교", "수도권", "나군", 85.2, 25, 35, 15, 25, [0, -2.0, -5.0, -10.0, -16.0], "math_sci", 4.0, 95],
       ["가천대학교", "수도권", "다군", 83.2, 25, 35, 20, 20, [0, -3.0, -6.0, -12.0, -18.0], "top3_best", 0.0, 165],
@@ -1017,7 +990,6 @@
       ["한양대학교(ERICA)", "수도권", "가군", 85.4, 25, 35, 15, 25, [0, -2.0, -5.0, -10.0, -16.0], "math_sci", 3.5, 95],
       ["중앙대학교(안성)", "수도권", "나군", 83.6, 30, 35, 10, 25, [0, -2.0, -5.0, -9.0, -14.0], "none", 0.0, 100],
       ["경희대학교(국제)", "수도권", "나군", 88.2, 25, 40, 15, 20, [0, 0.0, -2.0, -4.0, -8.0], "sci_bonus", 4.0, 95],
-
       ["경북대학교", "지방거점", "가군", 83.8, 25, 35, 15, 25, [0, -3.0, -7.0, -12.0, -18.0], "sci_bonus", 4.0, 90],
       ["부산대학교", "지방거점", "가군", 84.2, 25, 35, 15, 25, [0, -2.5, -6.0, -11.0, -16.0], "sci_bonus", 4.0, 90],
       ["전남대학교", "지방거점", "가군", 80.8, 30, 30, 20, 20, [0, -2.0, -5.0, -9.0, -14.0], "sci_bonus", 3.5, 95],
@@ -1057,30 +1029,12 @@
     ];
 
     var DEPT_24_CATALOG = [
-      ["경영학과", "인문", 1.1, 0],
-      ["회계학과", "인문", 0.4, 1],
-      ["경제학과", "인문", 1.0, 0],
-      ["국제통상학과", "인문", 0.3, 2],
-      ["국어국문학과", "인문", -0.8, 0],
-      ["영어영문학과", "인문", -0.4, 1],
-      ["사학과", "인문", -1.1, 2],
-      ["철학과", "인문", -1.4, 1],
-      ["심리학과", "인문", 0.8, 0],
-      ["사회학과", "인문", -0.2, 1],
-      ["정치외교학과", "인문", 0.5, 0],
-      ["아동가족학과", "인문", -0.9, 1],
-      ["유아교육과", "인문", -0.3, 2],
-      ["컴퓨터공학과", "자연", 1.9, 0],
-      ["데이터사이언스학과", "자연", 1.6, 1],
-      ["소프트웨어학부", "자연", 1.8, 2],
-      ["전자공학과", "자연", 1.4, 0],
-      ["생명과학과", "자연", 0.6, 0],
-      ["화학과", "자연", 0.3, 1],
-      ["수학과", "자연", 0.2, 2],
-      ["물리학과", "자연", 0.0, 1],
-      ["식품영양학과", "자연", -0.2, 2],
-      ["간호학과", "자연", 2.2, 0],
-      ["실내디자인학과", "통합", -0.6, 2]
+      ["경영학과", "인문", 1.1, 0], ["회계학과", "인문", 0.4, 1], ["경제학과", "인문", 1.0, 0], ["국제통상학과", "인문", 0.3, 2],
+      ["국어국문학과", "인문", -0.8, 0], ["영어영문학과", "인문", -0.4, 1], ["사학과", "인문", -1.1, 2], ["철학과", "인문", -1.4, 1],
+      ["심리학과", "인문", 0.8, 0], ["사회학과", "인문", -0.2, 1], ["정치외교학과", "인문", 0.5, 0], ["아동가족학과", "인문", -0.9, 1],
+      ["유아교육과", "인문", -0.3, 2], ["컴퓨터공학과", "자연", 1.9, 0], ["데이터사이언스학과", "자연", 1.6, 1], ["소프트웨어학부", "자연", 1.8, 2],
+      ["전자공학과", "자연", 1.4, 0], ["생명과학과", "자연", 0.6, 0], ["화학과", "자연", 0.3, 1], ["수학과", "자연", 0.2, 2],
+      ["물리학과", "자연", 0.0, 1], ["식품영양학과", "자연", -0.2, 2], ["간호학과", "자연", 2.2, 0], ["실내디자인학과", "통합", -0.6, 2]
     ];
 
     var COLLEGE_15_LIST = [
@@ -1092,10 +1046,8 @@
     ];
 
     var COLLEGE_4_DEPTS = [
-      ["컴퓨터소프트웨어과", "자연", 1.4],
-      ["간호학과(전문대)", "자연", 3.0],
-      ["경영학과(전문대)", "인문", 0.0],
-      ["의상디자인과", "통합", -0.5]
+      ["컴퓨터소프트웨어과", "자연", 1.4], ["간호학과(전문대)", "자연", 3.0],
+      ["경영학과(전문대)", "인문", 0.0], ["의상디자인과", "통합", -0.5]
     ];
 
     var DEFAULT_UNIVS = [];
@@ -1917,7 +1869,6 @@
         return true;
       });
 
-      // 대학별로 1개 대표 카드씩 묶기 (클릭 시 해당 대학의 전체 학과 창 오픈)
       var univMap = {};
       var univOrder = [];
       filtered.forEach(function(it) {
@@ -2048,7 +1999,6 @@
       return card;
     }
 
-    // ==================== 대학 전체 학과 창 (모달) 제어 ====================
     function openUnivDeptsModal(univName) {
       activeDeptsModalUnivName = univName;
       var modal = document.getElementById('univ-depts-modal');
@@ -2208,9 +2158,18 @@
       }).join('');
     }
 
-    // ==================== 통합 2차 정밀 환산기 이동 및 심층 계산 엔진 ====================
     function sendToStage2Precision() {
       syncAndHighlightStage2(true);
+    }
+
+    function scrollToUecCalculator() {
+      if (typeof runUecCalc === 'function') runUecCalc();
+      var sec = document.getElementById('uec-calculator-section');
+      if (sec) {
+        sec.classList.add('ring-4', 'ring-indigo-300');
+        setTimeout(function() { sec.classList.remove('ring-4', 'ring-indigo-300'); }, 1200);
+        try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      }
     }
 
     function syncAndHighlightStage2(shouldScroll) {
@@ -2555,7 +2514,6 @@
       }
     }
 
-    // ==================== 5. 다중 페이지 심층 컨설팅 포트폴리오 리포트 생성 & 출력 ====================
     function generateAndOpenDeepReport(autoPrint) {
       var scoreInfo = computeAverageGrade();
       renderStage2PrecisionSection(scoreInfo, false);
@@ -2640,7 +2598,6 @@
       }
       var targetEvals = targetUnivs.map(function(u) { return evaluateStage2Deep(u, scoreInfo); });
 
-      // 제1장
       var kPct = Math.round((scoreInfo.effPctKor || 0) * 10) / 10;
       var mPct = Math.round((scoreInfo.effPctMath || 0) * 10) / 10;
       var eGrade = scoreInfo.engGrade || 0;
@@ -2701,7 +2658,6 @@
           '</p>' +
         '</div>';
 
-      // 제2장
       var ch2BarsHtml = targetEvals.map(function(ev) {
         var u = ev.u;
         var s1W = Math.max(5, Math.min(100, ev.stage1Score));
@@ -2751,7 +2707,6 @@
           '</tbody>' +
         '</table>';
 
-      // 제3장
       var yrs = ['22', '23', '24', '25', '26'];
       document.getElementById('report-ch3-rates-grid').innerHTML = targetEvals.map(function(ev) {
         var u = ev.u;
@@ -2782,7 +2737,6 @@
         '</div>';
       }).join('');
 
-      // 제4장
       document.getElementById('report-ch4-cards').innerHTML = targetEvals.map(function(ev, idx) {
         var u = ev.u;
         var badgeCls = ev.prob >= 75 ? 'bg-emerald-100 text-emerald-900' : (ev.prob >= 52 ? 'bg-blue-100 text-blue-900' : 'bg-rose-100 text-rose-800');
@@ -2813,7 +2767,6 @@
         '</div>';
       }).join('');
 
-      // 제5장
       var opt3 = lastStage2Final3;
       document.getElementById('report-ch5-final3').innerHTML =
         '<div class="overflow-x-auto rounded-2xl border border-slate-300">' +
@@ -2843,7 +2796,6 @@
           '</table>' +
         '</div>';
 
-      // 제6장
       var ai4 = getAiDistinctPicks(scoreInfo).map(function(u) { return evaluateStage2Deep(u, scoreInfo); });
       var passInOpt3 = ['가군', '나군', '다군'].filter(function(g) { return opt3[g] && opt3[g].prob >= 52; }).length;
 
@@ -3094,7 +3046,6 @@
       }
     }
 
-    // ==================== 대학 상세 팝업 모달 ====================
     function openUnivModal(id) {
       var u = UNIVS.find(function(x) { return x.id === id; });
       if (!u) return;
@@ -3151,7 +3102,6 @@
     }
     function closeUnivModal() { activeModalUnivId = null; document.getElementById('univ-detail-modal').classList.add('hidden'); }
 
-    // ==================== 10명 일괄검증 모달 ====================
     function openBatchVerifyModal() {
       var tbody = document.getElementById('batch-verify-tbody');
       tbody.innerHTML = Object.keys(VIRTUAL_STUDENTS).map(function(code) {
@@ -3183,7 +3133,6 @@
     }
     function closeBatchVerifyModal() { document.getElementById('batch-verify-modal').classList.add('hidden'); }
 
-    // ==================== CSV DB & 24시간 자가학습 동기화 ====================
     function triggerCsvUpload() { var inp = document.getElementById('csv-db-file-input'); if (inp) { inp.value = ''; inp.click(); } }
     function parseCsvRow(line) {
       var result = [];
@@ -3499,7 +3448,6 @@
       var webhookErr = '';
       var ts = Date.now();
 
-      // 1) Apps Script 웹 앱 URL에서 GET으로 보정 계수·교정 규칙 조회
       var url = (trainerConfig.webhookUrl || '').trim();
       if (url && /^https?:\/\//i.test(url)) {
         try {
@@ -3513,7 +3461,6 @@
         }
       }
 
-      // 2) 웹훅 미설정/미지원 항목은 같은 저장소의 calibration_params.json · ai_lessons.json으로 보완
       if (!gotParams) {
         try {
           var pJson = await fetchJsonWithTimeout('./calibration_params.json?t=' + ts, 6000);
