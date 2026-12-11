@@ -548,6 +548,29 @@
           성적과 희망 대학을 입력하시면 가·나·다군별 가장 합격 가능성이 높은 실전 원서 3장 조합을 자동으로 구성해 드립니다.
         </p>
       </div>
+
+      <div id="official-verify-panel" class="rounded-3xl bg-gradient-to-br from-emerald-50 via-teal-50/60 to-sky-50 border-2 border-emerald-400 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-black">5) 공식 입결·요강 원클릭 대조</span>
+              <span id="official-verified-count-badge" class="px-2.5 py-0.5 rounded-full bg-white border border-emerald-300 text-emerald-900 text-[11px] font-black">공식 대조 완료 0 / 0곳</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-slate-900 mt-1">최종 후보 3~4곳 · 대교협 어디가 &amp; 대학 입학처 바로 확인 · 실입결 즉시 보정</h3>
+            <p class="text-xs text-slate-600 mt-0.5">버튼을 누르면 <strong>대학명·학과명이 자동 복사</strong>되면서 공식 페이지가 열립니다. 확인한 전년도 70% 컷·충원율·정원을 입력해 <strong>[✓ 실입결 반영]</strong>을 누르면 전체 환산·리포트에 즉시 고정됩니다.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="https://www.adiga.kr" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black transition no-underline">
+              🏛️ 대교협 어디가 열기 ↗
+            </a>
+            <button type="button" onclick="resetAllVerifiedOverrides()" class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold cursor-pointer transition">
+              ↺ 실입결 보정 초기화
+            </button>
+          </div>
+        </div>
+
+        <div id="official-verify-candidates-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
     </section>
 
     <section id="uec-calculator-section" class="rounded-3xl bg-white border-2 border-indigo-300 p-5 sm:p-6 shadow-xs space-y-4 no-print">
@@ -780,6 +803,38 @@
             <span id="modal-rate-avg-pill" class="px-3 py-1 rounded-full bg-blue-600 text-white text-[11px] font-black shadow-2xs">평균 0.0:1</span>
           </div>
           <div id="modal-rates-5yr-grid" class="grid grid-cols-5 gap-2.5"></div>
+        </div>
+
+        <!-- 공식 입결·모집요강 원클릭 대조 및 실입결 즉시 보정 박스 -->
+        <div class="rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/80 to-sky-50 border-2 border-emerald-300 p-4 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black">공식 입결·요강 바로 대조</span>
+              <span id="modal-verified-status-pill" class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-900 text-[10px] font-extrabold">기본 내장 기준값</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="openOfficialLookupFromModal('adiga')" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-black cursor-pointer transition">🏛️ 어디가 대조 ↗</button>
+              <button type="button" onclick="openOfficialLookupFromModal('admission')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-black cursor-pointer transition">🎓 대학 입학처 ↗</button>
+              <button type="button" onclick="openOfficialLookupFromModal('guideline')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-black cursor-pointer transition">📄 정시 모집요강 ↗</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end bg-white/90 rounded-xl p-2.5 border border-emerald-200/80">
+            <div>
+              <label for="modal-edit-cut" class="block text-[10px] font-extrabold text-slate-600 mb-0.5">확인된 70% 컷(%)</label>
+              <input id="modal-edit-cut" type="number" step="0.1" min="1" max="100" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-black text-center tabular-nums" />
+            </div>
+            <div>
+              <label for="modal-edit-addpass" class="block text-[10px] font-extrabold text-slate-600 mb-0.5">전년 충원율(%)</label>
+              <input id="modal-edit-addpass" type="number" step="1" min="0" max="500" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-black text-center tabular-nums" />
+            </div>
+            <div>
+              <label for="modal-edit-quota" class="block text-[10px] font-extrabold text-slate-600 mb-0.5">최종 모집인원(명)</label>
+              <input id="modal-edit-quota" type="number" step="1" min="1" max="1000" class="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs font-black text-center tabular-nums" />
+            </div>
+            <div class="flex gap-1">
+              <button type="button" onclick="saveModalOfficialOverride()" class="flex-1 py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black cursor-pointer transition">✓ 실입결 반영</button>
+            </div>
+          </div>
         </div>
 
         <!-- 심층 분석 리포트 다크 카드 -->
@@ -2962,6 +3017,7 @@ function buildExpandedDatabase() {
         var passCnt3 = ['가군', '나군', '다군'].filter(function(g) { return opt3[g] && opt3[g].prob >= 52; }).length;
         optNote.innerHTML = '• 위 최종 3장 조합은 중복 군을 정리하고 빈 군을 보완한 결과이며, 3개 군 중 <strong>' + passCnt3 + '곳</strong>이 <strong>적정·합격예측 이상</strong>으로 산출되었습니다.<br/>• 각 카드를 클릭하면 5개년 경쟁률과 상세 장단점 리포트를 바로 확인할 수 있습니다.';
       }
+      renderOfficialVerifyPanel(scoreInfo, opt3);
     }
 
     function generateAndOpenDeepReport(autoPrint) {
@@ -3509,6 +3565,19 @@ function buildExpandedDatabase() {
       document.getElementById('modal-prob-badge').textContent = scoreInfo.hasInput ? (p.combinedLabel + ' · 예상 확률 ' + p.prob + '%') : ('70% 컷 ' + u.cutPct.toFixed(1) + '%');
       document.getElementById('modal-univ-name').textContent = u.name;
       document.getElementById('modal-univ-major').textContent = u.deptName + ' (' + u.track + ' · ' + (u.recUnitBadge || '학과별 모집') + ')';
+      var mEditCut = document.getElementById('modal-edit-cut');
+      var mEditAdd = document.getElementById('modal-edit-addpass');
+      var mEditQuo = document.getElementById('modal-edit-quota');
+      var mVerPill = document.getElementById('modal-verified-status-pill');
+      if (mEditCut) mEditCut.value = Number(u.cutPct || 80).toFixed(1);
+      if (mEditAdd) mEditAdd.value = Number(u.addPassPct || 85);
+      if (mEditQuo) mEditQuo.value = Number(u.quota || 30);
+      if (mVerPill) {
+        mVerPill.textContent = u.isOfficialVerified ? ('✓ 공식 대조 완료 (' + u.verifiedAt + ')') : '기본 내장 기준값';
+        mVerPill.className = u.isOfficialVerified
+          ? 'px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black'
+          : 'px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-900 text-[10px] font-extrabold';
+      }
 
       var ptText = (scoreInfo.hasInput && p.scaledPoints !== undefined && p.scaledPoints !== null) ? (' · ' + Number(p.scaledPoints).toFixed(1) + '/' + (p.totalScale || 1000) + '점') : '';
       document.getElementById('modal-univ-cuts').textContent = scoreInfo.hasInput
@@ -3749,6 +3818,277 @@ function buildExpandedDatabase() {
       renderAll();
     }
 
+
+    var VERIFIED_OVERRIDES_KEY = 'suneungae_jeongsi_verified_overrides_v1';
+    var verifiedOverridesMap = {};
+
+    var UNIV_ADMISSIONS_URLS = {
+      "서울대학교": "https://admission.snu.ac.kr/",
+      "연세대학교": "https://admission.yonsei.ac.kr/",
+      "고려대학교": "https://oku.korea.ac.kr/",
+      "서강대학교": "https://admission.sogang.ac.kr/",
+      "성균관대학교": "https://admission.skku.edu/",
+      "한양대학교": "https://go.hanyang.ac.kr/",
+      "중앙대학교": "https://admission.cau.ac.kr/",
+      "경희대학교": "https://iphak.khu.ac.kr/",
+      "한국외국어대학교": "https://adms.hufs.ac.kr/",
+      "서울시립대학교": "https://admission.uos.ac.kr/",
+      "이화여자대학교": "https://admission.ewha.ac.kr/",
+      "건국대학교": "https://enter.konkuk.ac.kr/",
+      "동국대학교": "https://ipsi.dongguk.edu/",
+      "홍익대학교": "https://admission.hongik.ac.kr/",
+      "숙명여자대학교": "https://admission.sookmyung.ac.kr/",
+      "국민대학교": "https://admission.kookmin.ac.kr/",
+      "숭실대학교": "https://iphak.ssu.ac.kr/",
+      "세종대학교": "https://ipsi.sejong.ac.kr/",
+      "광운대학교": "https://iphak.kw.ac.kr/",
+      "성신여자대학교": "https://ipsi.sungshin.ac.kr/",
+      "덕성여자대학교": "https://enter.duksung.ac.kr/",
+      "동덕여자대학교": "https://ipsi.dongduk.ac.kr/",
+      "서울여자대학교": "https://admission.swu.ac.kr/",
+      "상명대학교": "https://admission.smu.ac.kr/",
+      "명지대학교": "https://iphak.mju.ac.kr/",
+      "한성대학교": "https://enter.hansung.ac.kr/",
+      "서경대학교": "https://go.skuniv.ac.kr/",
+      "삼육대학교": "https://ipsi.syu.ac.kr/",
+      "서울과학기술대학교": "https://admission.seoultech.ac.kr/",
+      "서울교육대학교": "https://ipsi.snue.ac.kr/",
+      "아주대학교": "https://www.iajou.ac.kr/",
+      "인하대학교": "https://admission.inha.ac.kr/",
+      "가천대학교": "https://admission.gachon.ac.kr/",
+      "단국대학교": "https://ipsi.dankook.ac.kr/",
+      "인천대학교": "https://admission.inu.ac.kr/",
+      "경기대학교": "https://enter.kyonggi.ac.kr/",
+      "한국항공대학교": "https://ibsi.kau.ac.kr/",
+      "한국공학대학교": "https://iphak.tukorea.ac.kr/",
+      "가톨릭대학교": "https://ipsi.catholic.ac.kr/",
+      "수원대학교": "https://ipsi.suwon.ac.kr/",
+      "강남대학교": "https://admission.kangnam.ac.kr/",
+      "용인대학교": "https://ipsi.yongin.ac.kr/",
+      "안양대학교": "https://enter.anyang.ac.kr/",
+      "한신대학교": "https://ent.hs.ac.kr/",
+      "협성대학교": "https://iphak.uhs.ac.kr/",
+      "차의과학대학교": "https://admission.cha.ac.kr/",
+      "을지대학교": "https://admission.eulji.ac.kr/",
+      "대진대학교": "https://admission.daejin.ac.kr/",
+      "경북대학교": "https://ipsi.knu.ac.kr/",
+      "부산대학교": "https://go.pusan.ac.kr/",
+      "전남대학교": "https://admission.jnu.ac.kr/",
+      "충남대학교": "https://ipsi.cnu.ac.kr/",
+      "충북대학교": "https://ipsi.chungbuk.ac.kr/",
+      "전북대학교": "https://enter.jbnu.ac.kr/",
+      "강원대학교": "https://www.kangwon.ac.kr/admission/",
+      "제주대학교": "https://ibsi.jejunu.ac.kr/",
+      "경상국립대학교": "https://new.gnu.ac.kr/admission/",
+      "부경대학교": "https://iphak.pknu.ac.kr/",
+      "동양미래대학교": "https://ipsi.dongyang.ac.kr/",
+      "명지전문대학": "https://ipsi.mjc.ac.kr/",
+      "인하공업전문대학": "https://ipsi.inhatc.ac.kr/",
+      "한양여자대학교": "https://ipsi.hywoman.ac.kr/",
+      "숭의여자대학교": "https://ipsi.sewc.ac.kr/",
+      "배화여자대학교": "https://ipsi.baewha.ac.kr/",
+      "서울예술대학교": "https://www.seoularts.ac.kr/",
+      "경기과학기술대학교": "https://ipsi.gtec.ac.kr/",
+      "부천대학교": "https://ipsi.bc.ac.kr/",
+      "대림대학교": "https://ipsi.daelim.ac.kr/",
+      "연성대학교": "https://ipsi.yeonsung.ac.kr/",
+      "신구대학교": "https://ipsi.shingu.ac.kr/",
+      "유한대학교": "https://ipsi.yuhan.ac.kr/",
+      "동서울대학교": "https://ipsi.du.ac.kr/",
+      "경복대학교": "https://ipsi.kbu.ac.kr/"
+    };
+
+    function loadVerifiedOverrides() {
+      try {
+        var raw = localStorage.getItem(VERIFIED_OVERRIDES_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') verifiedOverridesMap = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function saveVerifiedOverridesStorage() {
+      try {
+        localStorage.setItem(VERIFIED_OVERRIDES_KEY, JSON.stringify(verifiedOverridesMap));
+      } catch (e) {}
+    }
+
+    function applyVerifiedOverridesToUnivs() {
+      if (!Array.isArray(UNIVS)) return;
+      UNIVS.forEach(function(u) {
+        var ov = verifiedOverridesMap[u.id];
+        if (ov) {
+          if (typeof ov.cutPct === 'number' && ov.cutPct > 0) {
+            u.cutPct = ov.cutPct;
+            u.cut = pctToGrade(ov.cutPct);
+          }
+          if (typeof ov.addPassPct === 'number' && ov.addPassPct >= 0) {
+            u.addPassPct = ov.addPassPct;
+          }
+          if (typeof ov.quota === 'number' && ov.quota > 0) {
+            u.quota = ov.quota;
+          }
+          u.isOfficialVerified = true;
+          u.verifiedAt = ov.verifiedAt || '공식 대조 완료';
+        } else {
+          u.isOfficialVerified = false;
+          u.verifiedAt = '';
+        }
+      });
+    }
+
+    function openOfficialLookupByUnivId(univId, kind) {
+      var u = UNIVS.find(function(x) { return x.id === univId; });
+      if (!u) return;
+      var queryText = u.name + ' ' + u.deptName;
+      copyTextSafely(queryText, '📋 "' + queryText + '" 자동 복사됨 — 열린 창 검색창에 바로 붙여넣기(Ctrl+V) 하세요!');
+
+      var baseN = normalizeBaseUnivName(u.name);
+      var targetUrl = '';
+      if (kind === 'adiga') {
+        targetUrl = 'https://www.adiga.kr/uct/inf/ctl/selectUnivInfoList.do?menuId=PCUCTINF1000';
+      } else if (kind === 'admission') {
+        targetUrl = UNIV_ADMISSIONS_URLS[u.name] || UNIV_ADMISSIONS_URLS[baseN] || ('https://search.naver.com/search.naver?query=' + encodeURIComponent(u.name + ' 입학처 정시 입시결과'));
+      } else {
+        targetUrl = 'https://search.naver.com/search.naver?query=' + encodeURIComponent(u.name + ' 2027학년도 정시 모집요강');
+      }
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function openOfficialLookupFromModal(kind) {
+      if (!activeModalUnivId) return;
+      openOfficialLookupByUnivId(activeModalUnivId, kind);
+    }
+
+    function applyOfficialOverrideForId(univId, cutVal, addPassVal, quotaVal) {
+      var u = UNIVS.find(function(x) { return x.id === univId; });
+      if (!u) return;
+      var nextCut = parseFloat(cutVal);
+      var nextAdd = parseInt(addPassVal, 10);
+      var nextQuota = parseInt(quotaVal, 10);
+      if (isNaN(nextCut) || nextCut <= 0 || nextCut > 100) {
+        showToastMessage('확인된 70% 컷 백분위를 1~100 사이 숫자로 입력해 주세요.');
+        return;
+      }
+      var now = new Date();
+      var stamp = (now.getMonth() + 1) + '/' + now.getDate() + ' ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      verifiedOverridesMap[univId] = {
+        cutPct: Math.round(nextCut * 10) / 10,
+        addPassPct: (!isNaN(nextAdd) && nextAdd >= 0) ? nextAdd : u.addPassPct,
+        quota: (!isNaN(nextQuota) && nextQuota > 0) ? nextQuota : u.quota,
+        verifiedAt: stamp
+      };
+      saveVerifiedOverridesStorage();
+      applyVerifiedOverridesToUnivs();
+      renderAll();
+      if (activeModalUnivId === univId) {
+        openUnivModal(univId);
+      }
+      showToastMessage('✅ ' + u.name + ' ' + u.deptName + ' 실입결·요강 수치가 전체 계산기에 즉시 반영되었습니다.');
+    }
+
+    function saveModalOfficialOverride() {
+      if (!activeModalUnivId) return;
+      var c = document.getElementById('modal-edit-cut').value;
+      var a = document.getElementById('modal-edit-addpass').value;
+      var q = document.getElementById('modal-edit-quota').value;
+      applyOfficialOverrideForId(activeModalUnivId, c, a, q);
+    }
+
+    function saveInlineCandidateOverride(univId) {
+      var cEl = document.getElementById('ov-cut-' + univId);
+      var aEl = document.getElementById('ov-add-' + univId);
+      var qEl = document.getElementById('ov-quo-' + univId);
+      if (!cEl) return;
+      applyOfficialOverrideForId(univId, cEl.value, aEl ? aEl.value : '', qEl ? qEl.value : '');
+    }
+
+    function resetAllVerifiedOverrides() {
+      verifiedOverridesMap = {};
+      saveVerifiedOverridesStorage();
+      initDatabase();
+      renderAll();
+      showToastMessage('직접 반영한 실입결 보정값을 초기화하고 기본 DB로 복원했습니다.');
+    }
+
+    function renderOfficialVerifyPanel(scoreInfo, opt3) {
+      var grid = document.getElementById('official-verify-candidates-grid');
+      var badge = document.getElementById('official-verified-count-badge');
+      if (!grid) return;
+
+      var candidates = [];
+      var seen = {};
+      portfolioIds.forEach(function(id) {
+        var u = UNIVS.find(function(x) { return x.id === id; });
+        if (u && !seen[u.id]) {
+          candidates.push(u);
+          seen[u.id] = true;
+        }
+      });
+      ['가군', '나군', '다군'].forEach(function(g) {
+        if (opt3 && opt3[g] && opt3[g].u && !seen[opt3[g].u.id] && candidates.length < 4) {
+          candidates.push(opt3[g].u);
+          seen[opt3[g].u.id] = true;
+        }
+      });
+      candidates = candidates.slice(0, 4);
+
+      var verifiedCnt = candidates.filter(function(u) { return !!u.isOfficialVerified; }).length;
+      if (badge) {
+        badge.textContent = '공식 대조 완료 ' + verifiedCnt + ' / ' + candidates.length + '곳';
+      }
+
+      if (candidates.length === 0) {
+        grid.innerHTML = '<div class="col-span-2 rounded-2xl bg-white border border-emerald-200 p-4 text-xs text-slate-600 font-bold text-center">포트폴리오에 후보 대학을 담거나 성적을 입력하면 최종 후보 3~4곳의 공식 대조 카드가 자동으로 열립니다.</div>';
+        return;
+      }
+
+      grid.innerHTML = candidates.map(function(u, idx) {
+        var ev = evaluateStage2Deep(u, scoreInfo);
+        var isVer = !!u.isOfficialVerified;
+        return '<div class="rounded-2xl bg-white border-2 ' + (isVer ? 'border-emerald-500 shadow-xs' : 'border-emerald-200') + ' p-4 space-y-2.5 text-xs">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div>' +
+              '<div class="flex flex-wrap items-center gap-1">' +
+                '<span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-black">후보 #' + (idx + 1) + '</span>' +
+                '<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[10px] font-black">' + u.group + ' · ' + u.termType + '</span>' +
+                (isVer
+                  ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-black">✓ 공식대조완료 (' + u.verifiedAt + ')</span>'
+                  : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">대조 대기(내장기준)</span>') +
+              '</div>' +
+              '<h4 class="text-sm sm:text-base font-black text-slate-900 mt-1">' + u.name + ' <span class="text-blue-700">' + u.deptName + '</span></h4>' +
+            '</div>' +
+            '<span class="px-2 py-1 rounded-lg bg-blue-50 text-blue-900 text-[11px] font-black shrink-0">' + (scoreInfo.hasInput ? (ev.combinedLabel + ' ' + ev.prob + '%') : ('컷 ' + u.cutPct.toFixed(1) + '%')) + '</span>' +
+          '</div>' +
+
+          '<div class="flex flex-wrap items-center gap-1.5">' +
+            '<button type="button" onclick="openOfficialLookupByUnivId(\'' + u.id + '\', \'adiga\')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black cursor-pointer transition">🏛️ 어디가 대조 ↗</button>' +
+            '<button type="button" onclick="openOfficialLookupByUnivId(\'' + u.id + '\', \'admission\')" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-black cursor-pointer transition">🎓 대학 입학처 ↗</button>' +
+            '<button type="button" onclick="openOfficialLookupByUnivId(\'' + u.id + '\', \'guideline\')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-black cursor-pointer transition">📄 2027 모집요강 ↗</button>' +
+          '</div>' +
+
+          '<div class="grid grid-cols-4 gap-1.5 items-end bg-slate-50 rounded-xl p-2 border border-slate-200">' +
+            '<div>' +
+              '<label class="block text-[10px] font-extrabold text-slate-600 mb-0.5">70%컷(%)</label>' +
+              '<input id="ov-cut-' + u.id + '" type="number" step="0.1" value="' + u.cutPct.toFixed(1) + '" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1 text-xs font-black text-center tabular-nums" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-[10px] font-extrabold text-slate-600 mb-0.5">충원율(%)</label>' +
+              '<input id="ov-add-' + u.id + '" type="number" step="1" value="' + u.addPassPct + '" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1 text-xs font-black text-center tabular-nums" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-[10px] font-extrabold text-slate-600 mb-0.5">정원(명)</label>' +
+              '<input id="ov-quo-' + u.id + '" type="number" step="1" value="' + u.quota + '" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1 text-xs font-black text-center tabular-nums" />' +
+            '</div>' +
+            '<div>' +
+              '<button type="button" onclick="saveInlineCandidateOverride(\'' + u.id + '\')" class="w-full py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black cursor-pointer transition">✓ 반영</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
     function initDatabase() {
       DEFAULT_UNIVS = buildExpandedDatabase();
       try {
@@ -3756,11 +4096,12 @@ function buildExpandedDatabase() {
         if (saved) {
           var arr = JSON.parse(saved);
           if (Array.isArray(arr) && arr.length > 0) {
-            UNIVS = arr; isUsingCustomDb = true; currentDbLabel = '저장된 CSV (' + arr.length.toLocaleString() + '개)'; syncDbBadge(); return;
+            UNIVS = arr; applyVerifiedOverridesToUnivs(); isUsingCustomDb = true; currentDbLabel = '저장된 CSV (' + arr.length.toLocaleString() + '개)'; syncDbBadge(); return;
           }
         }
       } catch (e) {}
       UNIVS = DEFAULT_UNIVS.slice();
+      applyVerifiedOverridesToUnivs();
       currentDbLabel = '확장 정밀 DB (102개교 · ' + DEFAULT_UNIVS.length.toLocaleString() + '개 학과)';
       syncDbBadge();
     }
