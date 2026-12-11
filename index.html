@@ -4167,6 +4167,7 @@ function buildExpandedDatabase() {
       updateTrainerUiStatus();
       autoLoadApiKey(false);
       var tamTypeSelInit = document.getElementById('tam-type'); if (tamTypeSelInit) tamTypeSelInit.value = '과탐+사탐'; populateTamSubjectSelects('과탐+사탐');
+      loadVerifiedOverrides();
       initDatabase();
       renderAll();
       runUecCalc();
