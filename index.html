@@ -1726,7 +1726,7 @@
       return (Number(arr[arr.length - 1]) || -14) + step * (g - arr.length);
     }
 
-    // ==================== 학과별 쏠림 지표(Crowding Index) 계산 엔진 ====================
+    // ==================== 학과별 쏠림 지표(Crowding Index) 정밀 계산 엔진 ====================
     function calcDeptCrowdingIndex(u) {
       var rates = Array.isArray(u.rates5yr) && u.rates5yr.length > 0 ? u.rates5yr : [5.0, 5.2, 5.4, 5.5, 5.5];
       var latestRate = Number(rates[rates.length - 1]) || 5.0;
@@ -1734,48 +1734,57 @@
       var avg5Rate = rates.reduce(function(a, b) { return a + (Number(b) || 0); }, 0) / rates.length;
       if (avg5Rate <= 0) avg5Rate = 5.0;
 
+      // 1) 경쟁률 수준 및 직전 연도 대비 상승률
+      var rateLevelScore = Math.min(24, Math.max(0, (latestRate - 3.5) * 2.8));
       var rateRatio = latestRate / avg5Rate;
       var yoyJump = prevRate > 0 ? ((latestRate - prevRate) / prevRate) : 0;
 
-      var grpCrowding = u.group === '다군' ? 14 : (u.group === '나군' ? 4 : 0);
+      // 2) 모집군 쏠림(다군 집중도 높음) + 소수정원 희소성 보정
+      var grpCrowding = u.group === '다군' ? 16 : (u.group === '나군' ? 5 : 0);
+      var quotaVal = Number(u.quota) || 30;
+      var smallQuotaBonus = quotaVal <= 15 ? 8 : (quotaVal <= 25 ? 4 : 0);
+
+      // 3) 선호 모집단위 쏠림
       var dName = String(u.deptName || '');
       var hotDeptBonus = 0;
-      if (/의예|치의|한의|약학|수의|컴퓨터|소프트웨어|데이터|AI|인공지능|반도체|간호/i.test(dName)) hotDeptBonus += 12;
+      if (/의예|치의|한의|약학|수의|컴퓨터|소프트웨어|데이터|AI|인공지능|반도체|간호/i.test(dName)) hotDeptBonus += 13;
       else if (/경영|경제|심리|전자|생명|자유전공|첨단/i.test(dName)) hotDeptBonus += 6;
 
+      // 4) 충원율 기반 추가합격 회전 및 실제 체감 난이도 조절
       var addRate = Number(u.addPassPct) || 85;
-      var churnBonus = addRate >= 130 ? 8 : (addRate >= 90 ? 3 : 0);
+      var churnCrowding = addRate >= 140 ? 7 : (addRate >= 95 ? 3 : 0);
 
-      var rawIdx = 42 + (rateRatio - 1.0) * 48 + yoyJump * 35 + grpCrowding + hotDeptBonus + churnBonus;
+      var rawIdx = 28 + rateLevelScore + (rateRatio - 1.0) * 45 + yoyJump * 32 + grpCrowding + smallQuotaBonus + hotDeptBonus + churnCrowding;
       var crowdingIndex = Math.round(Math.max(15, Math.min(99, rawIdx)));
 
       var level = '보통';
       var badgeShort = '쏠림 보통';
       var cutShiftPct = 0.0;
+      var churnReliefPct = addRate >= 150 ? -0.3 : (addRate >= 115 ? -0.15 : 0.0);
       var desc = '';
 
       if (crowdingIndex >= 72) {
         level = '과열쏠림';
         badgeShort = '과열 쏠림 ' + crowdingIndex;
-        cutShiftPct = 0.7;
-        desc = '최근 경쟁률(' + latestRate.toFixed(1) + ':1)과 인기·모집군 특성이 겹쳐 지원 쏠림이 강하므로 체감 컷을 +' + cutShiftPct.toFixed(1) + '%p 보수적으로 반영합니다.';
-      } else if (crowdingIndex >= 52) {
+        cutShiftPct = Math.round((0.8 + churnReliefPct) * 10) / 10;
+        desc = '경쟁률(' + latestRate.toFixed(1) + ':1, 5년평균 ' + avg5Rate.toFixed(1) + ':1)과 ' + u.group + '·선호도 쏠림이 강해 체감 기준을 +' + cutShiftPct.toFixed(1) + '%p 보수적으로 반영합니다(충원율 ' + addRate + '% 고려).';
+      } else if (crowdingIndex >= 50) {
         level = '주의쏠림';
         badgeShort = '쏠림 주의 ' + crowdingIndex;
-        cutShiftPct = 0.3;
-        desc = '평균 대비 지원 관심이 다소 높은 편(' + latestRate.toFixed(1) + ':1, 5년평균 ' + avg5Rate.toFixed(1) + ':1)으로 체감 컷을 +' + cutShiftPct.toFixed(1) + '%p 반영합니다.';
+        cutShiftPct = Math.round((0.35 + churnReliefPct) * 10) / 10;
+        desc = '평균 대비 지원 쏠림이 감지되어(' + latestRate.toFixed(1) + ':1) 체감 기준을 ' + (cutShiftPct >= 0 ? '+' : '') + cutShiftPct.toFixed(1) + '%p 반영합니다.';
       } else {
         level = '여유·분산';
         badgeShort = '쏠림 완화 ' + crowdingIndex;
-        cutShiftPct = -0.2;
-        desc = '과도한 쏠림이 상대적으로 적어(' + latestRate.toFixed(1) + ':1) 체감 컷을 ' + cutShiftPct.toFixed(1) + '%p 여유 있게 반영합니다.';
+        cutShiftPct = Math.round((-0.25 + churnReliefPct) * 10) / 10;
+        desc = '지원 분산도가 높아(' + latestRate.toFixed(1) + ':1) 체감 기준을 ' + cutShiftPct.toFixed(1) + '%p 여유 있게 반영합니다.';
       }
 
       return {
         crowdingIndex: crowdingIndex,
         level: level,
         badgeShort: badgeShort,
-        cutShiftPct: Math.round(cutShiftPct * 10) / 10,
+        cutShiftPct: cutShiftPct,
         latestRate: Math.round(latestRate * 10) / 10,
         avg5Rate: Math.round(avg5Rate * 10) / 10,
         desc: desc
