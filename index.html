@@ -2456,21 +2456,49 @@ function buildExpandedDatabase() {
       };
     }
 
+    function getGroupBoxTheme(u, scoreInfo) {
+      var hasScore = !!(scoreInfo && scoreInfo.hasInput);
+      var grp = (u && u.group) || '가군';
+      if (!hasScore) {
+        return {
+          boxCls: 'bg-white border-slate-200 hover:border-blue-500',
+          grpBadgeCls: 'bg-indigo-50 text-indigo-700'
+        };
+      }
+      if (grp === '가군') {
+        return {
+          boxCls: 'bg-gradient-to-br from-indigo-50/90 via-blue-50/75 to-white border-indigo-300 hover:border-indigo-500',
+          grpBadgeCls: 'bg-indigo-600 text-white'
+        };
+      }
+      if (grp === '나군') {
+        return {
+          boxCls: 'bg-gradient-to-br from-sky-50/95 via-cyan-50/70 to-white border-sky-300 hover:border-sky-500',
+          grpBadgeCls: 'bg-sky-600 text-white'
+        };
+      }
+      return {
+        boxCls: 'bg-gradient-to-br from-amber-50/95 via-orange-50/70 to-white border-amber-300 hover:border-amber-500',
+        grpBadgeCls: 'bg-amber-500 text-slate-950'
+      };
+    }
+
     function createGroupedUnivCardEl(gObj, scoreInfo) {
       var u = gObj.rep.u;
       var p = gObj.rep.p;
+      var grpTheme = getGroupBoxTheme(u, scoreInfo);
       var tierCls = !scoreInfo.hasInput ? 'bg-indigo-50 text-indigo-800'
         : (p.tier === '안정' ? 'bg-emerald-100 text-emerald-900' : (p.tier === '적정' ? 'bg-blue-100 text-blue-900' : 'bg-rose-100 text-rose-800'));
 
       var card = document.createElement('div');
       card.onclick = function() { openUnivDeptsModal(gObj.univName); };
-      card.className = 'rounded-2xl bg-white border ' + (gObj.savedCnt > 0 ? 'border-amber-400 ring-2 ring-amber-200/70' : 'border-slate-200 hover:border-blue-500') + ' p-4 shadow-xs transition cursor-pointer flex flex-col justify-between space-y-2.5';
+      card.className = 'rounded-2xl border ' + (gObj.savedCnt > 0 ? 'border-amber-400 ring-2 ring-amber-200/70 ' : grpTheme.boxCls + ' ') + 'p-4 shadow-xs transition cursor-pointer flex flex-col justify-between space-y-2.5';
       card.innerHTML =
         '<div class="space-y-1.5">' +
           '<div class="flex items-center justify-between gap-1">' +
             '<div class="flex items-center gap-1">' +
               '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-black ' + (gObj.termType === '2년제' ? 'bg-violet-100 text-violet-800' : 'bg-slate-100 text-slate-700') + '">' + gObj.termType + '</span>' +
-              '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-50 text-indigo-700">' + gObj.groupsText + '</span>' +
+              '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-black ' + grpTheme.grpBadgeCls + '">' + gObj.groupsText + '</span>' +
             '</div>' +
             '<div class="flex items-center gap-1">' +
               '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ' + tierCls + '">' + (scoreInfo.hasInput ? (p.combinedLabel + ' ' + p.prob + '%') : ('컷 ' + gObj.minCut.toFixed(1) + '~' + gObj.maxCut.toFixed(1) + '%')) + '</span>' +
@@ -3947,11 +3975,11 @@ function buildExpandedDatabase() {
       var baseN = normalizeBaseUnivName(u.name);
       var targetUrl = '';
       if (kind === 'adiga') {
-        targetUrl = 'https://www.adiga.kr/uct/inf/ctl/selectUnivInfoList.do?menuId=PCUCTINF1000';
+        targetUrl = 'https://www.adiga.kr/';
       } else if (kind === 'admission') {
-        targetUrl = UNIV_ADMISSIONS_URLS[u.name] || UNIV_ADMISSIONS_URLS[baseN] || ('https://search.naver.com/search.naver?query=' + encodeURIComponent(u.name + ' 입학처 정시 입시결과'));
+        targetUrl = 'https://search.naver.com/search.naver?query=' + encodeURIComponent(queryText + ' 입학처 정시 입시결과');
       } else {
-        targetUrl = 'https://search.naver.com/search.naver?query=' + encodeURIComponent(u.name + ' 2027학년도 정시 모집요강');
+        targetUrl = 'https://search.naver.com/search.naver?query=' + encodeURIComponent(queryText + ' 2027학년도 정시 모집요강');
       }
       window.open(targetUrl, '_blank', 'noopener,noreferrer');
     }
