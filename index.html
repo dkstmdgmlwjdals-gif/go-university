@@ -2271,6 +2271,31 @@
       return scoreInfo;
     }
 
+    function getLiveEstCompetitionRate(u, scoreInfo, p) {
+      var rates = Array.isArray(u.rates5yr) && u.rates5yr.length > 0 ? u.rates5yr : [5.0, 5.2, 5.4, 5.5, 5.5];
+      var latestRate = Number(rates[rates.length - 1]) || 5.0;
+      var avg5Rate = rates.reduce(function(a, b) { return a + (Number(b) || 0); }, 0) / rates.length;
+      if (avg5Rate <= 0) avg5Rate = 5.0;
+
+      var crowd = (p && p.crowd) ? p.crowd : calcDeptCrowdingIndex(u);
+      var diff = (p && typeof p.diff === 'number') ? p.diff : 0;
+
+      // 쏠림 지수 및 성적 위치(컷 대비 격차)를 반영한 추정 실시간 경쟁률 산출
+      var crowdFactor = 1 + ((crowd.crowdingIndex - 50) / 100) * 0.28;
+      var scoreFactor = !scoreInfo || !scoreInfo.hasInput
+        ? 1.0
+        : (diff < -2.5 ? 1.14 : (diff <= 2.5 ? 1.04 : 0.93));
+      var estRate = Math.max(1.2, Math.min(45.0, Math.round((latestRate * 0.65 + avg5Rate * 0.35) * crowdFactor * scoreFactor * 10) / 10));
+      var deltaVsLatest = Math.round((estRate - latestRate) * 10) / 10;
+
+      return {
+        estRate: estRate,
+        latestRate: Math.round(latestRate * 10) / 10,
+        avg5Rate: Math.round(avg5Rate * 10) / 10,
+        deltaVsLatest: deltaVsLatest
+      };
+    }
+
     function createGroupedUnivCardEl(gObj, scoreInfo) {
       var u = gObj.rep.u;
       var p = gObj.rep.p;
@@ -2302,6 +2327,14 @@
             '<span class="text-slate-500">컷 ' + gObj.minCut.toFixed(1) + '~' + gObj.maxCut.toFixed(1) + '%</span>' +
             '<span class="' + (p.diff >= 0 ? 'text-emerald-700' : 'text-rose-700') + '">' + (scoreInfo.hasInput ? ('대표환산 ' + p.convertedScore.toFixed(1) + '% (' + (p.diff >= 0 ? '+' : '') + p.diff.toFixed(1) + ')') : ('평균충원 ' + u.addPassPct + '%')) + '</span>' +
           '</div>' +
+          (scoreInfo.hasInput ? (function() {
+            var lr = getLiveEstCompetitionRate(u, scoreInfo, p);
+            var dSign = lr.deltaVsLatest > 0 ? '+' : '';
+            return '<div class="flex items-center justify-between text-[10px] font-extrabold bg-sky-50/90 text-sky-950 rounded-lg px-2 py-1 border border-sky-200/80">' +
+              '<span>📡 실시간 추정경쟁률 <strong class="text-blue-700">' + lr.estRate.toFixed(1) + ':1</strong></span>' +
+              '<span class="text-slate-600">직전 ' + lr.latestRate.toFixed(1) + ':1 (' + dSign + lr.deltaVsLatest.toFixed(1) + ')</span>' +
+            '</div>';
+          })() : '') +
         '</div>' +
         '<div class="flex items-center justify-between pt-0.5 text-[11px] font-black text-blue-600">' +
           '<span>클릭하여 ' + gObj.deptCount + '개 학과 전체 보기</span>' +
@@ -2398,7 +2431,7 @@
             '<span class="' + (p.diff >= 0 ? 'text-emerald-700 font-black' : 'text-rose-700 font-black') + '">' + (scoreInfo.hasInput ? ('환산 ' + p.convertedScore.toFixed(1) + '% (' + (p.diff >= 0 ? '+' : '') + p.diff.toFixed(1) + ')') : ('충원 ' + u.addPassPct + '%')) + '</span>' +
           '</div>' +
           '<div class="flex items-center justify-between text-[10px] text-blue-600 font-extrabold">' +
-            '<span>경쟁률 ' + u.rates5yr[4].toFixed(1) + ':1 · 충원 ' + u.addPassPct + '%</span>' +
+            '<span>' + (scoreInfo.hasInput ? ('📡 실시간추정 ' + getLiveEstCompetitionRate(u, scoreInfo, p).estRate.toFixed(1) + ':1 · 최근 ' + u.rates5yr[4].toFixed(1) + ':1') : ('최근경쟁률 ' + u.rates5yr[4].toFixed(1) + ':1')) + ' · 충원 ' + u.addPassPct + '%</span>' +
             '<span>상세 리포트 보기 →</span>' +
           '</div>' +
         '</div>';
@@ -3382,7 +3415,8 @@
       document.getElementById('modal-univ-quota').textContent = u.quota + '명 모집 · 전년 충원 ' + u.addPassPct + '%';
 
       var avgR = (u.rates5yr.reduce(function(a, b) { return a + b; }, 0) / u.rates5yr.length).toFixed(1);
-      document.getElementById('modal-rate-avg-pill').textContent = '5개년 평균 ' + avgR + ':1';
+      var lrModal = getLiveEstCompetitionRate(u, scoreInfo, p);
+      document.getElementById('modal-rate-avg-pill').textContent = '📡 실시간추정 ' + lrModal.estRate.toFixed(1) + ':1 · 5년평균 ' + avgR + ':1';
       var yrs = ['2022', '2023', '2024', '2025', '2026'];
       document.getElementById('modal-rates-5yr-grid').innerHTML = yrs.map(function(yr, idx) {
         var rv = u.rates5yr[idx] || 5.0;
