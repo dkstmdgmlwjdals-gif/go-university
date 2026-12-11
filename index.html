@@ -184,8 +184,9 @@
 
         <div class="rounded-2xl bg-emerald-50/40 border border-emerald-200 p-3.5 space-y-2">
           <div class="flex items-center justify-between gap-1">
-            <span class="text-xs font-black text-slate-800">탐구 영역 (1과목·2과목 선택)</span>
+            <span class="text-xs font-black text-slate-800">탐구 영역 (과탐+사탐 혼용 가능)</span>
             <select id="tam-type" onchange="onTamTypeChange()" class="rounded-lg bg-white border border-slate-200 px-2 py-0.5 text-xs font-bold text-slate-700">
+              <option value="과탐+사탐">과탐+사탐 혼용</option>
               <option value="과탐">과탐</option>
               <option value="사탐">사탐</option>
             </select>
@@ -1401,21 +1402,38 @@
       return Math.round(Math.min(9.0, 5.0 + (60 - pct) * 0.05) * 100) / 100;
     }
 
+    var SCI_SUBJ_LIST = ['물리1', '물리2', '화학1', '화학2', '지학1', '지학2', '생명1', '생명2'];
+    var SOC_SUBJ_LIST = ['생윤', '윤사', '한국지리', '세계사', '세계지리', '동아시아사', '정치와법', '경제', '사회문화'];
     var TAM_SUBJ_OPTIONS = {
-      '사탐': ['생윤', '윤사', '한국지리', '세계사', '세계지리', '동아시아사', '정치와법', '경제', '사회문화'],
-      '과탐': ['물리1', '물리2', '화학1', '화학2', '지학1', '지학2', '생명1', '생명2']
+      '과탐+사탐': SCI_SUBJ_LIST.concat(SOC_SUBJ_LIST),
+      '사탐': SOC_SUBJ_LIST,
+      '과탐': SCI_SUBJ_LIST
     };
 
+    function isSciSubjectName(subName) {
+      return SCI_SUBJ_LIST.indexOf(String(subName || '').trim()) !== -1;
+    }
+
+    function formatTamOptionLabel(sub) {
+      if (SCI_SUBJ_LIST.indexOf(sub) !== -1) return '[과탐] ' + sub;
+      if (SOC_SUBJ_LIST.indexOf(sub) !== -1) return '[사탐] ' + sub;
+      return sub;
+    }
+
     function populateTamSubjectSelects(typeVal, s1Val, s2Val) {
-      var list = TAM_SUBJ_OPTIONS[typeVal] || TAM_SUBJ_OPTIONS['과탐'];
+      var list = TAM_SUBJ_OPTIONS[typeVal] || TAM_SUBJ_OPTIONS['과탐+사탐'];
       var sel1 = document.getElementById('tam-subj-1');
       var sel2 = document.getElementById('tam-subj-2');
       if (!sel1 || !sel2) return;
       var noneOpt = '<option value="">미선택 (1과목만)</option>';
-      sel1.innerHTML = noneOpt + list.map(function(sub) { return '<option value="' + sub + '">' + sub + '</option>'; }).join('');
-      sel2.innerHTML = noneOpt + list.map(function(sub) { return '<option value="' + sub + '">' + sub + '</option>'; }).join('');
-      sel1.value = (s1Val !== undefined && s1Val !== null) ? ((list.indexOf(s1Val) !== -1) ? s1Val : '') : list[0];
-      sel2.value = (s2Val !== undefined && s2Val !== null) ? ((list.indexOf(s2Val) !== -1) ? s2Val : '') : (list[1] || list[0]);
+      sel1.innerHTML = noneOpt + list.map(function(sub) { return '<option value="' + sub + '">' + formatTamOptionLabel(sub) + '</option>'; }).join('');
+      sel2.innerHTML = noneOpt + list.map(function(sub) { return '<option value="' + sub + '">' + formatTamOptionLabel(sub) + '</option>'; }).join('');
+
+      var default1 = (typeVal === '과탐+사탐') ? '생명1' : list[0];
+      var default2 = (typeVal === '과탐+사탐') ? '생윤' : (list[1] || list[0]);
+
+      sel1.value = (s1Val !== undefined && s1Val !== null) ? ((list.indexOf(s1Val) !== -1) ? s1Val : '') : default1;
+      sel2.value = (s2Val !== undefined && s2Val !== null) ? ((list.indexOf(s2Val) !== -1) ? s2Val : '') : default2;
       syncTamSlotDisabledState();
     }
 
@@ -1661,9 +1679,14 @@
         avgGrade = avgPct > 0 ? pctToGrade(avgPct) : (eRaw > 0 ? eRaw : 0);
       }
 
-      var tamTypeVal = document.getElementById('tam-type').value;
+      var rawTamType = document.getElementById('tam-type').value;
       var s1 = s1El ? s1El.value : '';
       var s2 = s2El ? s2El.value : '';
+      var hasSciSlot = (s1 && isSciSubjectName(s1)) || (s2 && isSciSubjectName(s2));
+      var hasSocSlot = (s1 && !isSciSubjectName(s1)) || (s2 && !isSciSubjectName(s2));
+      var tamTypeVal = (hasSciSlot && hasSocSlot)
+        ? '과탐+사탐'
+        : (rawTamType === '과탐+사탐' ? (hasSciSlot ? '과탐' : '사탐') : rawTamType);
       var bEl = document.getElementById('bonus-val');
       var manualBonus = bEl ? (parseFloat(bEl.value) || 0) : 0;
 
@@ -1930,12 +1953,15 @@
       var hasSubjII = (s.tamSubj1 && s.tamSubj1.indexOf('2') !== -1) || (s.tamSubj2 && s.tamSubj2.indexOf('2') !== -1);
       var subBonusRate = hasSubjII ? 1.15 : 1.0;
 
-      if (btype === 'sci_bonus' && scoreInfo.tamType === '과탐' && bval > 0) {
-        bonusPts = (eTam * ((bval * subBonusRate) / 100.0)) * (wt / 100.0);
-        tag = (s.tamSubj1 || '과탐') + (s.tamSubj2 ? '·' + s.tamSubj2 : '') + ' +' + (bval * subBonusRate).toFixed(1) + '% 가산';
+      var hasAnySci = (scoreInfo.tamType === '과탐') || (scoreInfo.tamType === '과탐+사탐' && ((s.tamSubj1 && isSciSubjectName(s.tamSubj1)) || (s.tamSubj2 && isSciSubjectName(s.tamSubj2))));
+      var sciShare = scoreInfo.tamType === '과탐+사탐' ? 0.5 : 1.0;
+
+      if (btype === 'sci_bonus' && hasAnySci && bval > 0) {
+        bonusPts = (eTam * ((bval * subBonusRate * sciShare) / 100.0)) * (wt / 100.0);
+        tag = (s.tamSubj1 || '탐구1') + (s.tamSubj2 ? '·' + s.tamSubj2 : '') + ' +' + (bval * subBonusRate * sciShare).toFixed(1) + '% 가산';
       } else if (btype === 'math_sci' && bval > 0) {
         var gotMath = (s.mathSubj === '미적' || s.mathSubj === '기하');
-        var gotSci = (scoreInfo.tamType === '과탐');
+        var gotSci = hasAnySci;
         if (gotMath) bonusPts += (eMath * (bval / 100.0)) * (wm / 100.0) * 0.5;
         if (gotSci) bonusPts += (eTam * ((bval * subBonusRate) / 100.0)) * (wt / 100.0) * 0.5;
         if (gotMath && gotSci) tag = s.mathSubj + '·' + (s.tamSubj1 || '과탐') + ' 가산 유리';
@@ -2085,6 +2111,7 @@
       if (scoreInfo.raw.korSubj === '언매') subjBonusPct += 0.5;
       var hasII = (scoreInfo.tamSubj1 && scoreInfo.tamSubj1.indexOf('2') !== -1) || (scoreInfo.tamSubj2 && scoreInfo.tamSubj2.indexOf('2') !== -1);
       if (scoreInfo.tamType === '과탐') subjBonusPct += hasII ? 2.5 : 1.5;
+      else if (scoreInfo.tamType === '과탐+사탐') subjBonusPct += hasII ? 1.5 : 0.8;
       var totalBonusPct = Math.round((subjBonusPct + (scoreInfo.manualBonus || 0)) * 10) / 10;
       var bonusSigned = (totalBonusPct >= 0 ? '+' : '') + totalBonusPct.toFixed(1) + '%';
 
@@ -4060,7 +4087,7 @@
       loadTrainerCache();
       updateTrainerUiStatus();
       autoLoadApiKey(false);
-      populateTamSubjectSelects('과탐');
+      var tamTypeSelInit = document.getElementById('tam-type'); if (tamTypeSelInit) tamTypeSelInit.value = '과탐+사탐'; populateTamSubjectSelects('과탐+사탐');
       initDatabase();
       renderAll();
       runUecCalc();
