@@ -557,6 +557,85 @@
       </div>
     </section>
 
+    <!-- ==================== 대학별 평가계산기 추가 블록 ==================== -->
+    <section id="uec-calculator-section" class="rounded-3xl bg-white border-2 border-indigo-300 p-5 sm:p-6 shadow-xs space-y-4 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 text-[11px] font-black">대학별 평가계산기</span>
+          <h2 class="text-base sm:text-lg font-black text-slate-900 mt-1">대학별 반영비율 · 영어 감점 · 가산점 계산기</h2>
+        </div>
+        <button type="button" onclick="uecSyncFromTopScores()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-black cursor-pointer">
+          ↺ 위 성적 불러오기
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div>
+          <label for="uec-kor" class="block font-extrabold text-slate-700 mb-1">국어 백분위</label>
+          <input id="uec-kor" type="number" step="0.1" min="0" max="100" value="88" oninput="runUecCalc()" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-black text-center" />
+        </div>
+        <div>
+          <label for="uec-math" class="block font-extrabold text-slate-700 mb-1">수학 백분위</label>
+          <input id="uec-math" type="number" step="0.1" min="0" max="100" value="90" oninput="runUecCalc()" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-black text-center" />
+        </div>
+        <div>
+          <label for="uec-eng" class="block font-extrabold text-slate-700 mb-1">영어 등급 (1~9)</label>
+          <input id="uec-eng" type="number" step="1" min="1" max="9" value="2" oninput="runUecCalc()" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-black text-center" />
+        </div>
+        <div>
+          <label for="uec-tam" class="block font-extrabold text-slate-700 mb-1">탐구 백분위</label>
+          <input id="uec-tam" type="number" step="0.1" min="0" max="100" value="89" oninput="runUecCalc()" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-black text-center" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div>
+          <label for="uec-w-kor" class="block font-extrabold text-slate-700 mb-1">국어 반영(%)</label>
+          <input id="uec-w-kor" type="number" step="1" min="0" max="100" value="25" oninput="runUecCalc()" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-bold text-center" />
+        </div>
+        <div>
+          <label for="uec-w-math" class="block font-extrabold text-slate-700 mb-1">수학 반영(%)</label>
+          <input id="uec-w-math" type="number" step="1" min="0" max="100" value="35" oninput="runUecCalc()" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-bold text-center" />
+        </div>
+        <div>
+          <label for="uec-w-eng" class="block font-extrabold text-slate-700 mb-1">영어 반영(%)</label>
+          <input id="uec-w-eng" type="number" step="1" min="0" max="100" value="15" oninput="runUecCalc()" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-bold text-center" />
+        </div>
+        <div>
+          <label for="uec-w-tam" class="block font-extrabold text-slate-700 mb-1">탐구 반영(%)</label>
+          <input id="uec-w-tam" type="number" step="1" min="0" max="100" value="25" oninput="runUecCalc()" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-bold text-center" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div>
+          <label for="uec-eng-pen" class="block font-extrabold text-slate-700 mb-1">1~5등급 감점표</label>
+          <input id="uec-eng-pen" type="text" value="0,-2,-5,-9,-14" oninput="runUecCalc()" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-bold" />
+        </div>
+        <div>
+          <label for="uec-bonus" class="block font-extrabold text-slate-700 mb-1">가산점</label>
+          <input id="uec-bonus" type="number" step="0.5" value="0" oninput="runUecCalc()" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-bold text-center" />
+        </div>
+        <div>
+          <label for="uec-cut" class="block font-extrabold text-slate-700 mb-1">목표 기준 컷</label>
+          <input id="uec-cut" type="number" step="0.1" value="88.0" oninput="runUecCalc()" class="w-full rounded-xl border border-slate-200 px-3 py-1.5 font-bold text-center" />
+        </div>
+      </div>
+
+      <div id="uec-result-box" class="rounded-2xl bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <span class="text-slate-400">산출 점수:</span>
+          <strong id="uec-score-out" class="text-base font-black text-amber-300 ml-1">0.00</strong>
+          <span id="uec-detail-out" class="text-slate-300 ml-2"></span>
+        </div>
+        <div>
+          <span class="text-slate-400">기준 컷 격차:</span>
+          <strong id="uec-diff-out" class="font-black ml-1">+0.00</strong>
+          <span id="uec-verdict-out" class="ml-2 px-2.5 py-0.5 rounded-full bg-indigo-500 text-white font-black">적정</span>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== 5. 다중 페이지 인쇄용 심층 컨설팅 포트폴리오 리포트 ==================== -->
     <section id="deep-portfolio-report-section" class="hidden rounded-3xl bg-white border-2 border-slate-900 p-5 sm:p-8 shadow-xl space-y-8">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 text-white rounded-2xl p-4 no-print">
@@ -3569,6 +3648,62 @@
       }
     }
 
+    function uecSyncFromTopScores() {
+      if (typeof computeAverageGrade !== 'function') return;
+      var info = computeAverageGrade();
+      if (!info || !info.hasInput) return;
+      var kEl = document.getElementById('uec-kor');
+      var mEl = document.getElementById('uec-math');
+      var eEl = document.getElementById('uec-eng');
+      var tEl = document.getElementById('uec-tam');
+      if (kEl && info.effPctKor > 0) kEl.value = Math.round(info.effPctKor * 10) / 10;
+      if (mEl && info.effPctMath > 0) mEl.value = Math.round(info.effPctMath * 10) / 10;
+      if (eEl && info.engGrade > 0) eEl.value = info.engGrade;
+      if (tEl && info.effPctTam > 0) tEl.value = Math.round(info.effPctTam * 10) / 10;
+      runUecCalc();
+    }
+
+    function runUecCalc() {
+      var kor = parseFloat(document.getElementById('uec-kor')?.value) || 0;
+      var math = parseFloat(document.getElementById('uec-math')?.value) || 0;
+      var engG = Math.min(9, Math.max(1, parseInt(document.getElementById('uec-eng')?.value, 10) || 1));
+      var tam = parseFloat(document.getElementById('uec-tam')?.value) || 0;
+
+      var wKor = parseFloat(document.getElementById('uec-w-kor')?.value) || 0;
+      var wMath = parseFloat(document.getElementById('uec-w-math')?.value) || 0;
+      var wEng = parseFloat(document.getElementById('uec-w-eng')?.value) || 0;
+      var wTam = parseFloat(document.getElementById('uec-w-tam')?.value) || 0;
+      var wSum = wKor + wMath + wEng + wTam || 100;
+
+      var engGradePctMap = { 1: 96, 2: 89, 3: 77, 4: 60, 5: 40, 6: 23, 7: 11, 8: 4, 9: 1 };
+      var engPct = engGradePctMap[engG] || 60;
+
+      var weighted = (kor * wKor + math * wMath + engPct * wEng + tam * wTam) / wSum;
+
+      var penParts = String(document.getElementById('uec-eng-pen')?.value || '0,-2,-5,-9,-14')
+        .split(',')
+        .map(function(x) { return parseFloat(x.trim()); })
+        .filter(function(n) { return !isNaN(n); });
+      var penVal = (penParts[engG - 1] !== undefined) ? penParts[engG - 1] : 0;
+
+      var bonus = parseFloat(document.getElementById('uec-bonus')?.value) || 0;
+      var cut = parseFloat(document.getElementById('uec-cut')?.value) || 0;
+
+      var finalScore = Math.round((weighted + penVal + bonus) * 100) / 100;
+      var diff = Math.round((finalScore - cut) * 100) / 100;
+      var verdict = diff >= 2.0 ? '안정' : (diff >= -0.5 ? '적정' : '소신·상향');
+
+      var scoreOut = document.getElementById('uec-score-out');
+      var detailOut = document.getElementById('uec-detail-out');
+      var diffOut = document.getElementById('uec-diff-out');
+      var verdictOut = document.getElementById('uec-verdict-out');
+
+      if (scoreOut) scoreOut.textContent = finalScore.toFixed(2);
+      if (detailOut) detailOut.textContent = '(가중 ' + weighted.toFixed(2) + ' · 영감점 ' + penVal + ' · 가산 +' + bonus + ')';
+      if (diffOut) diffOut.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(2);
+      if (verdictOut) verdictOut.textContent = verdict;
+    }
+
     window.addEventListener('DOMContentLoaded', function() {
       try {
         var tSaved = localStorage.getItem(TRAINER_CFG_KEY);
@@ -3580,6 +3715,7 @@
       populateTamSubjectSelects('과탐');
       initDatabase();
       renderAll();
+      runUecCalc();
       syncTrainerCalibration(false);
     });
   </script>
