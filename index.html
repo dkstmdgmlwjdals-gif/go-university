@@ -1234,7 +1234,8 @@
         ['전북대', '전북대학교'], ['강원대', '강원대학교'], ['제주대', '제주대학교'],
         ['부경대', '부경대학교'], ['영남대', '영남대학교'], ['계명대', '계명대학교'],
         ['동아대', '동아대학교'], ['울산대', '울산대학교'], ['조선대', '조선대학교'],
-        ['순천향대', '순천향대학교'], ['한림대', '한림대학교']
+        ['순천향대', '순천향대학교'], ['한림대', '한림대학교'],
+        ['무전공', '자유전공'], ['계열모집', '학부'], ['광역모집', '자유전공'], ['교대', '교육대학교']
       ];
       for (var i = 0; i < aliases.length; i++) {
         if (t.indexOf(aliases[i][0]) !== -1 && t.indexOf(aliases[i][1]) === -1) {
@@ -1244,7 +1245,22 @@
       return t;
     }
 
-    function buildExpandedDatabase() {
+        function classifyRecruitmentUnit(uName, dName, trk, termType) {
+      var dn = String(dName || '');
+      var un = String(uName || '');
+      if (termType === '2년제') {
+        return { unitType: '전문학사·실무', unitBadge: '실무전공 모집', unitNote: '전문대학 실무 중심 모집단위' };
+      }
+      if (/자유전공|첨단융합/i.test(dn)) {
+        return { unitType: '자유전공·무전공', unitBadge: '자유전공·무전공 모집', unitNote: '입학 후 전공 선택·진입 구조 모집단위' };
+      }
+      if (/약학계열|의과대학|학부/i.test(dn) || /교육대학교/i.test(un)) {
+        return { unitType: '학부·계열별', unitBadge: /교육대학교/i.test(un) ? '단일·전공광역 모집' : '학부·계열별 모집', unitNote: '단일 모집 또는 학부·계열 단위로 선발 후 세부 전공 분화' };
+      }
+      return { unitType: '학과별 모집', unitBadge: '학과별 모집', unitNote: '세부 학과 단위로 직접 선발' };
+    }
+
+function buildExpandedDatabase() {
       var list = [];
       var groups = ['가군', '나군', '다군'];
       var seq = 1;
@@ -1298,6 +1314,9 @@
             addPassPct: addPct,
             rates5yr: rates5,
             quotas5yr: quotas5,
+            recUnitType: classifyRecruitmentUnit(uName, dName, trk, '4년제').unitType,
+            recUnitBadge: classifyRecruitmentUnit(uName, dName, trk, '4년제').unitBadge,
+            recUnitNote: classifyRecruitmentUnit(uName, dName, trk, '4년제').unitNote,
             pros: uName + ' ' + dName + '(' + grp + '·' + reg + ') — 국' + wk + '/수' + wm + '/영' + wE + '/탐' + wT + ' 반영, 전년 충원율 ' + addPct + '%',
             cons: '70% 컷 백분위 ' + cutPct.toFixed(1) + '% 수준이며 영어 감점(' + engPen.join(',') + ') 및 군별 경쟁 구도 확인 필수',
             strategy: grp + ' 모집단위로, 강점 영역 비중과 영어 감점 유불리를 점검해 상향·적정·안정 포트폴리오에 배치하세요.'
@@ -1340,6 +1359,9 @@
           addPassPct: addPct,
           rates5yr: rates5,
           quotas5yr: [quota, quota, quota, quota, quota],
+          recUnitType: classifyRecruitmentUnit(uName, dName, trk, '4년제').unitType,
+          recUnitBadge: classifyRecruitmentUnit(uName, dName, trk, '4년제').unitBadge,
+          recUnitNote: classifyRecruitmentUnit(uName, dName, trk, '4년제').unitNote,
           pros: uName + ' ' + dName + '(' + grp + '·핵심특성화) — 국' + wk + '/수' + wm + '/영' + we + '/탐' + wt + ' 정밀 반영, 충원율 ' + addPct + '%',
           cons: '상위권 선호 모집단위(70% 컷 ' + cutPct.toFixed(1) + '%)로 과목별 가중치와 영어 감점 유불리 정밀 확인 필수',
           strategy: grp + ' 핵심 선호학과로, 수학·탐구 반영 비중과 가산점 조건 충족 여부를 우선 점검해 배치하세요.'
@@ -1377,6 +1399,9 @@
             addPassPct: addPct,
             rates5yr: [baseRate - 0.3, baseRate - 0.1, baseRate, baseRate + 0.2, baseRate + 0.1],
             quotas5yr: [quota, quota, quota, quota, quota],
+            recUnitType: classifyRecruitmentUnit(cName, dName, trk, '2년제').unitType,
+            recUnitBadge: classifyRecruitmentUnit(cName, dName, trk, '2년제').unitBadge,
+            recUnitNote: classifyRecruitmentUnit(cName, dName, trk, '2년제').unitNote,
             pros: cName + ' ' + dName + '(다군·전문대) — 우수 3영역 반영, 전년 충원율 ' + addPct + '%',
             cons: '전문대학 다군 전형으로 전형일정·면접 유무 및 70% 컷(' + cutPct.toFixed(1) + '%) 확인 필수',
             strategy: '4년제 상향 지원 시 실무 중심 안전 카드로 다군에 병행 배치하기 유리합니다.'
@@ -1493,6 +1518,8 @@
 
       var subj1Active = !!(sel1 && sel1.value);
       var subj2Active = !!(sel2 && sel2.value);
+      var activeSlotCount = (subj1Active ? 1 : 0) + (subj2Active ? 1 : 0);
+
       var has1 = subj1Active && i1.value !== '' && (parseFloat(i1.value) || 0) > 0;
       var has2 = subj2Active && i2.value !== '' && (parseFloat(i2.value) || 0) > 0;
 
@@ -1501,15 +1528,25 @@
       if (has2) vals.push(parseFloat(i2.value) || 0);
 
       if (lblEl) {
-        lblEl.textContent = vals.length === 1 ? '1과목 반영' : '2과목 평균';
+        lblEl.textContent = activeSlotCount <= 1 ? '1과목 반영(평균X)' : '2과목 평균';
       }
-      if (vals.length === 1) {
-        avgInp.value = vals[0];
-      } else if (vals.length > 1) {
-        var mean = vals.reduce(function(a, b) { return a + b; }, 0) / vals.length;
-        avgInp.value = scoreMode === 'grade' ? Math.round(mean * 100) / 100 : (Math.round(mean * 10) / 10);
-      } else if ((subj1Active && i1.value === '') || (subj2Active && i2.value === '')) {
-        avgInp.value = '';
+      if (activeSlotCount === 1) {
+        if (subj1Active) {
+          avgInp.value = has1 ? (parseFloat(i1.value) || 0) : (i1.value === '' ? '' : 0);
+        } else {
+          avgInp.value = has2 ? (parseFloat(i2.value) || 0) : (i2.value === '' ? '' : 0);
+        }
+      } else if (activeSlotCount >= 2) {
+        if (vals.length === 2) {
+          var mean = (vals[0] + vals[1]) / 2;
+          avgInp.value = scoreMode === 'grade' ? Math.round(mean * 100) / 100 : (Math.round(mean * 10) / 10);
+        } else if (vals.length === 1) {
+          avgInp.value = vals[0];
+        } else if (i1.value === '' || i2.value === '') {
+          avgInp.value = '';
+        } else {
+          avgInp.value = 0;
+        }
       } else {
         avgInp.value = 0;
       }
@@ -1643,12 +1680,23 @@
       var tam1Raw = (s1El && s1El.value && t1El && t1El.value !== '' && (parseFloat(t1El.value) || 0) > 0) ? (parseFloat(t1El.value) || 0) : 0;
       var tam2Raw = (s2El && s2El.value && t2El && t2El.value !== '' && (parseFloat(t2El.value) || 0) > 0) ? (parseFloat(t2El.value) || 0) : 0;
 
+      var activeSlotCnt = ((s1El && s1El.value) ? 1 : 0) + ((s2El && s2El.value) ? 1 : 0);
       var tamVals = [];
       if (tam1Raw > 0) tamVals.push(tam1Raw);
       if (tam2Raw > 0) tamVals.push(tam2Raw);
-      var tRaw = tamVals.length > 0
-        ? (tamVals.reduce(function(a, b) { return a + b; }, 0) / tamVals.length)
-        : (tAvgEl ? (parseFloat(tAvgEl.value) || 0) : 0);
+
+      var tRaw = 0;
+      if (activeSlotCnt === 1) {
+        tRaw = tam1Raw > 0 ? tam1Raw : (tam2Raw > 0 ? tam2Raw : (tAvgEl ? (parseFloat(tAvgEl.value) || 0) : 0));
+      } else if (activeSlotCnt >= 2) {
+        tRaw = tamVals.length > 0
+          ? (tamVals.reduce(function(a, b) { return a + b; }, 0) / tamVals.length)
+          : (tAvgEl ? (parseFloat(tAvgEl.value) || 0) : 0);
+      } else {
+        tRaw = tamVals.length > 0
+          ? (tamVals.reduce(function(a, b) { return a + b; }, 0) / tamVals.length)
+          : (tAvgEl ? (parseFloat(tAvgEl.value) || 0) : 0);
+      }
 
       var hasKorInp = document.getElementById('kor-val').value !== '' && kRaw > 0;
       var hasMathInp = document.getElementById('math-val').value !== '' && mRaw > 0;
@@ -2200,7 +2248,7 @@
           if (tierF === '적정' && p.tier !== '적정') return false;
         }
         if (q) {
-          var hay = (u.name + ' ' + u.deptName + ' ' + u.region + ' ' + u.group + ' ' + u.track).toLowerCase().replace(/\s+/g, '');
+          var hay = (u.name + ' ' + u.deptName + ' ' + u.region + ' ' + u.group + ' ' + u.track + ' ' + (u.recUnitBadge || '') + ' ' + (u.recUnitType || '')).toLowerCase().replace(/\s+/g, '');
           if (hay.indexOf(q) === -1) return false;
         }
         return true;
@@ -2349,7 +2397,7 @@
             '<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 text-[10px] font-black">' + gObj.deptCount + '개 학과</span>' +
           '</div>' +
           (scoreInfo.hasInput && p.tag ? '<div><span class="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-emerald-100 text-emerald-900">✨ ' + p.tag + '</span></div>' : '') +
-          '<p class="text-[11px] font-bold text-slate-700 line-clamp-1">대표: ' + u.deptName + ' · <span class="text-slate-500">국' + u.wKor + '/수' + u.wMath + '/영' + u.wEng + '/탐' + u.wTam + '</span></p>' +
+          '<p class="text-[11px] font-bold text-slate-700 line-clamp-1">대표: ' + u.deptName + ' <span class="px-1.5 py-0.2 rounded bg-amber-50 text-amber-900 border border-amber-200/80 text-[10px] font-extrabold">' + (u.recUnitBadge || '학과별 모집') + '</span> · <span class="text-slate-500">국' + u.wKor + '/수' + u.wMath + '/영' + u.wEng + '/탐' + u.wTam + '</span></p>' +
           '<div class="flex items-center justify-between text-[10px] font-extrabold bg-slate-50 rounded-lg px-2 py-1 border border-slate-100">' +
             '<span class="text-slate-500">컷 ' + gObj.minCut.toFixed(1) + '~' + gObj.maxCut.toFixed(1) + '%</span>' +
             '<span class="' + (p.diff >= 0 ? 'text-emerald-700' : 'text-rose-700') + '">' + (scoreInfo.hasInput ? ('대표환산 ' + p.convertedScore.toFixed(1) + '% (' + (p.diff >= 0 ? '+' : '') + p.diff.toFixed(1) + ')') : ('평균충원 ' + u.addPassPct + '%')) + '</span>' +
@@ -3430,7 +3478,7 @@
       document.getElementById('modal-fit-badge').textContent = scoreInfo.hasInput ? ('판정: ' + p.combinedLabel) : '점수 미입력';
       document.getElementById('modal-prob-badge').textContent = scoreInfo.hasInput ? (p.combinedLabel + ' · 예상 확률 ' + p.prob + '%') : ('70% 컷 ' + u.cutPct.toFixed(1) + '%');
       document.getElementById('modal-univ-name').textContent = u.name;
-      document.getElementById('modal-univ-major').textContent = u.deptName + ' (' + u.track + ')';
+      document.getElementById('modal-univ-major').textContent = u.deptName + ' (' + u.track + ' · ' + (u.recUnitBadge || '학과별 모집') + ')';
 
       var ptText = (scoreInfo.hasInput && p.scaledPoints) ? (' · ' + p.scaledPoints.toFixed(1) + '/' + (p.totalScale || 1000) + '점') : '';
       document.getElementById('modal-univ-cuts').textContent = scoreInfo.hasInput
@@ -3466,6 +3514,7 @@
 
       document.getElementById('modal-detail-analysis').innerHTML =
         '<p class="text-amber-300">• <strong>🎯 지원 전략:</strong> ' + u.strategy + '</p>' +
+        '<p class="text-violet-200">• <strong>🏛️ 모집단위 방식 (' + (u.recUnitBadge || '학과별 모집') + '):</strong> ' + (u.recUnitNote || '모집요강상 모집단위 구분 확인') + '</p>' +
         '<p class="text-sky-300">• <strong>🔥 학과 쏠림 지수 (' + cr.crowdingIndex + '/100 · ' + cr.level + '):</strong> ' + cr.desc + '</p>' +
         '<p class="text-emerald-300">• <strong>📐 환산·산식 상세:</strong> ' + fNote + ' · 가산유형 ' + bonusLabel + (scoreInfo.hasInput ? (' · 현재 ' + engGradeNow + '등급 감점 ' + engPenNow.toFixed(1) + 'p (1~5등급표: ' + engArr.join(' / ') + ')') : (' · 1~5등급 감점표: ' + engArr.join(' / '))) + '</p>' +
         '<p class="text-indigo-200">• <strong>📊 컷·확률 산정 세부:</strong> 기본 컷 ' + Number(u.cutPct || 80).toFixed(1) + '% → 쏠림 보정 체감 컷 ' + (p.effectiveCutPct !== undefined ? Number(p.effectiveCutPct).toFixed(1) : Number(u.cutPct || 80).toFixed(1)) + '%' + (scoreInfo.hasInput ? (' (내 환산 ' + Number(p.convertedScore || 0).toFixed(1) + '%, 격차 ' + (p.diff >= 0 ? '+' : '') + Number(p.diff || 0).toFixed(1) + 'p)') : '') + '</p>' +
