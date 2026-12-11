@@ -51,18 +51,18 @@
 </head>
 <body class="min-h-screen flex flex-col">
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 min-h-16 flex flex-wrap items-center justify-between gap-3">
-      <a href="./" onclick="window.location.reload(); return false;" title="정시 대학 추천기 새로고침" class="flex items-center gap-3 min-w-0 flex-1 group cursor-pointer no-underline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col items-start gap-2.5">
+      <a href="./" onclick="window.location.reload(); return false;" title="정시 대학 추천기 새로고침" class="flex items-center gap-3 w-full group cursor-pointer no-underline">
         <div class="w-9 h-9 shrink-0 rounded-xl bg-blue-600 group-hover:bg-blue-700 text-white font-black text-sm flex items-center justify-center shadow-sm transition">
           정시
         </div>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base lg:text-lg font-extrabold text-slate-900 group-hover:text-blue-700 tracking-tight leading-snug transition">정시(수능 선택과목·등급·표준점수·백분위·가중치) 대학 추천기</h1>
-          <p class="text-[11px] text-slate-500 leading-snug">대학별 대표 카드 요약 · 클릭 시 전체 학과 창 오픈 · 2차 정밀 환산 &amp; 심층 포트폴리오 출력</p>
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 min-w-0">
+          <h1 class="text-base sm:text-lg lg:text-xl font-extrabold text-slate-900 group-hover:text-blue-700 tracking-tight whitespace-nowrap transition">정시(수능 선택과목·등급·표준점수·백분위·가중치) 대학 추천기</h1>
+          <p class="text-[11px] text-slate-500">대학별 대표 카드 요약 · 클릭 시 전체 학과 창 오픈 · 2차 정밀 환산 &amp; 심층 포트폴리오 출력</p>
         </div>
       </a>
 
-      <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full">
         <button type="button" onclick="triggerCsvUpload()" class="px-2.5 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-950 text-xs font-extrabold transition cursor-pointer whitespace-nowrap">
           📂 CSV DB 올리기
         </button>
@@ -435,7 +435,7 @@
           <button type="button" onclick="syncAndHighlightStage2(true)" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer transition">
             ↺ 1차 자료 다시 불러오기
           </button>
-          <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer transition">
+          <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer transition">
             ↑ 위로
           </button>
         </div>
@@ -545,11 +545,11 @@
     <section id="uec-calculator-section" class="rounded-3xl bg-white border-2 border-indigo-300 p-5 sm:p-6 shadow-xs space-y-4 no-print">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
-          <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 text-[11px] font-black">대학별 평가계산기</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 text-[11px] font-black">대학별 평가계산기 · 자동 연동</span>
           <h2 class="text-base sm:text-lg font-black text-slate-900 mt-1">대학별 반영비율 · 영어 감점 · 가산점 계산기</h2>
         </div>
         <button type="button" onclick="uecSyncFromTopScores()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-black cursor-pointer">
-          ↺ 위 성적 불러오기
+          ↺ 위 성적 다시 불러오기
         </button>
       </div>
 
@@ -1947,6 +1947,7 @@
       runPassSimulation(false, scoreInfo);
       renderMySideInCompare(scoreInfo);
       renderStage2PrecisionSection(scoreInfo, false);
+      syncAndRunUecAuto(scoreInfo);
 
       var deptsModal = document.getElementById('univ-depts-modal');
       if (deptsModal && !deptsModal.classList.contains('hidden') && activeDeptsModalUnivName) {
@@ -3595,19 +3596,24 @@
       }
     }
 
+    function syncAndRunUecAuto(scoreInfo) {
+      if (scoreInfo && scoreInfo.hasInput) {
+        var kEl = document.getElementById('uec-kor');
+        var mEl = document.getElementById('uec-math');
+        var eEl = document.getElementById('uec-eng');
+        var tEl = document.getElementById('uec-tam');
+        if (kEl && scoreInfo.effPctKor > 0) kEl.value = Math.round(scoreInfo.effPctKor * 10) / 10;
+        if (mEl && scoreInfo.effPctMath > 0) mEl.value = Math.round(scoreInfo.effPctMath * 10) / 10;
+        if (eEl && scoreInfo.engGrade > 0) eEl.value = scoreInfo.engGrade;
+        if (tEl && scoreInfo.effPctTam > 0) tEl.value = Math.round(scoreInfo.effPctTam * 10) / 10;
+      }
+      runUecCalc();
+    }
+
     function uecSyncFromTopScores() {
       if (typeof computeAverageGrade !== 'function') return;
       var info = computeAverageGrade();
-      if (!info || !info.hasInput) return;
-      var kEl = document.getElementById('uec-kor');
-      var mEl = document.getElementById('uec-math');
-      var eEl = document.getElementById('uec-eng');
-      var tEl = document.getElementById('uec-tam');
-      if (kEl && info.effPctKor > 0) kEl.value = Math.round(info.effPctKor * 10) / 10;
-      if (mEl && info.effPctMath > 0) mEl.value = Math.round(info.effPctMath * 10) / 10;
-      if (eEl && info.engGrade > 0) eEl.value = info.engGrade;
-      if (tEl && info.effPctTam > 0) tEl.value = Math.round(info.effPctTam * 10) / 10;
-      runUecCalc();
+      syncAndRunUecAuto(info);
     }
 
     function runUecCalc() {
