@@ -1714,11 +1714,69 @@
       return (Number(arr[arr.length - 1]) || -14) + step * (g - arr.length);
     }
 
+    // ==================== 학과별 쏠림 지표(Crowding Index) 계산 엔진 ====================
+    function calcDeptCrowdingIndex(u) {
+      var rates = Array.isArray(u.rates5yr) && u.rates5yr.length > 0 ? u.rates5yr : [5.0, 5.2, 5.4, 5.5, 5.5];
+      var latestRate = Number(rates[rates.length - 1]) || 5.0;
+      var prevRate = rates.length >= 2 ? (Number(rates[rates.length - 2]) || latestRate) : latestRate;
+      var avg5Rate = rates.reduce(function(a, b) { return a + (Number(b) || 0); }, 0) / rates.length;
+      if (avg5Rate <= 0) avg5Rate = 5.0;
+
+      var rateRatio = latestRate / avg5Rate;
+      var yoyJump = prevRate > 0 ? ((latestRate - prevRate) / prevRate) : 0;
+
+      var grpCrowding = u.group === '다군' ? 14 : (u.group === '나군' ? 4 : 0);
+      var dName = String(u.deptName || '');
+      var hotDeptBonus = 0;
+      if (/의예|치의|한의|약학|수의|컴퓨터|소프트웨어|데이터|AI|인공지능|반도체|간호/i.test(dName)) hotDeptBonus += 12;
+      else if (/경영|경제|심리|전자|생명|자유전공|첨단/i.test(dName)) hotDeptBonus += 6;
+
+      var addRate = Number(u.addPassPct) || 85;
+      var churnBonus = addRate >= 130 ? 8 : (addRate >= 90 ? 3 : 0);
+
+      var rawIdx = 42 + (rateRatio - 1.0) * 48 + yoyJump * 35 + grpCrowding + hotDeptBonus + churnBonus;
+      var crowdingIndex = Math.round(Math.max(15, Math.min(99, rawIdx)));
+
+      var level = '보통';
+      var badgeShort = '쏠림 보통';
+      var cutShiftPct = 0.0;
+      var desc = '';
+
+      if (crowdingIndex >= 72) {
+        level = '과열쏠림';
+        badgeShort = '과열 쏠림 ' + crowdingIndex;
+        cutShiftPct = 0.7;
+        desc = '최근 경쟁률(' + latestRate.toFixed(1) + ':1)과 인기·모집군 특성이 겹쳐 지원 쏠림이 강하므로 체감 컷을 +' + cutShiftPct.toFixed(1) + '%p 보수적으로 반영합니다.';
+      } else if (crowdingIndex >= 52) {
+        level = '주의쏠림';
+        badgeShort = '쏠림 주의 ' + crowdingIndex;
+        cutShiftPct = 0.3;
+        desc = '평균 대비 지원 관심이 다소 높은 편(' + latestRate.toFixed(1) + ':1, 5년평균 ' + avg5Rate.toFixed(1) + ':1)으로 체감 컷을 +' + cutShiftPct.toFixed(1) + '%p 반영합니다.';
+      } else {
+        level = '여유·분산';
+        badgeShort = '쏠림 완화 ' + crowdingIndex;
+        cutShiftPct = -0.2;
+        desc = '과도한 쏠림이 상대적으로 적어(' + latestRate.toFixed(1) + ':1) 체감 컷을 ' + cutShiftPct.toFixed(1) + '%p 여유 있게 반영합니다.';
+      }
+
+      return {
+        crowdingIndex: crowdingIndex,
+        level: level,
+        badgeShort: badgeShort,
+        cutShiftPct: Math.round(cutShiftPct * 10) / 10,
+        latestRate: Math.round(latestRate * 10) / 10,
+        avg5Rate: Math.round(avg5Rate * 10) / 10,
+        desc: desc
+      };
+    }
+
     function calcUnivPrecision(u, scoreInfo) {
+      var crowd = calcDeptCrowdingIndex(u);
       if (!scoreInfo || !scoreInfo.hasInput) {
         return {
           convertedScore: 0, diff: 0, engDeduct: 0, bonusPts: 0, prob: 50,
-          tier: '적정', passLabel: '대기', combinedLabel: '대기', isPass: false, tag: '', usedTop3: false
+          tier: '적정', passLabel: '대기', combinedLabel: '대기', isPass: false,
+          tag: crowd.badgeShort, usedTop3: false, crowd: crowd
         };
       }
       var s = scoreInfo.raw;
@@ -1799,10 +1857,14 @@
         tag = tag ? (tag + ' · ' + mTag) : mTag;
       }
       var finalScore = Math.round((baseScore + bonusPts) * 100) / 100;
-      var cutPct = Number(u.cutPct) || 80;
-      var diff = Math.round((finalScore - cutPct) * 100) / 100;
+      var baseCutPct = Number(u.cutPct) || 80;
+      var effectiveCutPct = Math.round((baseCutPct + crowd.cutShiftPct) * 100) / 100;
+      var diff = Math.round((finalScore - effectiveCutPct) * 100) / 100;
       var addPassPct = Number(u.addPassPct) || 85;
       var addBonus = (addPassPct - 80) * 0.05;
+
+      var crowdTag = crowd.badgeShort + (crowd.cutShiftPct !== 0 ? ('(' + (crowd.cutShiftPct > 0 ? '+' : '') + crowd.cutShiftPct.toFixed(1) + '%p)') : '');
+      tag = tag ? (tag + ' · ' + crowdTag) : crowdTag;
 
       var slope = Number(trainerParams.prob_slope) || 11.5;
       var bias = Number(trainerParams.prob_bias) || 62.0;
@@ -1815,6 +1877,7 @@
       return {
         convertedScore: finalScore,
         diff: diff,
+        effectiveCutPct: effectiveCutPct,
         engDeduct: Math.round(engDeduct * 100) / 100,
         bonusPts: Math.round(bonusPts * 100) / 100,
         prob: prob,
@@ -1823,7 +1886,8 @@
         combinedLabel: combinedLabel,
         isPass: isPass,
         tag: tag,
-        usedTop3: usedTop3
+        usedTop3: usedTop3,
+        crowd: crowd
       };
     }
 
@@ -2395,7 +2459,8 @@
       stage2Score += (Number(scoreInfo.manualBonus) || 0);
       stage2Score = Math.round(Math.max(0, Math.min(100, stage2Score)) * 100) / 100;
 
-      var cutPct = Number(u.cutPct) || 80;
+      var crowd2 = p1.crowd || calcDeptCrowdingIndex(u);
+      var cutPct = Math.round(((Number(u.cutPct) || 80) + crowd2.cutShiftPct) * 100) / 100;
       var diff = Math.round((stage2Score - cutPct) * 100) / 100;
       var deltaFrom1 = Math.round((stage2Score - p1.convertedScore) * 10) / 10;
       var addBonus = ((Number(u.addPassPct) || 85) - 80) * 0.05;
@@ -3214,8 +3279,10 @@
         '</div>';
       }).join('');
 
+      var cr = p.crowd || calcDeptCrowdingIndex(u);
       document.getElementById('modal-detail-analysis').innerHTML =
         '<p class="text-amber-300">• <strong>🎯 지원 전략:</strong> ' + u.strategy + '</p>' +
+        '<p class="text-sky-300">• <strong>🔥 학과 쏠림 지수 (' + cr.crowdingIndex + '/100 · ' + cr.level + '):</strong> ' + cr.desc + '</p>' +
         '<p>• <strong>✔ 장점:</strong> ' + u.pros + '</p>' +
         '<p>• <strong>⚠ 리스크:</strong> ' + u.cons + '</p>';
 
@@ -3651,19 +3718,55 @@
       closeTrainerSyncModal();
     }
 
-    function sendTrainingTelemetry(scoreInfo, ids) {
+    function sendTrainingTelemetry(scoreInfo, ids, sourceTypeOverride, actualResultOverride) {
       if (!trainerConfig.webhookUrl || !scoreInfo || !scoreInfo.hasInput) return;
+      if (!Array.isArray(ids) || ids.length === 0) return;
       try {
+        var now = new Date();
+        var pad2 = function(n) { return String(n).padStart(2, '0'); };
+        var ts = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + ' ' +
+                 pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
+
+        var sRaw = scoreInfo.raw || {};
+        var fallbackPct = scoreInfo.avgPct > 0 ? Math.round(scoreInfo.avgPct * 10) / 10 : 0;
+        var pKor = scoreInfo.effPctKor > 0 ? Math.round(scoreInfo.effPctKor * 10) / 10 : fallbackPct;
+        var pMath = scoreInfo.effPctMath > 0 ? Math.round(scoreInfo.effPctMath * 10) / 10 : fallbackPct;
+        var pTam = scoreInfo.effPctTam > 0 ? Math.round(scoreInfo.effPctTam * 10) / 10 : fallbackPct;
+        var eGrade = scoreInfo.engGrade > 0 ? scoreInfo.engGrade : 2;
+        var srcType = sourceTypeOverride || 'SIM_LOG';
+
+        var logs = ids.map(function(id) {
+          var u = UNIVS.find(function(x) { return x.id === id; });
+          if (!u) return null;
+          var p = calcUnivPrecision(u, scoreInfo);
+          return {
+            timestamp: ts,
+            source_type: srcType,
+            kor_subj: sRaw.korSubj || '',
+            pct_kor: pKor,
+            math_subj: sRaw.mathSubj || '',
+            pct_math: pMath,
+            eng_grade: eGrade,
+            tam_type: scoreInfo.tamType || '',
+            pct_tam: pTam,
+            univ_id: u.id,
+            univ_name: u.name,
+            dept_name: u.deptName,
+            converted_score: p.convertedScore,
+            cut_pct: u.cutPct,
+            pred_prob: p.prob,
+            tier: p.tier,
+            actual_result: actualResultOverride !== undefined ? actualResultOverride : ''
+          };
+        }).filter(Boolean);
+
+        if (logs.length === 0) return;
+
         fetch(trainerConfig.webhookUrl, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            source_type: 'SIM_LOG',
-            avg_pct: scoreInfo.avgPct,
-            eng_grade: scoreInfo.engGrade,
-            portfolio_ids: ids
-          })
+          body: JSON.stringify({ logs: logs })
         });
       } catch (e) {}
     }
