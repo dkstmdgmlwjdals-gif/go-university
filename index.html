@@ -1791,6 +1791,65 @@
       };
     }
 
+    // ==================== 대학별 세밀 산식 & 변환표준점수 시뮬레이션 엔진 ====================
+    var UNIV_PRECISION_FORMULAS = {
+      "서울대학교": { totalScale: 600, korBase: 200, mathBase: 200, tamBase: 200, engCap: 0.0, convBias: 0.35, convSlope: 0.04, note: "600점 만점 체계·표점/변표 균형·영어 감점 최소" },
+      "연세대학교": { totalScale: 1000, korBase: 333.3, mathBase: 333.3, tamBase: 166.7, engCap: 100, convBias: 0.25, convSlope: 0.045, note: "1000점 만점·영어 등급별 환산점수 반영·과탐 가산" },
+      "고려대학교": { totalScale: 1000, korBase: 357.1, mathBase: 357.1, tamBase: 285.7, engCap: 200, convBias: 0.20, convSlope: 0.045, note: "1000점 만점·수학/국어 표점 강세·영어 등급별 공제" },
+      "서강대학교": { totalScale: 1000, korBase: 360, mathBase: 440, tamBase: 200, engCap: 100, convBias: 0.15, convSlope: 0.04, note: "1000점 만점·수학 고비중(44%)·영어 등급별 감점" },
+      "성균관대학교": { totalScale: 100, korBase: 30, mathBase: 38, tamBase: 22, engCap: 10, convBias: 0.25, convSlope: 0.05, note: "다군 확대·탐구/수학 가산·영어 감점 완화 반영" },
+      "한양대학교": { totalScale: 1000, korBase: 300, mathBase: 350, tamBase: 250, engCap: 100, convBias: 0.10, convSlope: 0.045, note: "1000점 만점·국수탐 반영·영어 등급별 차등 감점" },
+      "중앙대학교": { totalScale: 100, korBase: 35, mathBase: 35, tamBase: 30, engCap: 0, convBias: 0.05, convSlope: 0.04, note: "국수탐 반영비율 중심·영어 등급별 감점" },
+      "경희대학교": { totalScale: 600, korBase: 150, mathBase: 240, tamBase: 120, engCap: 90, convBias: 0.15, convSlope: 0.045, note: "600점 만점·계열별 반영비율 및 과탐 가산" },
+      "서울시립대학교": { totalScale: 1000, korBase: 250, mathBase: 380, tamBase: 250, engCap: 120, convBias: 0.20, convSlope: 0.05, note: "1000점 만점·영어 등급별 감점 폭 큼·자연 과탐 가산" },
+      "건국대학교": { totalScale: 1000, korBase: 280, mathBase: 370, tamBase: 250, engCap: 100, convBias: 0.15, convSlope: 0.045, note: "1000점 만점·군 이동 및 자연 수학/과탐 가산 반영" },
+      "동국대학교": { totalScale: 1000, korBase: 300, mathBase: 320, tamBase: 250, engCap: 130, convBias: 0.10, convSlope: 0.045, note: "1000점 만점·가/나/다군 및 영어 감점 완화 반영" },
+      "국민대학교": { totalScale: 1000, korBase: 250, mathBase: 400, tamBase: 250, engCap: 100, convBias: 0.20, convSlope: 0.05, note: "1000점 만점·국/수 40% 확대·자연 가산 상향" },
+      "숭실대학교": { totalScale: 1000, korBase: 250, mathBase: 370, tamBase: 250, engCap: 130, convBias: 0.15, convSlope: 0.045, note: "1000점 만점·탐구 가산 상향 및 영어 감점 완화" },
+      "세종대학교": { totalScale: 1000, korBase: 250, mathBase: 350, tamBase: 250, engCap: 150, convBias: 0.10, convSlope: 0.04, note: "1000점 만점·다군 확대 및 반영비율 보정" },
+      "덕성여자대학교": { totalScale: 1000, korBase: 300, mathBase: 250, tamBase: 250, engCap: 200, convBias: 0.25, convSlope: 0.05, note: "우수3영역·탐구1과목·다군 자유전공 경향 반영" }
+    };
+
+    function calcDetailedFormulaDetail(u, scoreInfo, baseScore, bonusPts, engDeduct) {
+      var baseName = normalizeBaseUnivName(u.name);
+      var cfg = UNIV_PRECISION_FORMULAS[u.name] || UNIV_PRECISION_FORMULAS[baseName] || {
+        totalScale: 1000,
+        convBias: 0.0,
+        convSlope: 0.04,
+        note: "표준 대학 반영비율·영어감점·탐구산식 근사"
+      };
+
+      var s = scoreInfo.raw || {};
+      var pKor = scoreInfo.effPctKor > 0 ? scoreInfo.effPctKor : (scoreInfo.avgPct || 75);
+      var pMath = scoreInfo.effPctMath > 0 ? scoreInfo.effPctMath : (scoreInfo.avgPct || 75);
+      var pTam = scoreInfo.effPctTam > 0 ? scoreInfo.effPctTam : (scoreInfo.avgPct || 75);
+
+      // 변환표준점수/과목별 난이도(언매/미적/기하/과탐2) 세밀 보정
+      var stdKor = pctToStd(pKor, 'kor');
+      var stdMath = pctToStd(pMath, 'math');
+      var stdTam = pctToStd(pTam, 'tam');
+
+      var convAdj = cfg.convBias + ((stdMath - 130) * cfg.convSlope * 0.25) + ((stdTam - 132) * cfg.convSlope * 0.15);
+      if (s.mathSubj === '미적' && u.track === '자연') convAdj += 0.35;
+      else if (s.mathSubj === '기하' && u.track === '자연') convAdj += 0.20;
+      if (s.korSubj === '언매' && u.track === '인문') convAdj += 0.20;
+
+      convAdj = Math.round(Math.max(-2.5, Math.min(2.5, convAdj)) * 100) / 100;
+      var refinedPctScore = Math.round((baseScore + bonusPts + convAdj) * 100) / 100;
+      var scaledPoints = Math.round((refinedPctScore / 100.0) * cfg.totalScale * 100) / 100;
+
+      return {
+        totalScale: cfg.totalScale,
+        stdKor: stdKor,
+        stdMath: stdMath,
+        stdTam: stdTam,
+        convAdj: convAdj,
+        refinedPctScore: refinedPctScore,
+        scaledPoints: scaledPoints,
+        formulaNote: cfg.note
+      };
+    }
+
     function calcUnivPrecision(u, scoreInfo) {
       var crowd = calcDeptCrowdingIndex(u);
       if (!scoreInfo || !scoreInfo.hasInput) {
@@ -1877,7 +1936,8 @@
         var mTag = '가산 ' + (extraManualBonus > 0 ? '+' : '') + extraManualBonus.toFixed(1) + '%';
         tag = tag ? (tag + ' · ' + mTag) : mTag;
       }
-      var finalScore = Math.round((baseScore + bonusPts) * 100) / 100;
+      var detailCalc = calcDetailedFormulaDetail(u, scoreInfo, baseScore, bonusPts, engDeduct);
+      var finalScore = detailCalc.refinedPctScore;
       var baseCutPct = Number(u.cutPct) || 80;
       var effectiveCutPct = Math.round((baseCutPct + crowd.cutShiftPct) * 100) / 100;
       var diff = Math.round((finalScore - effectiveCutPct) * 100) / 100;
@@ -1885,7 +1945,9 @@
       var addBonus = (addPassPct - 80) * 0.05;
 
       var crowdTag = crowd.badgeShort + (crowd.cutShiftPct !== 0 ? ('(' + (crowd.cutShiftPct > 0 ? '+' : '') + crowd.cutShiftPct.toFixed(1) + '%p)') : '');
-      tag = tag ? (tag + ' · ' + crowdTag) : crowdTag;
+      var convTag = detailCalc.convAdj !== 0 ? ('변표 ' + (detailCalc.convAdj > 0 ? '+' : '') + detailCalc.convAdj.toFixed(2)) : '';
+      var extraTags = [convTag, crowdTag].filter(Boolean).join(' · ');
+      tag = tag ? (tag + ' · ' + extraTags) : extraTags;
 
       var slope = Number(trainerParams.prob_slope) || 11.5;
       var bias = Number(trainerParams.prob_bias) || 62.0;
@@ -1897,6 +1959,10 @@
 
       return {
         convertedScore: finalScore,
+        scaledPoints: detailCalc.scaledPoints,
+        totalScale: detailCalc.totalScale,
+        convAdj: detailCalc.convAdj,
+        formulaNote: detailCalc.formulaNote,
         diff: diff,
         effectiveCutPct: effectiveCutPct,
         engDeduct: Math.round(engDeduct * 100) / 100,
@@ -3279,8 +3345,9 @@
       document.getElementById('modal-univ-name').textContent = u.name;
       document.getElementById('modal-univ-major').textContent = u.deptName + ' (' + u.track + ')';
 
+      var ptText = (scoreInfo.hasInput && p.scaledPoints) ? (' · ' + p.scaledPoints.toFixed(1) + '/' + (p.totalScale || 1000) + '점') : '';
       document.getElementById('modal-univ-cuts').textContent = scoreInfo.hasInput
-        ? ('내 환산 ' + p.convertedScore.toFixed(1) + '% / 컷 ' + u.cutPct.toFixed(1) + '% (' + (p.diff >= 0 ? '+' : '') + p.diff.toFixed(1) + ')')
+        ? ('내 환산 ' + p.convertedScore.toFixed(1) + '%' + ptText + ' / 컷 ' + u.cutPct.toFixed(1) + '% (' + (p.diff >= 0 ? '+' : '') + p.diff.toFixed(1) + ')')
         : ('70% 컷 백분위 ' + u.cutPct.toFixed(1) + '% (약 ' + u.cut + '등급)');
       var engPenNote = Array.isArray(u.engPenalty) ? (' | 영감점[' + u.engPenalty.join('/') + ']') : '';
       var engTableNote = (Array.isArray(u.engGradeScore) ? (' | 영점수[' + u.engGradeScore.slice(0, 5).join('/') + ']') : '') + engPenNote;
