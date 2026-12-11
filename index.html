@@ -2053,10 +2053,18 @@ function buildExpandedDatabase() {
       if (!tag && wm >= 38 && eMath >= eKor + 5) tag = '수학 비중(' + wm + '%) 유리';
       if (!tag && wk >= 30 && eKor >= eMath + 5) tag = '국어 비중(' + wk + '%) 유리';
 
+      var subjOptBonus = 0;
+      if (s.mathSubj === '미적') subjOptBonus += 0.25;
+      else if (s.mathSubj === '기하') subjOptBonus += 0.12;
+      if (s.korSubj === '언매') subjOptBonus += 0.12;
+      if (scoreInfo.tamType === '과탐') subjOptBonus += hasSubjII ? 0.55 : 0.35;
+      else if (scoreInfo.tamType === '과탐+사탐') subjOptBonus += hasSubjII ? 0.30 : 0.18;
+
       var extraManualBonus = Number(scoreInfo.manualBonus) || 0;
-      if (extraManualBonus !== 0) {
-        bonusPts = Math.round((bonusPts + extraManualBonus) * 100) / 100;
-        var mTag = '가산 ' + (extraManualBonus > 0 ? '+' : '') + extraManualBonus.toFixed(1) + '%';
+      var combinedExtraBonus = Math.round((subjOptBonus + extraManualBonus) * 100) / 100;
+      if (combinedExtraBonus !== 0) {
+        bonusPts = Math.round((bonusPts + combinedExtraBonus) * 100) / 100;
+        var mTag = '선택·추가보정 ' + (combinedExtraBonus > 0 ? '+' : '') + combinedExtraBonus.toFixed(2) + '%p';
         tag = tag ? (tag + ' · ' + mTag) : mTag;
       }
       var detailCalc = calcDetailedFormulaDetail(u, scoreInfo, baseScore, bonusPts, engDeduct);
@@ -3502,7 +3510,7 @@ function buildExpandedDatabase() {
       document.getElementById('modal-univ-name').textContent = u.name;
       document.getElementById('modal-univ-major').textContent = u.deptName + ' (' + u.track + ' · ' + (u.recUnitBadge || '학과별 모집') + ')';
 
-      var ptText = (scoreInfo.hasInput && p.scaledPoints) ? (' · ' + p.scaledPoints.toFixed(1) + '/' + (p.totalScale || 1000) + '점') : '';
+      var ptText = (scoreInfo.hasInput && p.scaledPoints !== undefined && p.scaledPoints !== null) ? (' · ' + Number(p.scaledPoints).toFixed(1) + '/' + (p.totalScale || 1000) + '점') : '';
       document.getElementById('modal-univ-cuts').textContent = scoreInfo.hasInput
         ? ('내 환산 ' + p.convertedScore.toFixed(1) + '%' + ptText + ' / 컷 ' + u.cutPct.toFixed(1) + '% (' + (p.diff >= 0 ? '+' : '') + p.diff.toFixed(1) + ')')
         : ('70% 컷 백분위 ' + u.cutPct.toFixed(1) + '% (약 ' + u.cut + '등급)');
@@ -3538,7 +3546,7 @@ function buildExpandedDatabase() {
         '<p class="text-amber-300">• <strong>🎯 지원 전략:</strong> ' + u.strategy + '</p>' +
         '<p class="text-violet-200">• <strong>🏛️ 모집단위 방식 (' + (u.recUnitBadge || '학과별 모집') + '):</strong> ' + (u.recUnitNote || '모집요강상 모집단위 구분 확인') + '</p>' +
         '<p class="text-sky-300">• <strong>🔥 학과 쏠림 지수 (' + cr.crowdingIndex + '/100 · ' + cr.level + '):</strong> ' + cr.desc + '</p>' +
-        '<p class="text-emerald-300">• <strong>📐 환산·산식 상세:</strong> ' + fNote + ' · 가산유형 ' + bonusLabel + (scoreInfo.hasInput ? (' · 현재 ' + engGradeNow + '등급 감점 ' + engPenNow.toFixed(1) + 'p (1~5등급표: ' + engArr.join(' / ') + ')') : (' · 1~5등급 감점표: ' + engArr.join(' / '))) + '</p>' +
+        '<p class="text-emerald-300">• <strong>📐 환산·산식 상세:</strong> ' + fNote + ' · 가산유형 ' + bonusLabel + (scoreInfo.hasInput ? (' · 총 가산반영 ' + (Number(p.bonusPts || 0) >= 0 ? '+' : '') + Number(p.bonusPts || 0).toFixed(2) + '%p · 현재 ' + engGradeNow + '등급 감점 ' + engPenNow.toFixed(1) + 'p (1~5등급표: ' + engArr.join(' / ') + ')') : (' · 1~5등급 감점표: ' + engArr.join(' / '))) + '</p>' +
         '<p class="text-indigo-200">• <strong>📊 컷·확률 산정 세부:</strong> 기본 컷 ' + Number(u.cutPct || 80).toFixed(1) + '% → 쏠림 보정 체감 컷 ' + (p.effectiveCutPct !== undefined ? Number(p.effectiveCutPct).toFixed(1) : Number(u.cutPct || 80).toFixed(1)) + '%' + (scoreInfo.hasInput ? (' (내 환산 ' + Number(p.convertedScore || 0).toFixed(1) + '%, 격차 ' + (p.diff >= 0 ? '+' : '') + Number(p.diff || 0).toFixed(1) + 'p)') : '') + '</p>' +
         '<p>• <strong>✔ 장점:</strong> ' + u.pros + '</p>' +
         '<p>• <strong>⚠ 리스크:</strong> ' + u.cons + '</p>';
