@@ -1834,19 +1834,20 @@ function buildExpandedDatabase() {
       var hasInput = active.length > 0 || hasEngInp;
       var avgPct = active.length > 0 ? (active.reduce(function(a, b) { return a + b; }, 0) / active.length) : 0;
 
-      var avgGrade = 0;
-      if (scoreMode === 'grade') {
-        var activeGrades = [];
-        if (hasKorInp) activeGrades.push(Math.round(Math.max(1, Math.min(9, kRaw))));
-        if (hasMathInp) activeGrades.push(Math.round(Math.max(1, Math.min(9, mRaw))));
-        if (hasEngInp) activeGrades.push(Math.round(Math.max(1, Math.min(9, eRaw))));
-        if (hasTamInp && tRaw > 0) activeGrades.push(Math.round(Math.max(1, Math.min(9, tRaw))));
-        if (activeGrades.length > 0) {
-          avgGrade = Math.round((activeGrades.reduce(function(a, b) { return a + b; }, 0) / activeGrades.length) * 100) / 100;
-        }
-      } else {
-        avgGrade = avgPct > 0 ? pctToGrade(avgPct) : (eRaw > 0 ? eRaw : 0);
-      }
+    var avgGrade = 0;
+if (scoreMode === 'grade') {
+  var activeGrades = [];
+  if (hasKorInp) activeGrades.push(Math.max(1, Math.min(9, kRaw)));
+  if (hasMathInp) activeGrades.push(Math.max(1, Math.min(9, mRaw)));
+  if (hasEngInp) activeGrades.push(Math.max(1, Math.min(9, eRaw)));
+  if (hasTamInp && tRaw > 0) activeGrades.push(Math.max(1, Math.min(9, tRaw)));
+  if (activeGrades.length > 0) {
+    avgGrade = Math.round((activeGrades.reduce(function(a, b) { return a + b; }, 0) / activeGrades.length) * 100) / 100;
+  }
+} else {
+  avgGrade = avgPct > 0 ? pctToGrade(avgPct) : (eRaw > 0 ? eRaw : 0);
+}
+
 
       var rawTamType = document.getElementById('tam-type').value;
       var s1 = s1El ? s1El.value : '';
@@ -2225,47 +2226,37 @@ function buildExpandedDatabase() {
       return info;
     }
 
-    function confirmAvgBoxAndShowResults() {
-      renderAll();
-      var target = document.getElementById('univ-sections-container');
-      if (target) {
-        try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
-      }
-    }
-
-    function selectPriorityTier(t) {
-      priorityTier = (priorityTier === t) ? '' : t;
-      document.getElementById('btn-reset-priority').classList.toggle('hidden', !priorityTier);
-      renderAll();
-    }
-
-    function onTierDropdownChange() {
-      priorityTier = '';
-      document.getElementById('btn-reset-priority').classList.add('hidden');
-      renderAll();
-    }
-
     function compareScoredItems(a, b, scoreInfo, tierF) {
-      if (!scoreInfo.hasInput) return b.u.cutPct - a.u.cutPct;
-      var activePrio = priorityTier || (tierF === '소신' ? '소신' : '');
-      if (activePrio) {
-        var am = a.p.tier === activePrio ? 1 : 0;
-        var bm = b.p.tier === activePrio ? 1 : 0;
-        if (am !== bm) return bm - am;
-        var aGap = Math.abs(a.p.diff);
-        var bGap = Math.abs(b.p.diff);
-        if (Math.abs(aGap - bGap) > 0.25) return aGap - bGap;
-        return b.p.prob - a.p.prob;
-      }
-      function fitBucket(item) {
-        if (item.p.diff >= -3.0 && item.p.diff <= 5.0) return 0;
-        if (item.p.diff > 5.0) return 1;
-        if (item.p.diff >= -8.0) return 2;
-        return 3;
-      }
-      var ab = fitBucket(a);
-      var bb = fitBucket(b);
-      if (ab !== bb) return ab - bb;
+  if (!scoreInfo.hasInput) return b.u.cutPct - a.u.cutPct;
+  var activePrio = priorityTier || (tierF === '소신' ? '소신' : '');
+  if (activePrio) {
+    var am = a.p.tier === activePrio ? 1 : 0;
+    var bm = b.p.tier === activePrio ? 1 : 0;
+    if (am !== bm) return bm - am;
+    var aGap = Math.abs(a.p.diff);
+    var bGap = Math.abs(b.p.diff);
+    if (Math.abs(aGap - bGap) > 0.25) return aGap - bGap;
+    return b.p.prob - a.p.prob;
+  }
+
+  function tierRank(item) {
+    var t = String((item && item.p && item.p.tier) || '');
+    if (t.indexOf('적정') !== -1) return 1; // 1순위: 적정
+    if (t.indexOf('소신') !== -1) return 2; // 2순위: 소신
+    if (t.indexOf('희망') !== -1 || t.indexOf('상향') !== -1) return 3; // 3순위: 희망(상향)
+    return 4; // 그 외(안정 등)
+  }
+
+  var ar = tierRank(a);
+  var br = tierRank(b);
+  if (ar !== br) return ar - br;
+
+  var aDist = Math.abs(a.p.diff);
+  var bDist = Math.abs(b.p.diff);
+  if (Math.abs(aDist - bDist) > 0.25) return aDist - bDist;
+  return b.p.prob - a.p.prob;
+}
+
 
       var aDist = Math.abs(a.p.diff);
       var bDist = Math.abs(b.p.diff);
