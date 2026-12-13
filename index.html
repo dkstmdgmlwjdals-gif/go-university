@@ -2258,16 +2258,6 @@ if (scoreMode === 'grade') {
 }
 
 
-      var aDist = Math.abs(a.p.diff);
-      var bDist = Math.abs(b.p.diff);
-      if (ab !== 1) {
-        if (Math.abs(aDist - bDist) > 0.2) return aDist - bDist;
-        return b.p.prob - a.p.prob;
-      }
-      if (Math.abs(a.p.diff - b.p.diff) > 0.5) return a.p.diff - b.p.diff;
-      return b.p.prob - a.p.prob;
-    }
-
     function renderAll() {
       var scoreInfo = computeAverageGrade();
       var avgStr = '평균 백분위: ' + scoreInfo.avgPct.toFixed(1) + '% · 환산 ' + scoreInfo.avg.toFixed(2) + '등급';
