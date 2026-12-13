@@ -2302,7 +2302,22 @@
       var bDist = Math.abs(b.p.diff);
       if (Math.abs(aDist - bDist) > 0.25) return aDist - bDist;
       return b.p.prob - a.p.prob;
-    }
+         }
+
+function renderStage2PrecisionSection(scoreInfo, isExplicitSync) {
+  var myUnivs = portfolioIds.map(function(id) { return UNIVS.find(function(x) { return x.id === id; }); }).filter(Boolean);
+  var myEval = myUnivs.map(function(u) { return evaluateStage2Deep(u, scoreInfo); });
+  var byGrp = { '가군': [], '나군': [], '다군': [] };
+  myEval.forEach(function(ev) {
+    if (byGrp[ev.u.group]) byGrp[ev.u.group].push(ev);
+  });
+
+  [
+    { g: '가군', boxId: 's2-ga-box', badgeId: 's2-ga-badge' },
+    { g: '나군', boxId: 's2-na-box', badgeId: 's2-na-badge' },
+    { g: '다군', boxId: 's2-da-box', badgeId: 's2-da-badge' }
+  ].forEach(function(m) {
+
         var list = byGrp[m.g];
         document.getElementById(m.badgeId).textContent = list.length + '개';
         var bEl = document.getElementById(m.boxId);
