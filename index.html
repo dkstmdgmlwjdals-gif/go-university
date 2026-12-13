@@ -3939,6 +3939,22 @@ function renderStage2PrecisionSection(scoreInfo, isExplicitSync) {
       runUecCalc();
       syncTrainerCalibration(false);
     });
+function renderAll() {
+  try {
+    if (typeof computeAverageGrade === 'function') {
+      var info = computeAverageGrade();
+      var pill = document.getElementById('avg-summary-pill');
+      if (pill && info) {
+        pill.textContent = '평균 백분위: ' + (info.avgPct || 0).toFixed(1) + '% · 환산 ' + (info.avg || 0).toFixed(2) + '등급';
+      }
+      var mainPct = document.getElementById('card-main-pct');
+      if (mainPct && info) {
+        mainPct.textContent = (info.avgPct || 0).toFixed(1);
+      }
+    }
+    if (typeof runUecCalc === 'function') runUecCalc();
+  } catch (e) {}
+}
 
   </script>
 </body>
