@@ -2854,7 +2854,7 @@ if (scoreMode === 'grade') {
   tier = effTier;
   var combinedLabel = tier + ' · ' + (prob >= 52 ? '합격예측' : '불합격예측');
 
- else if (mode === 'std' && typeof scoreInfo !== 'undefined' && scoreInfo && scoreInfo.avgStd > 0) {
+  if (mode === 'std' && typeof scoreInfo !== 'undefined' && scoreInfo && scoreInfo.avgStd > 0) {
   // 표준점수 평균 기준 판정: 대학 기준 표점(u.cutStd)이 없으면 기존 diff 기반 보정
   var stdGap = u.cutStd ? (scoreInfo.avgStd - u.cutStd) : ((diff || 0) * 1.5);
   effProb = Math.round(Math.max(8, Math.min(98, 65 + stdGap * 2.2 + (addBonus || 0))));
