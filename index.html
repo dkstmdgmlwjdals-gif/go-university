@@ -2804,11 +2804,13 @@ var effProb = prob;
 var effTier = tier;
 
 if (mode === 'grade' && typeof scoreInfo !== 'undefined' && scoreInfo && scoreInfo.avg > 0) {
-  // 평균 등급(예: 1.63등급) 기준 체감 판정: 등급이 낮을수록(1등급에 가까울수록) 유리
-  var gradeGap = (u.cutGrade || 2.5) - scoreInfo.avg;
-  effProb = Math.round(Math.max(8, Math.min(98, 65 + gradeGap * 22 + (addBonus || 0))));
+  // 평균 등급 기준 판정: 1등급에 가까울수록 상향 보정
+  var gradeBoost = Math.max(0, (2.4 - scoreInfo.avg) * 7.5);
+  var adjDiff = (typeof diff === 'number' ? diff : 0) + gradeBoost;
+  effProb = Math.round(Math.max(8, Math.min(98, 62 + adjDiff * 11 + (addBonus || 0))));
   effTier = effProb >= 75 ? '안정' : (effProb >= 52 ? '적정' : '소신');
-} else if (mode === 'std' && typeof scoreInfo !== 'undefined' && scoreInfo && scoreInfo.avgStd > 0) {
+}
+ else if (mode === 'std' && typeof scoreInfo !== 'undefined' && scoreInfo && scoreInfo.avgStd > 0) {
   // 표준점수 평균 기준 판정: 대학 기준 표점(u.cutStd)이 없으면 기존 diff 기반 보정
   var stdGap = u.cutStd ? (scoreInfo.avgStd - u.cutStd) : ((diff || 0) * 1.5);
   effProb = Math.round(Math.max(8, Math.min(98, 65 + stdGap * 2.2 + (addBonus || 0))));
