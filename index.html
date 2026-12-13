@@ -467,6 +467,34 @@
           </div>
         </div>
       </div>
+<!-- [자동 오류 진단 배너 + 버튼 먹통 방지 안전장치] -->
+<div id="sys-error-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:999999;background:#b91c1c;color:#fff;padding:12px 16px;font-size:13px;font-family:monospace;box-shadow:0 4px 12px rgba(0,0,0,0.3);">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <strong id="sys-error-title">⚠️ 스크립트 오류 감지</strong>
+    <button onclick="document.getElementById('sys-error-banner').style.display='none'" style="background:#fff;color:#b91c1c;border:none;padding:2px 8px;border-radius:4px;cursor:pointer;font-weight:bold;">닫기</button>
+  </div>
+  <div id="sys-error-msg" style="margin-top:6px;white-space:pre-wrap;"></div>
+</div>
+<script>
+(function() {
+  function showSysErr(title, detail) {
+    var box = document.getElementById('sys-error-banner');
+    var t = document.getElementById('sys-error-title');
+    var m = document.getElementById('sys-error-msg');
+    if (box && t && m) {
+      t.textContent = title;
+      m.textContent = detail;
+      box.style.display = 'block';
+    }
+  }
+  window.addEventListener('error', function(e) {
+    showSysErr('⚠️ 코드 오류 발생 (줄 번호: ' + (e.lineno || '?') + ')', (e.message || '알 수 없는 오류') + '\n파일: ' + (e.filename || '현재 페이지'));
+  });
+  window.addEventListener('unhandledrejection', function(e) {
+    showSysErr('⚠️ 비동기 처리 오류 발생', String(e.reason || e));
+  });
+})();
+</script>
 
       <div class="space-y-3">
         <div>
@@ -2799,17 +2827,33 @@ if (scoreMode === 'grade') {
       var slope = Number(trainerParams.prob_slope) || 11.5;
       var bias = Number(trainerParams.prob_bias) || 62.0;
       var prob = Math.round(Math.max(8, Math.min(98, bias + diff * slope + addBonus)));
-     var mode = (typeof scoreInfo !== 'undefined' && scoreInfo && (scoreInfo.scoreMode || scoreInfo.mode)) || 'pct';
-var effProb = prob;
-var effTier = tier;
+    var mode = (typeof scoreInfo !== 'undefined' && scoreInfo && (scoreInfo.scoreMode || scoreInfo.mode)) || 'pct';
+  var safeDiff = (typeof diff === 'number' && !isNaN(diff)) ? diff : 0;
+  var safeBonus = (typeof addBonus === 'number' && !isNaN(addBonus)) ? addBonus : 0;
+  var safeSlope = (typeof trainerParams !== 'undefined' && trainerParams && Number(trainerParams.prob_slope)) || 11.5;
+  var safeBias = (typeof trainerParams !== 'undefined' && trainerParams && Number(trainerParams.prob_bias)) || 62.0;
 
-if (mode === 'grade' && typeof scoreInfo !== 'undefined' && scoreInfo && scoreInfo.avg > 0) {
-  // 평균 등급 기준 판정: 1등급에 가까울수록 상향 보정
-  var gradeBoost = Math.max(0, (2.4 - scoreInfo.avg) * 7.5);
-  var adjDiff = (typeof diff === 'number' ? diff : 0) + gradeBoost;
-  effProb = Math.round(Math.max(8, Math.min(98, 62 + adjDiff * 11 + (addBonus || 0))));
-  effTier = effProb >= 75 ? '안정' : (effProb >= 52 ? '적정' : '소신');
-}
+  var unifiedDiff = safeDiff;
+
+  if (mode === 'grade' && typeof scoreInfo !== 'undefined' && scoreInfo && Number(scoreInfo.avg) > 0) {
+    var gAvg = Number(scoreInfo.avg);
+    var gradeEquivPct = Math.max(40, Math.min(99.5, 100 - Math.pow(Math.max(0, gAvg - 1), 1.35) * 14.5));
+    var targetCut = (typeof cutPct === 'number' && !isNaN(cutPct)) ? cutPct : 85;
+    unifiedDiff = (gradeEquivPct - targetCut) * 0.85 + safeDiff * 0.15;
+  } else if (mode === 'std' && typeof scoreInfo !== 'undefined' && scoreInfo && Number(scoreInfo.avgStd) > 0) {
+    var sAvg = Number(scoreInfo.avgStd);
+    var stdEquivPct = Math.max(40, Math.min(99.5, 50 + (sAvg - 100) * 1.15));
+    var targetCutStd = (typeof cutPct === 'number' && !isNaN(cutPct)) ? cutPct : 85;
+    unifiedDiff = (stdEquivPct - targetCutStd) * 0.85 + safeDiff * 0.15;
+  }
+
+  var effProb = Math.round(Math.max(8, Math.min(98, safeBias + unifiedDiff * safeSlope + safeBonus)));
+  var effTier = effProb >= 75 ? '안정' : (effProb >= 52 ? '적정' : '소신');
+
+  prob = effProb;
+  tier = effTier;
+  var combinedLabel = tier + ' · ' + (prob >= 52 ? '합격예측' : '불합격예측');
+
  else if (mode === 'std' && typeof scoreInfo !== 'undefined' && scoreInfo && scoreInfo.avgStd > 0) {
   // 표준점수 평균 기준 판정: 대학 기준 표점(u.cutStd)이 없으면 기존 diff 기반 보정
   var stdGap = u.cutStd ? (scoreInfo.avgStd - u.cutStd) : ((diff || 0) * 1.5);
