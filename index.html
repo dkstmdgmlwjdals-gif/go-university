@@ -3939,26 +3939,37 @@ function renderStage2PrecisionSection(scoreInfo, isExplicitSync) {
       runUecCalc();
       syncTrainerCalibration(false);
     });
-  </script>
-</body>
-</html>
 <script>
 (function() {
   if (typeof window.renderStage2PrecisionSection !== 'function') {
-    window.renderStage2PrecisionSection = function(scoreInfo, isExplicitSync) {
-      try {
-        var timeEl = document.getElementById('stage2-sync-time');
-        if (timeEl) {
-          var now = new Date();
-          timeEl.textContent = (isExplicitSync ? '수동 연동 ' : '자동 동기화 ') + now.toTimeString().slice(0, 8);
-        }
-      } catch (e) {}
-    };
+    window.renderStage2PrecisionSection = function() {};
   }
   if (typeof window.compareScoredItems !== 'function') {
     window.compareScoredItems = function(a, b) {
       return (b && b.p && b.p.prob || 0) - (a && a.p && a.p.prob || 0);
     };
   }
+  if (typeof window.renderAll !== 'function') {
+    window.renderAll = function() {
+      try {
+        if (typeof computeAverageGrade === 'function') {
+          var info = computeAverageGrade();
+          var pill = document.getElementById('avg-summary-pill');
+          if (pill && info) {
+            pill.textContent = '평균 백분위: ' + (info.avgPct || 0).toFixed(1) + '% · 환산 ' + (info.avg || 0).toFixed(2) + '등급';
+          }
+          var mainPct = document.getElementById('card-main-pct');
+          if (mainPct && info) {
+            mainPct.textContent = (info.avgPct || 0).toFixed(1);
+          }
+        }
+        if (typeof runUecCalc === 'function') runUecCalc();
+      } catch (e) {}
+    };
+  }
 })();
 </script>
+
+  </script>
+</body>
+</html>
