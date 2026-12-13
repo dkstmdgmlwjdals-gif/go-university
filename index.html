@@ -4619,4 +4619,18 @@ var combinedLabel = tier + ' · ' + (prob >= 52 ? '합격예측' : '불합격예
   fixBadLabelText();
   setInterval(fixBadLabelText, 800);
 })();
+</script><script>
+(function() {
+  if (typeof window.confirmAvgBoxAndShowResults !== 'function') {
+    window.confirmAvgBoxAndShowResults = function() {
+      try {
+        if (typeof renderAll === 'function') renderAll();
+        if (typeof runUecCalc === 'function') runUecCalc();
+        var sec = document.getElementById('univ-sections-container');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {}
+    };
+  }
+})();
 </script>
+
