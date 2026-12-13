@@ -764,6 +764,7 @@
 
   <div id="univ-detail-modal" onclick="if(event.target===this) closeUnivModal()" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5 no-print">
     <div class="modal-fancy-enter bg-gradient-to-b from-white via-blue-50/20 to-indigo-50/30 rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-[0_25px_70px_-15px_rgba(15,23,42,0.45)] border-2 border-indigo-200/90 overflow-x-hidden">
+      <!-- 화려한 그라데이션 상단 배너 -->
       <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white px-5 sm:px-7 py-5 flex items-start justify-between gap-4">
         <div class="space-y-1.5">
           <div class="flex flex-wrap items-center gap-1.5">
@@ -779,6 +780,7 @@
       </div>
 
       <div class="p-5 sm:p-7 space-y-5">
+        <!-- 3대 핵심 지표 카드 -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div class="rounded-2xl bg-gradient-to-br from-blue-50 to-sky-100/70 border border-blue-200 p-4 shadow-2xs">
             <p class="text-[11px] font-black text-blue-700">🎯 정밀 환산점 · 70% 컷</p>
@@ -794,6 +796,7 @@
           </div>
         </div>
 
+        <!-- 5개년 경쟁률 추이 박스 -->
         <div class="rounded-2xl bg-gradient-to-r from-sky-50 via-blue-50/60 to-indigo-50/60 border border-sky-200/90 p-4 space-y-2.5 text-xs shadow-2xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-sm font-black text-sky-950">📈 최근 5개년 경쟁률 추이 (2022~2026학년도)</span>
@@ -802,6 +805,7 @@
           <div id="modal-rates-5yr-grid" class="grid grid-cols-5 gap-2.5"></div>
         </div>
 
+        <!-- 공식 입결·모집요강 원클릭 대조 및 실입결 즉시 보정 박스 -->
         <div class="rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/80 to-sky-50 border-2 border-emerald-300 p-4 space-y-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
@@ -833,6 +837,7 @@
           </div>
         </div>
 
+        <!-- 심층 분석 리포트 다크 카드 -->
         <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-slate-100 p-4 sm:p-5 space-y-2.5 text-xs sm:text-[13px] leading-relaxed shadow-md border border-indigo-500/30">
           <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
             <p class="font-black text-amber-300 text-sm">🔍 장단점 &amp; 쏠림 · 산식 · 적극 지원 전략 리포트</p>
@@ -841,6 +846,7 @@
           <div id="modal-detail-analysis" class="space-y-2 text-slate-200"></div>
         </div>
 
+        <!-- 하단 액션 버튼 -->
         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
           <button type="button" onclick="closeUnivModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer transition">닫기</button>
           <div class="flex flex-wrap items-center gap-2">
@@ -965,7 +971,7 @@
           <div>
             <label for="conv-source-type" class="block font-extrabold text-slate-700 mb-1">입력 기준</label>
             <select id="conv-source-type" onchange="recalcConverter()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-bold">
-              <option value="std">표준점수 (국·수 70~150 / 탐구 35~75)</option>
+              <option value="std">표준점수 (80~150)</option>
               <option value="pct">백분위 (1~100)</option>
               <option value="grade">등급 (1~9등급)</option>
             </select>
@@ -977,7 +983,7 @@
         </div>
         <div id="conv-result-box" class="rounded-2xl bg-slate-900 text-slate-100 p-4 space-y-1.5">
           <p class="text-amber-300 font-black">환산 결과</p>
-          <p id="conv-result-detail" class="text-xs leading-relaxed">표준점수 130점 → 추정 백분위 93.0% · 추정 2등급</p>
+          <p id="conv-result-detail" class="text-xs leading-relaxed">표준점수 130점 → 추정 백분위 92.0% · 추정 2등급</p>
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-1">
@@ -1316,7 +1322,7 @@
       return t;
     }
 
-    function classifyRecruitmentUnit(uName, dName, trk, termType) {
+        function classifyRecruitmentUnit(uName, dName, trk, termType) {
       var dn = String(dName || '');
       var un = String(uName || '');
       if (termType === '2년제') {
@@ -1331,7 +1337,7 @@
       return { unitType: '학과별 모집', unitBadge: '학과별 모집', unitNote: '세부 학과 단위로 직접 선발' };
     }
 
-    function buildExpandedDatabase() {
+function buildExpandedDatabase() {
       var list = [];
       var groups = ['가군', '나군', '다군'];
       var seq = 1;
@@ -1563,58 +1569,23 @@
       onTamSplitInput();
     }
 
-    // 표준점수 -> 백분위 환산 (국어·수학 평균 100 / 탐구 1과목 평균 50 기준 분리)
-    var STD_PCT_TABLE_KM = [
-      [148, 100], [145, 99.5], [142, 99], [139, 98], [136, 97], [134, 96],
-      [132, 94.5], [130, 93], [128, 91], [126, 89], [124, 87], [122, 85],
-      [120, 82], [118, 79], [116, 76], [114, 73], [112, 69], [110, 65],
-      [105, 57], [100, 50], [95, 42], [90, 34], [85, 25], [80, 17], [70, 5]
-    ];
-    var STD_PCT_TABLE_TAM = [
-      [74, 100], [72, 99.5], [70, 99], [68, 97.5], [66, 95.5], [64, 93],
-      [62, 89.5], [60, 85.5], [58, 80.5], [56, 75], [54, 68.5], [52, 61],
-      [50, 50], [48, 41], [46, 33], [44, 25], [42, 18], [40, 12], [35, 4]
-    ];
-
-    function interpStdTable(val, tbl) {
-      if (val >= tbl[0][0]) return tbl[0][1];
-      if (val <= tbl[tbl.length - 1][0]) return tbl[tbl.length - 1][1];
-      for (var i = 0; i < tbl.length - 1; i++) {
-        var x1 = tbl[i][0], y1 = tbl[i][1];
-        var x2 = tbl[i + 1][0], y2 = tbl[i + 1][1];
-        if (val <= x1 && val >= x2) {
-          var ratio = (val - x2) / (x1 - x2);
-          return Math.round((y2 + ratio * (y1 - y2)) * 10) / 10;
-        }
-      }
-      return 50;
-    }
-
     function stdToPct(stdScore, area) {
       var s = parseFloat(stdScore) || 0;
       if (s <= 0) return 0;
       if (area === 'tam') {
         var singleStd = s > 85 ? (s / 2.0) : s;
-        return interpStdTable(singleStd, STD_PCT_TABLE_TAM);
+        return Math.max(1, Math.min(100, Math.round((50 + (singleStd - 50) * 2.2) * 10) / 10));
       }
-      return interpStdTable(s, STD_PCT_TABLE_KM);
+      return Math.max(1, Math.min(100, Math.round((50 + (s - 100) * 1.1) * 10) / 10));
     }
 
     function pctToStd(pct, area) {
       var p = parseFloat(pct) || 0;
       if (p <= 0) return 0;
-      var tbl = (area === 'tam') ? STD_PCT_TABLE_TAM : STD_PCT_TABLE_KM;
-      if (p >= tbl[0][1]) return tbl[0][0];
-      if (p <= tbl[tbl.length - 1][1]) return tbl[tbl.length - 1][0];
-      for (var i = 0; i < tbl.length - 1; i++) {
-        var x1 = tbl[i][0], y1 = tbl[i][1];
-        var x2 = tbl[i + 1][0], y2 = tbl[i + 1][1];
-        if (p <= y1 && p >= y2) {
-          var ratio = (p - y2) / (y1 - y2);
-          return Math.round(x2 + ratio * (x1 - x2));
-        }
+      if (area === 'tam') {
+        return Math.round(50 + (p - 50) / 2.2);
       }
-      return area === 'tam' ? 50 : 100;
+      return Math.round(100 + (p - 50) / 1.1);
     }
 
     function onTamSplitInput() {
@@ -1686,13 +1657,13 @@
           else if (mode === 'std') inp.value = pctToStd(basePct, item.area);
           else inp.value = Math.round(basePct * 10) / 10;
         }
-        inp.max = mode === 'pct' ? '100' : (mode === 'std' ? (item.area === 'tam' ? '80' : '155') : '9');
+        inp.max = mode === 'pct' ? '100' : (mode === 'std' ? '155' : '9');
       });
       var kNote = document.getElementById('kor-sub-note');
       var mNote = document.getElementById('math-sub-note');
       var areaNoteTxt = mode === 'pct'
         ? '백분위 입력 (0~100)'
-        : (mode === 'std' ? '표준점수 입력 (국·수 70~150)' : '등급 입력 (1~9등급)');
+        : (mode === 'std' ? '표준점수 입력' : '등급 입력 (1~9등급)');
       if (kNote) kNote.textContent = areaNoteTxt;
       if (mNote) mNote.textContent = areaNoteTxt;
 
@@ -1700,7 +1671,7 @@
       if (note) {
         note.textContent = mode === 'pct'
           ? '과목별 백분위(0~100) 입력 시 평균 자동 반영'
-          : (mode === 'std' ? '과목별 표준점수(1과목 35~75점) 입력 시 평균 자동 반영' : '과목별 등급(1~9) 입력 시 평균 자동 반영');
+          : (mode === 'std' ? '과목별 표준점수 입력 시 평균 자동 반영' : '과목별 등급(1~9) 입력 시 평균 자동 반영');
       }
       var mPct = document.getElementById('mode-pct-btn');
       var mStd = document.getElementById('mode-std-btn');
@@ -1718,7 +1689,7 @@
     function stepScore(key, delta) {
       var inp = document.getElementById(key + '-val');
       var cur = parseFloat(inp.value) || 0;
-      var maxV = key === 'eng' ? 9 : (scoreMode === 'pct' ? 100 : (scoreMode === 'std' ? (key === 'tam' ? 80 : 155) : 9));
+      var maxV = key === 'eng' ? 9 : (scoreMode === 'pct' ? 100 : (scoreMode === 'std' ? 155 : 9));
       var next = Math.max(0, Math.min(maxV, cur + delta));
       inp.value = next;
       if (key === 'tam') {
@@ -1927,6 +1898,7 @@
       return (Number(arr[arr.length - 1]) || -14) + step * (g - arr.length);
     }
 
+    // ==================== 학과별 쏠림 지표(Crowding Index) 정밀 계산 엔진 ====================
     function calcDeptCrowdingIndex(u) {
       var rates = Array.isArray(u.rates5yr) && u.rates5yr.length > 0 ? u.rates5yr : [5.0, 5.2, 5.4, 5.5, 5.5];
       var latestRate = Number(rates[rates.length - 1]) || 5.0;
@@ -1934,19 +1906,23 @@
       var avg5Rate = rates.reduce(function(a, b) { return a + (Number(b) || 0); }, 0) / rates.length;
       if (avg5Rate <= 0) avg5Rate = 5.0;
 
+      // 1) 경쟁률 수준 및 직전 연도 대비 상승률
       var rateLevelScore = Math.min(24, Math.max(0, (latestRate - 3.5) * 2.8));
       var rateRatio = latestRate / avg5Rate;
       var yoyJump = prevRate > 0 ? ((latestRate - prevRate) / prevRate) : 0;
 
+      // 2) 모집군 쏠림(다군 집중도 높음) + 소수정원 희소성 보정
       var grpCrowding = u.group === '다군' ? 16 : (u.group === '나군' ? 5 : 0);
       var quotaVal = Number(u.quota) || 30;
       var smallQuotaBonus = quotaVal <= 15 ? 8 : (quotaVal <= 25 ? 4 : 0);
 
+      // 3) 선호 모집단위 쏠림
       var dName = String(u.deptName || '');
       var hotDeptBonus = 0;
       if (/의예|치의|한의|약학|수의|컴퓨터|소프트웨어|데이터|AI|인공지능|반도체|간호/i.test(dName)) hotDeptBonus += 13;
       else if (/경영|경제|심리|전자|생명|자유전공|첨단/i.test(dName)) hotDeptBonus += 6;
 
+      // 4) 충원율 기반 추가합격 회전 및 실제 체감 난이도 조절
       var addRate = Number(u.addPassPct) || 85;
       var churnCrowding = addRate >= 140 ? 7 : (addRate >= 95 ? 3 : 0);
 
@@ -1994,6 +1970,7 @@
       };
     }
 
+    // ==================== 대학별 세밀 산식 & 변환표준점수 시뮬레이션 엔진 ====================
     var UNIV_PRECISION_FORMULAS = {
       "서울대학교": { totalScale: 600, korBase: 200, mathBase: 200, tamBase: 200, engCap: 0.0, convBias: 0.35, convSlope: 0.04, note: "600점 만점 체계·표점/변표 균형·영어 감점 최소" },
       "연세대학교": { totalScale: 1000, korBase: 333.3, mathBase: 333.3, tamBase: 166.7, engCap: 100, convBias: 0.25, convSlope: 0.045, note: "1000점 만점·영어 등급별 환산점수 반영·과탐 가산" },
@@ -2026,11 +2003,12 @@
       var pMath = scoreInfo.effPctMath > 0 ? scoreInfo.effPctMath : (scoreInfo.avgPct || 75);
       var pTam = scoreInfo.effPctTam > 0 ? scoreInfo.effPctTam : (scoreInfo.avgPct || 75);
 
+      // 변환표준점수/과목별 난이도(언매/미적/기하/과탐2) 세밀 보정
       var stdKor = pctToStd(pKor, 'kor');
       var stdMath = pctToStd(pMath, 'math');
       var stdTam = pctToStd(pTam, 'tam');
 
-      var convAdj = cfg.convBias + ((stdMath - 120) * cfg.convSlope * 0.25) + ((stdTam - 60) * cfg.convSlope * 0.15);
+      var convAdj = cfg.convBias + ((stdMath - 130) * cfg.convSlope * 0.25) + ((stdTam - 132) * cfg.convSlope * 0.15);
       if (s.mathSubj === '미적' && u.track === '자연') convAdj += 0.35;
       else if (s.mathSubj === '기하' && u.track === '자연') convAdj += 0.20;
       if (s.korSubj === '언매' && u.track === '인문') convAdj += 0.20;
@@ -2191,7 +2169,10 @@
     }
 
     function onScoreChange() { renderAll(); }
-    function onFilterInputChange() { renderAll(); }
+
+    function onFilterInputChange() {
+      renderAll();
+    }
 
     function confirmScoreInput() {
       var info = renderAll();
@@ -2463,6 +2444,7 @@
       var crowd = (p && p.crowd) ? p.crowd : calcDeptCrowdingIndex(u);
       var diff = (p && typeof p.diff === 'number') ? p.diff : 0;
 
+      // 쏠림 지수 및 성적 위치(컷 대비 격차)를 반영한 추정 실시간 경쟁률 산출
       var crowdFactor = 1 + ((crowd.crowdingIndex - 50) / 100) * 0.28;
       var scoreFactor = !scoreInfo || !scoreInfo.hasInput
         ? 1.0
@@ -3840,6 +3822,7 @@
       renderAll();
     }
 
+
     var VERIFIED_OVERRIDES_KEY = 'suneungae_jeongsi_verified_overrides_v1';
     var verifiedOverridesMap = {};
 
@@ -4084,4 +4067,457 @@
           '</div>' +
 
           '<div class="flex flex-wrap items-center gap-1.5">' +
-            '<button type="button" onclick="openOfficialLookupByUnivId(\'' + u.id + '\', \'adiga\')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-7
+            '<button type="button" onclick="openOfficialLookupByUnivId(\'' + u.id + '\', \'adiga\')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black cursor-pointer transition">🏛️ 어디가 대조 ↗</button>' +
+            '<button type="button" onclick="openOfficialLookupByUnivId(\'' + u.id + '\', \'admission\')" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-black cursor-pointer transition">🎓 대학 입학처 ↗</button>' +
+            '<button type="button" onclick="openOfficialLookupByUnivId(\'' + u.id + '\', \'guideline\')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-black cursor-pointer transition">📄 2027 모집요강 ↗</button>' +
+          '</div>' +
+
+          '<div class="grid grid-cols-4 gap-1.5 items-end bg-slate-50 rounded-xl p-2 border border-slate-200">' +
+            '<div>' +
+              '<label class="block text-[10px] font-extrabold text-slate-600 mb-0.5">70%컷(%)</label>' +
+              '<input id="ov-cut-' + u.id + '" type="number" step="0.1" value="' + u.cutPct.toFixed(1) + '" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1 text-xs font-black text-center tabular-nums" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-[10px] font-extrabold text-slate-600 mb-0.5">충원율(%)</label>' +
+              '<input id="ov-add-' + u.id + '" type="number" step="1" value="' + u.addPassPct + '" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1 text-xs font-black text-center tabular-nums" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-[10px] font-extrabold text-slate-600 mb-0.5">정원(명)</label>' +
+              '<input id="ov-quo-' + u.id + '" type="number" step="1" value="' + u.quota + '" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1 text-xs font-black text-center tabular-nums" />' +
+            '</div>' +
+            '<div>' +
+              '<button type="button" onclick="saveInlineCandidateOverride(\'' + u.id + '\')" class="w-full py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black cursor-pointer transition">✓ 반영</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function initDatabase() {
+      DEFAULT_UNIVS = buildExpandedDatabase();
+      try {
+        var saved = localStorage.getItem(CUSTOM_DB_KEY);
+        if (saved) {
+          var arr = JSON.parse(saved);
+          if (Array.isArray(arr) && arr.length > 0) {
+            UNIVS = arr; applyVerifiedOverridesToUnivs(); isUsingCustomDb = true; currentDbLabel = '저장된 CSV (' + arr.length.toLocaleString() + '개)'; syncDbBadge(); return;
+          }
+        }
+      } catch (e) {}
+      UNIVS = DEFAULT_UNIVS.slice();
+      applyVerifiedOverridesToUnivs();
+      currentDbLabel = '확장 정밀 DB (102개교 · ' + DEFAULT_UNIVS.length.toLocaleString() + '개 학과)';
+      syncDbBadge();
+    }
+
+    function syncDbBadge() {
+      var b = document.getElementById('db-source-badge');
+      var rBtn = document.getElementById('btn-reset-default-db');
+      if (b) b.textContent = '📊 ' + currentDbLabel;
+      if (rBtn) rBtn.classList.toggle('hidden', !isUsingCustomDb);
+    }
+
+    function updateTrainerUiStatus(extraNote) {
+      var slopeTxt = Number(trainerParams.prob_slope || 11.5).toFixed(1);
+      var biasTxt = Number(trainerParams.prob_bias || 62.0).toFixed(1);
+      var verTxt = trainerParams.version || 1;
+      var srcTxt = trainerParams.source || '기본값';
+      var updTxt = trainerParams.updated_at || '기본값';
+      var realCnt = Number(trainerParams.real_samples) || 0;
+
+      var pill = document.getElementById('trainer-pill-inline');
+      if (pill) {
+        pill.textContent = '🤖 자가학습 v' + verTxt + ' · 기울기 ' + slopeTxt + ' · 기준 ' + biasTxt + ' · 규칙 ' + distilledAiLessons.length + '개 (' + srcTxt + ')';
+      }
+      var syncBtn = document.getElementById('trainer-sync-btn');
+      if (syncBtn) {
+        syncBtn.textContent = (srcTxt && srcTxt !== '기본값')
+          ? ('🤖 자가학습 v' + verTxt + ' 연동됨')
+          : '🤖 24시간 자가학습 연동';
+      }
+      var box = document.getElementById('trainer-status-box');
+      if (box) {
+        var lessonPreview = distilledAiLessons.slice(0, 4).map(function(l, i) {
+          return '  ' + (i + 1) + '. ' + l;
+        }).join('\n');
+        var statusLines = [
+          '• 동기화 출처: ' + srcTxt + (realCnt > 0 ? (' (실데이터 ' + realCnt + '건 학습)') : ''),
+          '• 보정 계수: 기울기(prob_slope) ' + slopeTxt + ' · 기준확률(prob_bias) ' + biasTxt + '% · v' + verTxt,
+          '• 갱신 시각: ' + updTxt,
+          '• 적용 교정 규칙 (' + distilledAiLessons.length + '개):',
+          lessonPreview
+        ];
+        if (extraNote) statusLines.unshift('[' + extraNote + ']');
+        box.textContent = statusLines.join('\n');
+      }
+    }
+
+    function normalizeLessonsList(rawLessons) {
+      if (!Array.isArray(rawLessons)) return [];
+      return rawLessons.map(function(item) {
+        if (typeof item === 'string') return item.trim();
+        if (item && typeof item === 'object') {
+          var txt = item.lesson || item.rule || item.text || item.content || item.summary || '';
+          return String(txt).trim();
+        }
+        return '';
+      }).filter(function(s) { return s.length > 0; });
+    }
+
+    function applyTrainerPayload(payload, sourceLabel) {
+      var appliedParams = false;
+      var appliedLessons = false;
+      if (!payload || typeof payload !== 'object') return { appliedParams: false, appliedLessons: false };
+
+      var pObj = (payload.calibration_params && typeof payload.calibration_params === 'object')
+        ? payload.calibration_params
+        : ((payload.params && typeof payload.params === 'object') ? payload.params : payload);
+
+      var nextSlope = parseFloat(pObj.prob_slope);
+      var nextBias = parseFloat(pObj.prob_bias);
+      if (!isNaN(nextSlope) && nextSlope >= 1 && nextSlope <= 40) {
+        trainerParams.prob_slope = Math.round(nextSlope * 100) / 100;
+        appliedParams = true;
+      }
+      if (!isNaN(nextBias) && nextBias >= 20 && nextBias <= 90) {
+        trainerParams.prob_bias = Math.round(nextBias * 100) / 100;
+        appliedParams = true;
+      }
+      if (appliedParams) {
+        var ver = parseInt(pObj.version, 10);
+        if (!isNaN(ver) && ver > 0) trainerParams.version = ver;
+        var minSamp = parseInt(pObj.min_real_samples, 10);
+        if (!isNaN(minSamp) && minSamp > 0) trainerParams.min_real_samples = minSamp;
+        var realSamp = parseInt(pObj.real_samples || pObj.sample_count || pObj.real_count, 10);
+        if (!isNaN(realSamp) && realSamp >= 0) trainerParams.real_samples = realSamp;
+        trainerParams.updated_at = String(pObj.updated_at || pObj.timestamp || new Date().toLocaleString('ko-KR'));
+        trainerParams.source = sourceLabel;
+      }
+
+      var rawLessons = Array.isArray(payload)
+        ? payload
+        : (payload.lessons || payload.ai_lessons || payload.distilled_lessons || payload.distilledAiLessons || (payload.data && payload.data.lessons));
+      var cleanedLessons = normalizeLessonsList(rawLessons);
+      if (cleanedLessons.length > 0) {
+        distilledAiLessons = cleanedLessons;
+        appliedLessons = true;
+        if (!appliedParams && (!trainerParams.source || trainerParams.source === '기본값')) {
+          trainerParams.source = sourceLabel;
+        }
+      }
+      return { appliedParams: appliedParams, appliedLessons: appliedLessons };
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs) {
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function() { try { ctrl.abort(); } catch (e) {} }, timeoutMs || 8000) : null;
+      try {
+        var res = await fetch(url, {
+          method: 'GET',
+          cache: 'no-store',
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var txt = await res.text();
+        return JSON.parse(txt);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    function saveTrainerCache() {
+      try {
+        localStorage.setItem(TRAINER_CACHE_KEY, JSON.stringify({
+          params: trainerParams,
+          lessons: distilledAiLessons
+        }));
+      } catch (e) {}
+    }
+
+    function loadTrainerCache() {
+      try {
+        var raw = localStorage.getItem(TRAINER_CACHE_KEY);
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.params) applyTrainerPayload(parsed.params, parsed.params.source || '로컬 캐시');
+        if (parsed && Array.isArray(parsed.lessons)) {
+          var cl = normalizeLessonsList(parsed.lessons);
+          if (cl.length > 0) distilledAiLessons = cl;
+        }
+      } catch (e) {}
+    }
+
+    async function syncTrainerCalibration(notify) {
+      var nowBtn = document.getElementById('trainer-sync-now-btn');
+      var saveBtn = document.getElementById('trainer-save-sync-btn');
+      if (nowBtn) { nowBtn.disabled = true; nowBtn.textContent = '⏳ 동기화 중...'; }
+      if (saveBtn) saveBtn.disabled = true;
+      if (notify) updateTrainerUiStatus('보정 계수·교정 규칙을 불러오는 중...');
+
+      var gotParams = false;
+      var gotLessons = false;
+      var webhookErr = '';
+      var ts = Date.now();
+
+      var url = (trainerConfig.webhookUrl || '').trim();
+      if (url && /^https?:\/\//i.test(url)) {
+        try {
+          var sep = url.indexOf('?') === -1 ? '?' : '&';
+          var data = await fetchJsonWithTimeout(url + sep + 'action=get_params&t=' + ts, 9000);
+          var r1 = applyTrainerPayload(data, 'Apps Script 웹훅');
+          gotParams = gotParams || r1.appliedParams;
+          gotLessons = gotLessons || r1.appliedLessons;
+        } catch (err) {
+          webhookErr = (err && err.message) ? err.message : '응답 오류';
+        }
+      }
+
+      if (!gotParams) {
+        try {
+          var pJson = await fetchJsonWithTimeout('./calibration_params.json?t=' + ts, 6000);
+          var r2 = applyTrainerPayload(pJson, '저장소 JSON');
+          gotParams = gotParams || r2.appliedParams;
+          gotLessons = gotLessons || r2.appliedLessons;
+        } catch (e2) {}
+      }
+      if (!gotLessons) {
+        try {
+          var lJson = await fetchJsonWithTimeout('./ai_lessons.json?t=' + ts, 6000);
+          var r3 = applyTrainerPayload(lJson, gotParams ? trainerParams.source : '저장소 JSON');
+          gotLessons = gotLessons || r3.appliedLessons;
+        } catch (e3) {}
+      }
+
+      if (gotParams || gotLessons) {
+        saveTrainerCache();
+        updateTrainerUiStatus('동기화 완료');
+        renderAll();
+        if (notify) {
+          showToastMessage('자가학습 동기화 완료: 기울기 ' + trainerParams.prob_slope + ' · 기준 ' + trainerParams.prob_bias + '% · 교정규칙 ' + distilledAiLessons.length + '개');
+        }
+      } else {
+        var failMsg = webhookErr ? ('웹훅 조회 실패(' + webhookErr + ') · 현재 값 유지') : '외부 보정 데이터 없음 · 기본값 유지';
+        updateTrainerUiStatus(failMsg);
+        if (notify) showToastMessage(failMsg);
+      }
+
+      if (nowBtn) { nowBtn.disabled = false; nowBtn.textContent = '🔄 지금 동기화'; }
+      if (saveBtn) saveBtn.disabled = false;
+      return gotParams || gotLessons;
+    }
+
+    function resetTrainerCalibration() {
+      trainerParams = Object.assign({}, DEFAULT_TRAINER_PARAMS);
+      distilledAiLessons = DEFAULT_AI_LESSONS.slice();
+      try { localStorage.removeItem(TRAINER_CACHE_KEY); } catch (e) {}
+      updateTrainerUiStatus('기본 보정 계수로 복원됨');
+      renderAll();
+      showToastMessage('자가학습 보정 계수를 기본값으로 복원했습니다.');
+    }
+
+    function openTrainerSyncModal() {
+      document.getElementById('trainer-webhook-input').value = trainerConfig.webhookUrl || '';
+      updateTrainerUiStatus();
+      document.getElementById('trainer-sync-modal').classList.remove('hidden');
+    }
+    function closeTrainerSyncModal() { document.getElementById('trainer-sync-modal').classList.add('hidden'); }
+    async function saveTrainerSettings() {
+      trainerConfig.webhookUrl = (document.getElementById('trainer-webhook-input').value || '').trim();
+      try { localStorage.setItem(TRAINER_CFG_KEY, JSON.stringify(trainerConfig)); } catch (e) {}
+      await syncTrainerCalibration(true);
+      closeTrainerSyncModal();
+    }
+
+    function sendTrainingTelemetry(scoreInfo, ids, sourceTypeOverride, actualResultOverride) {
+      if (!trainerConfig.webhookUrl || !scoreInfo || !scoreInfo.hasInput) return;
+      if (!Array.isArray(ids) || ids.length === 0) return;
+      try {
+        var now = new Date();
+        var pad2 = function(n) { return String(n).padStart(2, '0'); };
+        var ts = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + ' ' +
+                 pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
+
+        var sRaw = scoreInfo.raw || {};
+        var fallbackPct = scoreInfo.avgPct > 0 ? Math.round(scoreInfo.avgPct * 10) / 10 : 0;
+        var pKor = scoreInfo.effPctKor > 0 ? Math.round(scoreInfo.effPctKor * 10) / 10 : fallbackPct;
+        var pMath = scoreInfo.effPctMath > 0 ? Math.round(scoreInfo.effPctMath * 10) / 10 : fallbackPct;
+        var pTam = scoreInfo.effPctTam > 0 ? Math.round(scoreInfo.effPctTam * 10) / 10 : fallbackPct;
+        var eGrade = scoreInfo.engGrade > 0 ? scoreInfo.engGrade : 2;
+        var srcType = sourceTypeOverride || 'SIM_LOG';
+
+        var logs = ids.map(function(id) {
+          var u = UNIVS.find(function(x) { return x.id === id; });
+          if (!u) return null;
+          var p = calcUnivPrecision(u, scoreInfo);
+          return {
+            timestamp: ts,
+            source_type: srcType,
+            kor_subj: sRaw.korSubj || '',
+            pct_kor: pKor,
+            math_subj: sRaw.mathSubj || '',
+            pct_math: pMath,
+            eng_grade: eGrade,
+            tam_type: scoreInfo.tamType || '',
+            pct_tam: pTam,
+            univ_id: u.id,
+            univ_name: u.name,
+            dept_name: u.deptName,
+            converted_score: p.convertedScore,
+            cut_pct: u.cutPct,
+            pred_prob: p.prob,
+            tier: p.tier,
+            actual_result: actualResultOverride !== undefined ? actualResultOverride : ''
+          };
+        }).filter(Boolean);
+
+        if (logs.length === 0) return;
+
+        fetch(trainerConfig.webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ logs: logs })
+        });
+      } catch (e) {}
+    }
+
+    function openApiKeyModal() {
+      document.getElementById('api-provider-select').value = aiConfig.provider || 'gemini';
+      document.getElementById('api-key-input').value = aiConfig.apiKey || '';
+      document.getElementById('api-key-modal').classList.remove('hidden');
+    }
+    function closeApiKeyModal() { document.getElementById('api-key-modal').classList.add('hidden'); }
+    function updateApiHeaderStatus() {
+      var btn = document.getElementById('api-status-btn');
+      if (!btn) return;
+      if (aiConfig.apiKey) {
+        btn.textContent = '🟢 ' + (aiConfig.provider === 'openai' ? 'OpenAI 연결됨' : 'Gemini AI 연결됨');
+        btn.className = 'px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-extrabold transition cursor-pointer whitespace-nowrap';
+      } else {
+        btn.textContent = '⚙️ AI API 키 설정 (기본모드)';
+        btn.className = 'px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition cursor-pointer whitespace-nowrap';
+      }
+    }
+    function saveApiKeySettings() {
+      aiConfig.provider = document.getElementById('api-provider-select').value;
+      aiConfig.apiKey = (document.getElementById('api-key-input').value || '').trim();
+      try { localStorage.setItem(API_STORAGE_KEY, JSON.stringify(aiConfig)); } catch (e) {}
+      updateApiHeaderStatus();
+      closeApiKeyModal();
+      showToastMessage(aiConfig.apiKey ? 'API 키가 저장되었습니다.' : '기본모드로 설정되었습니다.');
+    }
+    function clearApiKey() {
+      aiConfig.apiKey = '';
+      document.getElementById('api-key-input').value = '';
+      try { localStorage.removeItem(API_STORAGE_KEY); } catch (e) {}
+      updateApiHeaderStatus();
+      showToastMessage('저장된 API 키를 삭제했습니다.');
+    }
+    function autoLoadApiKey(notify) {
+      var foundKey = '', foundProv = 'gemini';
+      for (var i = 0; i < STORAGE_KEYS_TO_SCAN.length; i++) {
+        var raw = localStorage.getItem(STORAGE_KEYS_TO_SCAN[i]);
+        if (!raw) continue;
+        try {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.apiKey) { foundKey = parsed.apiKey; foundProv = parsed.provider || 'gemini'; break; }
+        } catch (e) {
+          if (raw.indexOf('AIza') === 0 || raw.indexOf('sk-') === 0) {
+            foundKey = raw.trim();
+            foundProv = raw.indexOf('sk-') === 0 ? 'openai' : 'gemini';
+            break;
+          }
+        }
+      }
+      if (foundKey) {
+        aiConfig = { provider: foundProv, apiKey: foundKey };
+        var inp = document.getElementById('api-key-input');
+        var sel = document.getElementById('api-provider-select');
+        if (inp) inp.value = foundKey;
+        if (sel) sel.value = foundProv;
+        updateApiHeaderStatus();
+        if (notify) showToastMessage('저장된 ' + (foundProv === 'openai' ? 'OpenAI' : 'Gemini') + ' API 키를 불러왔습니다.');
+      } else if (notify) {
+        showToastMessage('저장된 API 키가 없어 기본모드로 동작합니다.');
+      }
+    }
+
+    function syncAndRunUecAuto(scoreInfo) {
+      if (scoreInfo && scoreInfo.hasInput) {
+        var kEl = document.getElementById('uec-kor');
+        var mEl = document.getElementById('uec-math');
+        var eEl = document.getElementById('uec-eng');
+        var tEl = document.getElementById('uec-tam');
+        if (kEl && scoreInfo.effPctKor > 0) kEl.value = Math.round(scoreInfo.effPctKor * 10) / 10;
+        if (mEl && scoreInfo.effPctMath > 0) mEl.value = Math.round(scoreInfo.effPctMath * 10) / 10;
+        if (eEl && scoreInfo.engGrade > 0) eEl.value = scoreInfo.engGrade;
+        if (tEl && scoreInfo.effPctTam > 0) tEl.value = Math.round(scoreInfo.effPctTam * 10) / 10;
+      }
+      runUecCalc();
+    }
+
+    function uecSyncFromTopScores() {
+      if (typeof computeAverageGrade !== 'function') return;
+      var info = computeAverageGrade();
+      syncAndRunUecAuto(info);
+    }
+
+    function runUecCalc() {
+      var kor = parseFloat(document.getElementById('uec-kor')?.value) || 0;
+      var math = parseFloat(document.getElementById('uec-math')?.value) || 0;
+      var engG = Math.min(9, Math.max(1, parseInt(document.getElementById('uec-eng')?.value, 10) || 1));
+      var tam = parseFloat(document.getElementById('uec-tam')?.value) || 0;
+
+      var wKor = parseFloat(document.getElementById('uec-w-kor')?.value) || 0;
+      var wMath = parseFloat(document.getElementById('uec-w-math')?.value) || 0;
+      var wEng = parseFloat(document.getElementById('uec-w-eng')?.value) || 0;
+      var wTam = parseFloat(document.getElementById('uec-w-tam')?.value) || 0;
+      var wSum = wKor + wMath + wEng + wTam || 100;
+
+      var engGradePctMap = { 1: 96, 2: 89, 3: 77, 4: 60, 5: 40, 6: 23, 7: 11, 8: 4, 9: 1 };
+      var engPct = engGradePctMap[engG] || 60;
+
+      var weighted = (kor * wKor + math * wMath + engPct * wEng + tam * wTam) / wSum;
+
+      var penParts = String(document.getElementById('uec-eng-pen')?.value || '0,-2,-5,-9,-14')
+        .split(',')
+        .map(function(x) { return parseFloat(x.trim()); })
+        .filter(function(n) { return !isNaN(n); });
+      var penVal = (penParts[engG - 1] !== undefined) ? penParts[engG - 1] : 0;
+
+      var bonus = parseFloat(document.getElementById('uec-bonus')?.value) || 0;
+      var cut = parseFloat(document.getElementById('uec-cut')?.value) || 0;
+
+      var finalScore = Math.round((weighted + penVal + bonus) * 100) / 100;
+      var diff = Math.round((finalScore - cut) * 100) / 100;
+      var verdict = diff >= 2.0 ? '안정' : (diff >= -0.5 ? '적정' : '소신·상향');
+
+      var scoreOut = document.getElementById('uec-score-out');
+      var detailOut = document.getElementById('uec-detail-out');
+      var diffOut = document.getElementById('uec-diff-out');
+      var verdictOut = document.getElementById('uec-verdict-out');
+
+      if (scoreOut) scoreOut.textContent = finalScore.toFixed(2);
+      if (detailOut) detailOut.textContent = '(가중 ' + weighted.toFixed(2) + ' · 영감점 ' + penVal + ' · 가산 +' + bonus + ')';
+      if (diffOut) diffOut.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(2);
+      if (verdictOut) verdictOut.textContent = verdict;
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      try {
+        var tSaved = localStorage.getItem(TRAINER_CFG_KEY);
+        if (tSaved) trainerConfig = Object.assign(trainerConfig, JSON.parse(tSaved));
+      } catch (e) {}
+      loadTrainerCache();
+      updateTrainerUiStatus();
+      autoLoadApiKey(false);
+      var tamTypeSelInit = document.getElementById('tam-type'); if (tamTypeSelInit) tamTypeSelInit.value = '과탐+사탐'; populateTamSubjectSelects('과탐+사탐');
+      loadVerifiedOverrides();
+      initDatabase();
+      renderAll();
+      runUecCalc();
+      syncTrainerCalibration(false);
+    });
+  </script>
+</body>
+</html>
