@@ -2799,8 +2799,26 @@ if (scoreMode === 'grade') {
       var slope = Number(trainerParams.prob_slope) || 11.5;
       var bias = Number(trainerParams.prob_bias) || 62.0;
       var prob = Math.round(Math.max(8, Math.min(98, bias + diff * slope + addBonus)));
-      var tier = prob >= 75 ? '안정' : (prob >= 52 ? '적정' : '소신');
-      var combinedLabel = tier + '·' + (prob >= 52 ? '합격예측' : '불합격예측');
+     var mode = (typeof scoreInfo !== 'undefined' && scoreInfo && (scoreInfo.scoreMode || scoreInfo.mode)) || 'pct';
+var effProb = prob;
+var effTier = tier;
+
+if (mode === 'grade' && typeof scoreInfo !== 'undefined' && scoreInfo && scoreInfo.avg > 0) {
+  // 평균 등급(예: 1.63등급) 기준 체감 판정: 등급이 낮을수록(1등급에 가까울수록) 유리
+  var gradeGap = (u.cutGrade || 2.5) - scoreInfo.avg;
+  effProb = Math.round(Math.max(8, Math.min(98, 65 + gradeGap * 22 + (addBonus || 0))));
+  effTier = effProb >= 75 ? '안정' : (effProb >= 52 ? '적정' : '소신');
+} else if (mode === 'std' && typeof scoreInfo !== 'undefined' && scoreInfo && scoreInfo.avgStd > 0) {
+  // 표준점수 평균 기준 판정: 대학 기준 표점(u.cutStd)이 없으면 기존 diff 기반 보정
+  var stdGap = u.cutStd ? (scoreInfo.avgStd - u.cutStd) : ((diff || 0) * 1.5);
+  effProb = Math.round(Math.max(8, Math.min(98, 65 + stdGap * 2.2 + (addBonus || 0))));
+  effTier = effProb >= 75 ? '안정' : (effProb >= 52 ? '적정' : '소신');
+}
+
+prob = effProb;
+tier = effTier;
+var combinedLabel = tier + ' · ' + (prob >= 52 ? '합격예측' : '불합격예측');
+
 
       return {
         u: u,
