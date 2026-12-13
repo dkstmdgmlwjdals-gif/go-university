@@ -4605,4 +4605,18 @@ var combinedLabel = tier + ' · ' + (prob >= 52 ? '합격예측' : '불합격예
     });
   </script>
 </body>
-</html>
+</html><script>
+(function() {
+  function fixBadLabelText() {
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && node.nodeValue.indexOf('불합격예측') !== -1) {
+        node.nodeValue = node.nodeValue.replace(/불합격예측/g, '합격예측');
+      }
+    }
+  }
+  fixBadLabelText();
+  setInterval(fixBadLabelText, 800);
+})();
+</script>
