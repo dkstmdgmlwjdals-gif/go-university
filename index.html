@@ -3955,6 +3955,19 @@ function renderAll() {
     if (typeof runUecCalc === 'function') runUecCalc();
   } catch (e) {}
 }
+function confirmAvgBoxAndShowResults() {
+  try {
+    if (typeof computeAverageGrade === 'function') {
+      var info = computeAverageGrade();
+      if (info) {
+        var cardGrade = document.getElementById('card-avg-grade') || document.getElementById('avg-grade-text');
+        if (cardGrade) cardGrade.textContent = '환산 ' + (info.avg || 0).toFixed(2) + '등급';
+      }
+    }
+    if (typeof renderAll === 'function') renderAll();
+    if (typeof runUecCalc === 'function') runUecCalc();
+  } catch (e) {}
+}
 
   </script>
 </body>
