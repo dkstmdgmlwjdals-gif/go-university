@@ -4332,39 +4332,70 @@ function renderStage2PrecisionSection(scoreInfo, isExplicitSync) {
         });
 
         var container = document.getElementById('univ-sections-container');
-        var univNamesSet = {};
-        filtered.forEach(function(it) { univNamesSet[it.u.name] = true; });
-        var totalFilteredUnivs = Object.keys(univNamesSet).length;
+        var univGroupsMap = {};
+        var univGroupsOrder = [];
+        filtered.forEach(function(it) {
+          var uName = it.u.name;
+          if (!univGroupsMap[uName]) {
+            univGroupsMap[uName] = {
+              name: uName,
+              region: it.u.region,
+              termType: it.u.termType,
+              items: [],
+              best: it
+            };
+            univGroupsOrder.push(univGroupsMap[uName]);
+          }
+          univGroupsMap[uName].items.push(it);
+        });
+
+        var totalFilteredUnivs = univGroupsOrder.length;
 
         if (container) {
-          var topItems = filtered.slice(0, 40);
-          if (topItems.length === 0) {
-            container.innerHTML = '<div class="rounded-3xl bg-white border border-slate-200 p-8 text-center text-xs font-bold text-slate-500">조건에 맞는 대학·학과가 없습니다. 검색어나 필터를 조정해 보세요.</div>';
+          var topUnivs = univGroupsOrder.slice(0, 36);
+          if (topUnivs.length === 0) {
+            container.innerHTML = '<div class="rounded-3xl bg-white border border-slate-200 p-8 text-center text-xs font-bold text-slate-500">조건에 맞는 대학이 없습니다. 검색어나 필터를 조정해 보세요.</div>';
           } else {
-            container.innerHTML = '<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">' + topItems.map(function(it) {
-              var u = it.u, p = it.p;
-              var isAdded = portfolioIds.indexOf(u.id) !== -1;
+            container.innerHTML = '<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">' + topUnivs.map(function(grpObj) {
+              var bestIt = grpObj.best;
+              var u = bestIt.u, p = bestIt.p;
+              var deptCnt = grpObj.items.length;
+              var safeCntU = 0, fitCntU = 0, reachCntU = 0;
+              var groupsSet = {};
+              grpObj.items.forEach(function(x) {
+                groupsSet[x.u.group] = true;
+                if (info.hasInput) {
+                  if (x.p.tier === '안정') safeCntU++;
+                  else if (x.p.tier === '소신') reachCntU++;
+                  else fitCntU++;
+                }
+              });
+              var grpLabels = Object.keys(groupsSet).join('·') || u.group;
               var badgeCls = !info.hasInput ? 'bg-slate-100 text-slate-700'
                 : (p.prob >= 75 ? 'bg-emerald-100 text-emerald-900' : (p.prob >= 52 ? 'bg-blue-100 text-blue-900' : 'bg-rose-100 text-rose-800'));
-              var safeUnivName = String(u.name || '').replace(/'/g, "\\'");
-              return '<div onclick="openUnivModal(\'' + u.id + '\')" class="rounded-2xl bg-white border border-slate-200 hover:border-blue-400 p-4 shadow-2xs cursor-pointer transition space-y-2">' +
+              var safeUnivName = String(grpObj.name || '').replace(/'/g, "\\'");
+              var tierSummaryHtml = info.hasInput
+                ? ('<span class="text-emerald-700 font-extrabold">안정 ' + safeCntU + '</span> · <span class="text-blue-700 font-extrabold">적정 ' + fitCntU + '</span> · <span class="text-rose-600 font-extrabold">소신 ' + reachCntU + '</span>')
+                : ('<span>70% 컷 ' + u.cutPct.toFixed(1) + '% 기준</span>');
+
+              return '<div onclick="openUnivDeptsModal(\'' + safeUnivName + '\')" class="rounded-2xl bg-white border border-slate-200 hover:border-blue-500 hover:shadow-sm p-4 cursor-pointer transition space-y-2.5">' +
                 '<div class="flex items-start justify-between gap-2">' +
                   '<div class="min-w-0">' +
                     '<div class="flex flex-wrap items-center gap-1 text-[10px] font-black">' +
-                      '<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800">' + u.group + '</span>' +
-                      '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">' + u.region + ' · ' + u.termType + '</span>' +
-                      '<span class="text-slate-400">' + (p.tag ? p.tag.split('·')[0] : '') + '</span>' +
+                      '<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800">' + grpLabels + '</span>' +
+                      '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">' + grpObj.region + ' · ' + grpObj.termType + '</span>' +
+                      '<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800">' + deptCnt + '개 학과</span>' +
                     '</div>' +
-                    '<h4 class="text-sm font-black text-slate-900 mt-1 truncate">' + u.name + ' <span class="text-blue-700">' + u.deptName + '</span></h4>' +
+                    '<h4 class="text-base font-black text-slate-900 mt-1 truncate">' + grpObj.name + '</h4>' +
                   '</div>' +
-                  '<span class="px-2 py-1 rounded-lg text-[11px] font-black shrink-0 ' + badgeCls + '">' + (info.hasInput ? (p.combinedLabel + ' ' + p.prob + '%') : ('컷 ' + u.cutPct.toFixed(1) + '%')) + '</span>' +
+                  '<span class="px-2.5 py-1 rounded-lg text-[11px] font-black shrink-0 ' + badgeCls + '">' + (info.hasInput ? (p.combinedLabel + ' ' + p.prob + '%') : ('컷 ' + u.cutPct.toFixed(1) + '%')) + '</span>' +
                 '</div>' +
-                '<div class="flex items-center justify-between text-[11px] text-slate-600 pt-1.5 border-t border-slate-100 gap-1">' +
-                  '<span>환산 <strong>' + (info.hasInput ? p.convertedScore.toFixed(1) + '%' : '-') + '</strong> / 컷 ' + u.cutPct.toFixed(1) + '%</span>' +
-                  '<div class="flex items-center gap-1 shrink-0">' +
-                    '<button type="button" onclick="event.stopPropagation(); openUnivDeptsModal(\'' + safeUnivName + '\');" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-extrabold cursor-pointer">전체학과</button>' +
-                    '<button type="button" onclick="event.stopPropagation(); togglePortfolio(\'' + u.id + '\');" class="px-2.5 py-1 rounded-lg text-[11px] font-black cursor-pointer ' + (isAdded ? 'bg-amber-400 text-slate-950' : 'bg-blue-50 hover:bg-blue-100 text-blue-800') + '">' + (isAdded ? '★ 담김' : '+ 담기') + '</button>' +
-                  '</div>' +
+                '<div class="text-[11px] text-slate-600 flex items-center justify-between gap-2">' +
+                  '<span>대표/추천 학과: <strong class="text-slate-800">' + u.deptName + '</strong> (' + (info.hasInput ? ('환산 ' + p.convertedScore.toFixed(1) + '%') : ('컷 ' + u.cutPct.toFixed(1) + '%')) + ')</span>' +
+                '</div>' +
+                '<div class="flex items-center justify-between text-[11px] pt-1.5 border-t border-slate-100 gap-1">' +
+                  '<div>' + tierSummaryHtml + '</div>' +
+                  '<span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 text-[11px] font-black shrink-0">전체 ' + deptCnt + '개 학과 보기 →</span>' +
                 '</div>' +
               '</div>';
             }).join('') + '</div>';
