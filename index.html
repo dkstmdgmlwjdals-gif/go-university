@@ -4351,26 +4351,24 @@ function renderStage2PrecisionSection(scoreInfo, isExplicitSync) {
 
         var totalFilteredUnivs = univGroupsOrder.length;
 
-        function getNeonGroupStyle(grpStr) {
+        // Representative group is determined by the first (best/primary) item's group
+        function getNeonCardTheme(grpStr) {
           var s = String(grpStr || '');
-          if (s.indexOf('다군') !== -1) {
-            return {
-              badge: 'bg-lime-300 text-slate-950 ring-1 ring-lime-500/60 shadow-2xs',
-              cardBorder: 'border-lime-400/80 hover:border-lime-500',
-              accentText: 'text-lime-700'
-            };
-          }
           if (s.indexOf('나군') !== -1) {
             return {
-              badge: 'bg-cyan-300 text-slate-950 ring-1 ring-cyan-500/60 shadow-2xs',
-              cardBorder: 'border-cyan-400/80 hover:border-cyan-500',
-              accentText: 'text-cyan-700'
+              badge: 'bg-cyan-300 text-slate-950 ring-1 ring-cyan-500/70 shadow-2xs',
+              cardBgBorder: 'bg-cyan-100/80 border-2 border-cyan-400 hover:border-cyan-600'
+            };
+          }
+          if (s.indexOf('다군') !== -1) {
+            return {
+              badge: 'bg-lime-300 text-slate-950 ring-1 ring-lime-500/70 shadow-2xs',
+              cardBgBorder: 'bg-lime-100/80 border-2 border-lime-400 hover:border-lime-600'
             };
           }
           return {
-            badge: 'bg-fuchsia-300 text-slate-950 ring-1 ring-fuchsia-500/60 shadow-2xs',
-            cardBorder: 'border-fuchsia-400/80 hover:border-fuchsia-500',
-            accentText: 'text-fuchsia-700'
+            badge: 'bg-fuchsia-300 text-slate-950 ring-1 ring-fuchsia-500/70 shadow-2xs',
+            cardBgBorder: 'bg-fuchsia-100/80 border-2 border-fuchsia-400 hover:border-fuchsia-600'
           };
         }
 
@@ -4395,34 +4393,34 @@ function renderStage2PrecisionSection(scoreInfo, isExplicitSync) {
               });
               var grpArr = Object.keys(groupsSet);
               var grpLabels = grpArr.join('·') || u.group;
-              var primaryGrp = grpArr.length === 1 ? grpArr[0] : (grpArr.indexOf('다군') !== -1 ? '다군' : (grpArr.indexOf('나군') !== -1 ? '나군' : u.group));
-              var gStyle = getNeonGroupStyle(primaryGrp);
+              var mainGroup = u.group || grpArr[0] || '가군';
+              var gStyle = getNeonCardTheme(mainGroup);
 
-              var badgeCls = !info.hasInput ? 'bg-slate-100 text-slate-700'
-                : (p.prob >= 75 ? 'bg-emerald-100 text-emerald-900' : (p.prob >= 52 ? 'bg-blue-100 text-blue-900' : 'bg-rose-100 text-rose-800'));
+              var badgeCls = !info.hasInput ? 'bg-white/80 text-slate-700'
+                : (p.prob >= 75 ? 'bg-emerald-200 text-emerald-950' : (p.prob >= 52 ? 'bg-blue-200 text-blue-950' : 'bg-rose-200 text-rose-950'));
               var safeUnivName = String(grpObj.name || '').replace(/'/g, "\\'");
               var tierSummaryHtml = info.hasInput
-                ? ('<span class="text-emerald-700 font-extrabold">안정 ' + safeCntU + '</span> · <span class="text-blue-700 font-extrabold">적정 ' + fitCntU + '</span> · <span class="text-rose-600 font-extrabold">소신 ' + reachCntU + '</span>')
+                ? ('<span class="text-emerald-800 font-extrabold">안정 ' + safeCntU + '</span> · <span class="text-blue-800 font-extrabold">적정 ' + fitCntU + '</span> · <span class="text-rose-700 font-extrabold">소신 ' + reachCntU + '</span>')
                 : ('<span>70% 컷 ' + u.cutPct.toFixed(1) + '% 기준</span>');
 
-              return '<div onclick="openUnivDeptsModal(\'' + safeUnivName + '\')" class="rounded-2xl bg-white border-2 ' + gStyle.cardBorder + ' hover:shadow-sm p-4 cursor-pointer transition space-y-2.5">' +
+              return '<div onclick="openUnivDeptsModal(\'' + safeUnivName + '\')" class="rounded-2xl ' + gStyle.cardBgBorder + ' hover:shadow-md p-4 cursor-pointer transition space-y-2.5">' +
                 '<div class="flex items-start justify-between gap-2">' +
                   '<div class="min-w-0">' +
                     '<div class="flex flex-wrap items-center gap-1 text-[10px] font-black">' +
                       '<span class="px-2 py-0.5 rounded ' + gStyle.badge + '">' + grpLabels + '</span>' +
-                      '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">' + grpObj.region + ' · ' + grpObj.termType + '</span>' +
-                      '<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800">' + deptCnt + '개 학과</span>' +
+                      '<span class="px-2 py-0.5 rounded bg-white/80 text-slate-700">' + grpObj.region + ' · ' + grpObj.termType + '</span>' +
+                      '<span class="px-2 py-0.5 rounded bg-white/80 text-blue-900">' + deptCnt + '개 학과</span>' +
                     '</div>' +
-                    '<h4 class="text-base font-black text-slate-900 mt-1 truncate">' + grpObj.name + '</h4>' +
+                    '<h4 class="text-base font-black text-slate-900 mt-1 truncate">' + grpObj.name + ' <span class="text-xs font-extrabold text-slate-700">(' + mainGroup + ' 중심)</span></h4>' +
                   '</div>' +
                   '<span class="px-2.5 py-1 rounded-lg text-[11px] font-black shrink-0 ' + badgeCls + '">' + (info.hasInput ? (p.combinedLabel + ' ' + p.prob + '%') : ('컷 ' + u.cutPct.toFixed(1) + '%')) + '</span>' +
                 '</div>' +
-                '<div class="text-[11px] text-slate-600 flex items-center justify-between gap-2">' +
-                  '<span>대표/추천 학과: <strong class="text-slate-800">' + u.deptName + '</strong> (' + (info.hasInput ? ('환산 ' + p.convertedScore.toFixed(1) + '%') : ('컷 ' + u.cutPct.toFixed(1) + '%')) + ')</span>' +
+                '<div class="text-[11px] text-slate-700 flex items-center justify-between gap-2">' +
+                  '<span>대표/추천 학과: <strong class="text-slate-900">' + u.deptName + '</strong> (' + (info.hasInput ? ('환산 ' + p.convertedScore.toFixed(1) + '%') : ('컷 ' + u.cutPct.toFixed(1) + '%')) + ')</span>' +
                 '</div>' +
-                '<div class="flex items-center justify-between text-[11px] pt-1.5 border-t border-slate-100 gap-1">' +
+                '<div class="flex items-center justify-between text-[11px] pt-1.5 border-t border-slate-900/10 gap-1">' +
                   '<div>' + tierSummaryHtml + '</div>' +
-                  '<span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 text-[11px] font-black shrink-0">전체 ' + deptCnt + '개 학과 보기 →</span>' +
+                  '<span class="px-2.5 py-1 rounded-lg bg-white/85 text-blue-950 text-[11px] font-black shrink-0">전체 ' + deptCnt + '개 학과 보기 →</span>' +
                 '</div>' +
               '</div>';
             }).join('') + '</div>';
