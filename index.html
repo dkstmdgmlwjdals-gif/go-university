@@ -2276,6 +2276,13 @@
     function compareScoredItems(a, b, scoreInfo, tierF) {
       if (!scoreInfo.hasInput) return b.u.cutPct - a.u.cutPct;
       var activePrio = priorityTier || (tierF === '소신' ? '소신' : '');
+      if (activePrio === '소신') {
+        var amS = a.p.tier === '소신' ? 1 : 0;
+        var bmS = b.p.tier === '소신' ? 1 : 0;
+        if (amS !== bmS) return bmS - amS;
+        if (Math.abs(b.u.cutPct - a.u.cutPct) > 0.15) return b.u.cutPct - a.u.cutPct;
+        return b.p.prob - a.p.prob;
+      }
       if (activePrio) {
         var am = a.p.tier === activePrio ? 1 : 0;
         var bm = b.p.tier === activePrio ? 1 : 0;
@@ -2298,11 +2305,33 @@
       var br = tierRank(b);
       if (ar !== br) return ar - br;
 
+      // Align recommendation order with student score level and region expectation
+      var avgP = Number(scoreInfo.avgPct) || 0;
+      function regionScore(item) {
+        var reg = item.u.region || '';
+        if (avgP >= 91) {
+          if (reg === '서울') return 3;
+          if (reg === '수도권') return 2;
+          return 1;
+        }
+        if (avgP >= 82) {
+          if (reg === '수도권') return 3;
+          if (reg === '서울') return 2;
+          return 2;
+        }
+        if (reg === '지방거점') return 3;
+        if (reg === '수도권') return 2;
+        return 1;
+      }
+
+      var rDiff = regionScore(b) - regionScore(a);
+      if (rDiff !== 0) return rDiff;
+
       var aDist = Math.abs(a.p.diff);
       var bDist = Math.abs(b.p.diff);
-      if (Math.abs(aDist - bDist) > 0.25) return aDist - bDist;
+      if (Math.abs(aDist - bDist) > 0.35) return aDist - bDist;
       return b.p.prob - a.p.prob;
-         }
+    }
 
 function renderStage2PrecisionSection(scoreInfo, isExplicitSync) {
   var myUnivs = portfolioIds.map(function(id) { return UNIVS.find(function(x) { return x.id === id; }); }).filter(Boolean);
