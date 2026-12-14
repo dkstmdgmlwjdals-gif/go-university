@@ -4097,7 +4097,7 @@ function renderStage2PrecisionSection(scoreInfo, isExplicitSync) {
         return '<div onclick="openUnivModal(\'' + u.id + '\')" class="rounded-2xl bg-white border border-slate-200 hover:border-blue-400 p-3.5 flex items-center justify-between gap-2 cursor-pointer transition">' +
           '<div class="min-w-0">' +
             '<div class="flex items-center gap-1 text-[10px] font-black">' +
-              '<span class="px-1.5 py-0.5 rounded ' + (u.group === '다군' ? 'bg-lime-300 text-slate-950' : (u.group === '나군' ? 'bg-cyan-300 text-slate-950' : 'bg-fuchsia-300 text-slate-950')) + '">' + u.group + '</span>' +
+              '<span class="px-1.5 py-0.5 rounded ' + (u.group === '다군' ? 'bg-yellow-300 text-slate-950 ring-1 ring-amber-500/70' : (u.group === '나군' ? 'bg-emerald-300 text-slate-950 ring-1 ring-emerald-600/70' : 'bg-rose-400 text-white ring-1 ring-rose-700/70')) + '">' + u.group + '</span>' +
               '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">' + u.track + '</span>' +
               '<span class="text-slate-400">정원 ' + u.quota + '명</span>' +
             '</div>' +
@@ -4351,24 +4351,24 @@ function renderStage2PrecisionSection(scoreInfo, isExplicitSync) {
 
         var totalFilteredUnivs = univGroupsOrder.length;
 
-        // Representative group is determined by the first (best/primary) item's group
+        // Representative group colors: Neon Burgundy, Neon Green, Neon Yellow
         function getNeonCardTheme(grpStr) {
           var s = String(grpStr || '');
-          if (s.indexOf('나군') !== -1) {
-            return {
-              badge: 'bg-cyan-300 text-slate-950 ring-1 ring-cyan-500/70 shadow-2xs',
-              cardBgBorder: 'bg-cyan-100/80 border-2 border-cyan-400 hover:border-cyan-600'
-            };
-          }
           if (s.indexOf('다군') !== -1) {
             return {
-              badge: 'bg-lime-300 text-slate-950 ring-1 ring-lime-500/70 shadow-2xs',
-              cardBgBorder: 'bg-lime-100/80 border-2 border-lime-400 hover:border-lime-600'
+              badge: 'bg-yellow-300 text-slate-950 ring-1 ring-amber-500/80 shadow-2xs',
+              cardBgBorder: 'bg-yellow-100/90 border-2 border-yellow-400 hover:border-amber-500'
+            };
+          }
+          if (s.indexOf('나군') !== -1) {
+            return {
+              badge: 'bg-emerald-300 text-slate-950 ring-1 ring-emerald-600/70 shadow-2xs',
+              cardBgBorder: 'bg-emerald-100/90 border-2 border-emerald-400 hover:border-emerald-600'
             };
           }
           return {
-            badge: 'bg-fuchsia-300 text-slate-950 ring-1 ring-fuchsia-500/70 shadow-2xs',
-            cardBgBorder: 'bg-fuchsia-100/80 border-2 border-fuchsia-400 hover:border-fuchsia-600'
+            badge: 'bg-rose-400 text-white ring-1 ring-rose-700/80 shadow-2xs',
+            cardBgBorder: 'bg-rose-200/80 border-2 border-rose-500 hover:border-rose-700'
           };
         }
 
